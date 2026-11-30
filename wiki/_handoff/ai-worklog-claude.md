@@ -17,6 +17,12 @@
 
 첫 기록은 현재 작업 `handoff-2026-11-26-overview`의 Claude 검토 결과로 작성합니다.
 
+## 2026-11-30 — Codex 카드 2장 검산(ERP 현황)
+- 인계에서 읽은 상태: `erp-asis-usage-list-2026-11-30` · `erp-asis-master-scale-2026-11-30` 모두 「마침」
+- 한 일: ① 파일 목록 대조(35 = 35, 빠짐 · 남음 0) · 업무 구분 합 35 · 화면 코드 표본 grep(machine_queue · probe_purchase · zero_price_alert · trico_client) · 저장 호출 grep 0 → 통과. 탭 시트는 erp_viewer.py 기준이라 틀림 → erp_gui.py 탭 7개로 정정 시트 추가 ② 정가 점검 xlsx 요약 A11 · F8 · C/D 시트 행 수 재계산 → 일치, 통과
+- 수정한 파일: `outputs/erp_asis/ERP_사용목록.xlsx`(정정 시트 · 요약 주석, 원본 `_codex원본.xlsx`) · `ai-handoff-current.md` 카드 상태
+- 다음 담당자·작업: Claude — 위키 `projects/통합ERP-기능범위-자료조사-2026-11` §6 반영
+
 ## 2026-11-27 — Codex 카드 검산 · 인계 상태 갱신
 - 한 일: 카드 `codex-worklog-order-fix-2026-11-27` 검산 → 통과(첫 줄 `# Codex 작업 기록` · 인계 메모 블록 1개 · `## ` 블록 7개)
 - 수정한 파일: `ai-handoff-current.md` — 카드 상태 「마침 · 검산 통과」 · 맨 위 상태를 「Claude 조사 마침 — Codex 근거 대조 대기」로(조사는 worklog #3 에서 끝났으나 상태가 「Claude 조사 대기」로 남아 있었음)

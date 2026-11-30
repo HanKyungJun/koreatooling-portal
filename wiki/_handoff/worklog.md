@@ -1,4 +1,39 @@
-﻿## 2026-11-30 (#3) 핸드오프 — Cowork · 통합 ERP 기능 범위 자료 조사 + Codex 카드 2장
+﻿## 2026-11-30 (#6) 핸드오프 — Cowork · Codex ERP 현황 카드 검산 · 위키 반영
+
+- 한 일: Codex 카드 2장 검산(파일 35=35 · 합계 · 화면 코드 grep · 정가 점검 xlsx 재계산) → 통과 · TricoERP 탭 표 정정(erp_viewer → erp_gui 기준 7탭)
+- 결과/산출물: `projects/통합ERP-기능범위-자료조사-2026-11.md` §6 · §1 숫자 · `outputs/erp_asis/ERP_사용목록.xlsx` 정정 시트 · ai-handoff-current 카드 상태 · ai-worklog-claude · log (각 .bak_20261130d)
+- 미완·블로커: 고유 품목 · 거래처 수 — 원장 내려받기 필요 · 2027 공고문 원문 4가지
+- 다음 단계 제안: 품목 원장 기준(몰 DB / ERP) 결정 · 지원사업 신청 여부 회사 판단(~2027-01-06)
+- 검토: R4 주 · R5 — 통과 6(파일 대조 · 합계 · grep 표본 4 · 저장 호출 0 · xlsx 재계산 3 · 위키 반영 grep) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
+## 2026-11-30 핸드오프 — Codex · ERP 기존 사용 현황·기준 규모
+- 한 일: `erp/` 파이썬 35개와 TricoERP Viewer 기본 탭 4개에서 조회 화면·업무 범위를 정리했다.
+- 결과/산출물: `outputs/erp_asis/ERP_사용목록.xlsx` · `outputs/erp_asis/기준데이터_규모.md`.
+- 미완·블로커: 정가 점검 자료만으로는 고유 품목·대분류·거래처 전체 수와 코드 자릿수 상한을 확정할 수 없다.
+- 다음 단계 제안: 비가격 품목 원장(코드·명·사업장·분류)과 익명 거래처 코드 목록을 확보해 재집계한다.
+- 챗으로 가져갈 질문: 없음.
+
+## 2026-11-30 (#5) 핸드오프 — Cowork · 카탈로그 그림(JJ 방식) 기준모델 v1 · CADCraft 3형상
+
+- 한 일: JJ 카탈로그 엔드밀 그림 비교 → 깊이 버퍼 투영 방식으로 재작성 · 끝면도 JJ 구조 · CADCraft 용 선 좌표 DXF · 기준모델 v1 고정 · 스타일 변형 5종 · CADCraft 3형상(평 · 코너 R · 볼)
+- 결과/산출물: `outputs/02_도면_3D_CAM/카탈로그도_시안/`(catalog_fig_jj.py · cadcraft_3형상.py · jj/ · 변형5종_20261130/ · CADCraft_3형상_20261130/) · 생성기 페이지 §3-G
+- 승인 뒤(같은 세션): tool_gen v1.8 연결(카탈로그 코고툴 · 선 + DXF 함께, `--no-catalog`) · `scripts/catalog_fig_jj.py` 신규 · decisions 2026-11-30 (3) · 역할 정의 §1 · 생성기 §3-G · 연결 시험 1건 20.9 s
+- 미완·블로커: 2날 · 3날 · 볼 끝면도 JJ 대조 · 계정 스킬 tool-generator 수정은 제안 카드(저장은 한경준님) · 중간본 삭제 승인 대기(카탈로그도_시안 첫 시안 · jj/ 옛 판 · 변형 V5 첫 판 · outputs/_tmp_jj)
+- 다음 단계 제안: 다음 「공구 만들어 줘」 실제 1건에서 카탈로그 그림까지 확인 · 커밋 `scripts/tool_gen.py scripts/catalog_fig_jj.py wiki/_handoff/decisions.md wiki/_handoff/worklog.md wiki/cadcam/공구-도면-3D-생성기.md wiki/cadcam/CAD-3D-프로그램-역할-정의.md`
+- 검토: R2 주 · R5 · R4 — 통과 11(JJ 대조 2 · CADCraft 열기 · 렌더 7 · 기준모델 픽셀 일치 · 연결 시험 · 실명 검사 0) · 확인 필요 1(2 · 3날 · 볼 끝면도 JJ 대조) · 통과 뒤 지적 1(첫 시안 「뭉뚱그려 보임」)
+- 챗으로 가져갈 질문: 없음
+
+## 2026-11-30 (#4) 핸드오프 — Cowork · CADCraft 공구 도면 기본 틀 교체(시안 3종 → B 하단 띠형 지정)
+
+- 한 일: 도면 틀 시안 3종(A 상단 헤더 · B 하단 띠 · C 우측 세로 띠) 제작 · 비교 → 한경준님 B 지정 → tool_gen v1.7 에 v2 틀 적용 · 치수 Ø 글자
+- 결과/산출물: `wiki/templates/도면양식_A4가로_공구용_v2.dxf·pdf·png` · `scripts/tool_gen.py`(.bak_20261130) · `scripts/drawing_frames.py` · `scripts/make_drawing_tpl_v2.py` · 시안 · 적용시험 `outputs/02_도면_3D_CAM/도면양식_교체시안_20261130/` · decisions 2026-11-30 (2) · 생성기 페이지 §3-F
+- 미완·블로커: 계정 스킬 tool-generator 수정은 제안 카드(저장은 한경준님) · 표준 ISO 5457 · 7200 sources 미등재 · PC VM 에 ezdxf 없음(생성기는 컨테이너에서 시험)
+- 다음 단계 제안: 다음 「공구 만들어 줘」 때 v2 틀로 실제 1건 → 현장 출력(A4 인쇄) 글자 크기 확인
+- 검토: R2 주 · R4 — 통과 6(5종 생성 틀 안 · v1 3종 옛 배치 · CADCraft 2장 열기 · Ø 표시 · 장치 파일 grep · 구문 검사) · 확인 필요 1(A4 인쇄 가독성) · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
+## 2026-11-30 (#3) 핸드오프 — Cowork · 통합 ERP 기능 범위 자료 조사 + Codex 카드 2장
 
 - 한 일: Codex 카드 2장 작성(ai-handoff-current.md — ERP 사용 목록 · 기준 데이터 규모) · 밖의 자료 조사(검색 14 · 본문 읽기 5)
 - 결과/산출물: `projects/통합ERP-기능범위-자료조사-2026-11.md`(기능 초안 10개 영역 · 연동 방식 · 만드는 방식 A/B/C · 지원사업) · 출처 11건 등재 · index · log · tasks ③ (각 .bak_20261130c)
