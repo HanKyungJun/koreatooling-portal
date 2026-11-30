@@ -5,7 +5,7 @@
 출력: wiki/reports/daily/YYYY-MM-DD_일일보고.xlsx
 """
 import sys, io, argparse
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 import pandas as pd
 import warnings
@@ -494,6 +494,24 @@ def erp_month(target: datetime, log=print):
     return df, g
 
 
+def prev_month_avg(target: datetime, log=print):
+    """전월 NC 작업실적 작업일(합계 > 0) 평균 — 요약 3줄 ③ 비교 기준(2026-11-30, decisions 2026-11-30 (4)).
+    이달 이전 작업일이 5일 미만일 때만 부른다. 실패하면 None(3줄은 월평균으로 진행)."""
+    try:
+        sys.path.insert(0, str(BASE / 'erp'))
+        import erp_worklog as ew
+        last = target.date().replace(day=1) - timedelta(days=1)
+        df = ew.fetch_nc_results(last.replace(day=1), last, use_cache=True, log=lambda *a: None)
+        if not len(df):
+            return None
+        q = (df['ok'] + df['bad']).groupby(pd.to_datetime(df['work_dt']).dt.date).sum()
+        q = q[q > 0]
+        return float(q.mean()) if len(q) else None
+    except Exception as e:
+        log(f'[요약 3줄] 전월 평균 조회 실패 — 월평균으로 진행: {e}')
+        return None
+
+
 def make_report_erp(target: datetime, backfill: bool = False) -> Path:
     """backfill=True: 빠진 날을 나중에 만든 보충본 — 제목 「속보값」 대신 「보충본」 (2026-11-12)"""
     y, m, d = target.year, target.month, target.day
@@ -531,7 +549,8 @@ def make_report_erp(target: datetime, backfill: bool = False) -> Path:
         try:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import daily_summary3 as ds3
-            lines3 = ds3.summary3(summary, day_rows, d, m)
+            pavg = prev_month_avg(target) if n_prev < ds3.MIN_DAYS else None   # 2026-11-30: 월초는 전월 평균과 비교
+            lines3 = ds3.summary3(summary, day_rows, d, m, prev_avg=pavg)
         except Exception as e:   # 3줄 실패가 보고서 생성을 막지 않게
             print(f'[요약 3줄] 생성 실패 — 3줄 없이 진행: {e}')
             lines3 = []
