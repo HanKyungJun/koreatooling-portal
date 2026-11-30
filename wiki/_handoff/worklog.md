@@ -1,4 +1,13 @@
-﻿## 2026-11-30 (#10) 핸드오프 — Cowork · P0 넥 휠 D 재사용 전 관문 초안
+﻿## 2026-11-30 (#11) 핸드오프 — Cowork · P1 남은 일 정리(옛 PC 초기화 · archive 404 · GitHub 요청문 v2)
+
+- 한 일: 경준님 할 일 4건 정리 → LTE ERP 확인은 11-20 이미 끝난 것을 다시 올린 Claude 실수 정정 · NCDATA · O2222 이미 해결 · 옛 PC 초기화로 백업 복사 불가 · archive · archive2 · archive3 로그인 확인 3곳 404 → 11-12 이전 git 이력 사본 없음(decisions 2026-11-30 (5) 정정 · 정정 2)
+- 결과/산출물: GitHub 요청문 v2 `outputs/github_support_request_20261130_v2.txt`(git-filter-repo 안 쓴 방법 설명 · refs = main 하나 · PR 0 · 포크 0, 11-30 API 실측) · tasks 「작업 PC 이전」 · 「공개 저장소」 · PC 이전 체크리스트 §6 · §10
+- 미완·블로커: GitHub 지원 요청 제출(경준님, 추천 = 제출 → 거절 시 수용 + 기록) · 옛 PC 정리 항목은 초기화로 사실상 끝 — PC 이전 P1 은 12-01 월초 v3 보고 확인 뒤 닫기 추천
+- 다음 단계 제안: 12-01 16:55 예약 확인(일일보고 「전월 평균」 · 월초 v3) · 그때 PC 이전 P1 닫기 승인 요청
+- 검토: R4 주 — 통과 4(refs · PR · 포크 API 실측 · 수정 파일 grep) · 확인 필요 0 · 통과 뒤 지적 1(LTE 확인을 끝난 일인데 할 일로 다시 올림 — 옛 줄만 보고 decisions 정정 줄을 안 봄)
+- 챗으로 가져갈 질문: 없음
+
+## 2026-11-30 (#10) 핸드오프 — Cowork · P0 넥 휠 D 재사용 전 관문 초안
 
 - 한 일: P0 정리 — tasks 의 「교체 추천 승인 대기」가 11-11 한경준님 「다시 쓰겠다」와 어긋나 정정 · 재사용 관문 근거 조사(Norton 손상 휠 · ANSI B7.1 §8.4 · §8.8 1분 공회전)
 - 결과/산출물: [[tools/wheels/원통연마-휠-D-초소형넥]] §7 관문 8개 · 트루잉 뒤 지름 하한표(D0.5 ~ 1 = 124.677 mm, 지금 124.827) · 첫 시험 3,000 rpm = 19.61 m/s · sources [VEN-NORTON-DAMAGED-WHEEL] · [VEN-NORTON-WHEEL-STARTUP] · log.md · tasks P0
@@ -11,7 +20,7 @@
 
 - 한 일: P1 ① 작업 PC 이전 ② 공개 저장소 노출 정리 ③ 사내 보고서 규칙 — 남은 항목 실측 대조 → 승인 2건 반영(decisions 2026-11-30 (4) · (5))
 - 결과/산출물: ① 11-25 매출 주간 ok · 월초 v3 켜짐(12-01 16:41) ② 실명 0 · 차단어 0 · 옛 커밋 3개 API 200 그대로 ③ 일일 3줄 ③ 기준 ±50 % · 월초 전월 평균 — `scripts/daily_summary3.py` · `scripts/daily_report.py` · `wiki/templates/보고서양식-C-정기업무보고.md`(각 `.bak_20261130`) → 보고서 규칙 P1 [x] 종결
-- 미완·블로커: 경준님 — 옛 PC 백업 3개 → 새 PC `D:\cnc-wiki-history\` 복사 · NCDATA 복사 · O2222 삭제 · LTE ERP 확인 · GitHub 지원 요청 제출
+- 미완·블로커: 경준님 — 옛 PC 백업 3개 → 새 PC `D:\cnc-wiki-history\` 복사 · NCDATA 복사 · O2222 삭제 · ~~LTE ERP 확인~~(11-20 이미 끝남 — 11-30 정정) · GitHub 지원 요청 제출
 - 다음 단계 제안: 12-01 16:00 일일보고 ① 에 「전월 평균」 문구 · ③ 판정 확인(전월 평균 조회 경로 첫 실행 — ERP 없이 시험 못 함) · 12-01 16:41 월초 v3 보고 확인
 - 검토: R4 주 · R5 — 통과 9(--check 0 · blocklist 0 · API 실측 · weekly.log · 예약 목록 · xlsx 20일 판독 · py_compile · 20일 대입 시험 · 수정 파일 grep) · 확인 필요 2(옛 PC 백업 내용 · prev_month_avg ERP 실조회) · 통과 뒤 지적 0
 - 챗으로 가져갈 질문: 없음
