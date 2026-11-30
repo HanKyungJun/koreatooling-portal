@@ -1,4 +1,13 @@
-﻿## 2026-11-30 (#6) 핸드오프 — Cowork · Codex ERP 현황 카드 검산 · 위키 반영
+﻿## 2026-11-30 (#7) 핸드오프 — Cowork · 2027 쇼핑몰 · 통합 ERP 조사 마무리(보관)
+
+- 한 일: 오늘 세션(#1 ~ #3 · #6) 마무리 — 조사만 하고 보고 안 함(한경준님) → 나중에 찾기 쉽게 정리
+- 결과/산출물: `projects/통합ERP-기능범위-자료조사-2026-11.md` 「다시 볼 때」 절 · tasks 「2027 목표」 ⏸ 보관 · 신규쇼핑몰 준비 페이지 링크 · index · log (각 .bak_20261130e)
+- 미완·블로커: 없음(보관). 재개 조건 = 회사에서 ERP 얘기가 나올 때
+- 다음 단계 제안: 재개 시 「다시 볼 때」 절 → 회사가 정할 2가지(품목 기준 · 만드는 방식) 확인
+- 검토: 작은 일(G1)
+- 챗으로 가져갈 질문: 없음
+
+## 2026-11-30 (#6) 핸드오프 — Cowork · Codex ERP 현황 카드 검산 · 위키 반영
 
 - 한 일: Codex 카드 2장 검산(파일 35=35 · 합계 · 화면 코드 grep · 정가 점검 xlsx 재계산) → 통과 · TricoERP 탭 표 정정(erp_viewer → erp_gui 기준 7탭)
 - 결과/산출물: `projects/통합ERP-기능범위-자료조사-2026-11.md` §6 · §1 숫자 · `outputs/erp_asis/ERP_사용목록.xlsx` 정정 시트 · ai-handoff-current 카드 상태 · ai-worklog-claude · log (각 .bak_20261130d)
@@ -19,7 +28,8 @@
 - 한 일: JJ 카탈로그 엔드밀 그림 비교 → 깊이 버퍼 투영 방식으로 재작성 · 끝면도 JJ 구조 · CADCraft 용 선 좌표 DXF · 기준모델 v1 고정 · 스타일 변형 5종 · CADCraft 3형상(평 · 코너 R · 볼)
 - 결과/산출물: `outputs/02_도면_3D_CAM/카탈로그도_시안/`(catalog_fig_jj.py · cadcraft_3형상.py · jj/ · 변형5종_20261130/ · CADCraft_3형상_20261130/) · 생성기 페이지 §3-G
 - 승인 뒤(같은 세션): tool_gen v1.8 연결(카탈로그 코고툴 · 선 + DXF 함께, `--no-catalog`) · `scripts/catalog_fig_jj.py` 신규 · decisions 2026-11-30 (3) · 역할 정의 §1 · 생성기 §3-G · 연결 시험 1건 20.9 s
-- 미완·블로커: 2날 · 3날 · 볼 끝면도 JJ 대조 · 계정 스킬 tool-generator 수정은 제안 카드(저장은 한경준님) · 중간본 삭제 승인 대기(카탈로그도_시안 첫 시안 · jj/ 옛 판 · 변형 V5 첫 판 · outputs/_tmp_jj)
+- 미완·블로커: 2날 · 3날 · 볼 끝면도 JJ 대조 · 계정 스킬 tool-generator 수정은 제안 카드(저장은 한경준님)
+- 정리(한경준님 「삭제 승인」): 중간본 105개 삭제(첫 시안 · jj/ 옛 판 — 공구별 최신판만 · V5 첫 판 · outputs/_tmp_jj), D10 v9 DXF 다시 만듦
 - 다음 단계 제안: 다음 「공구 만들어 줘」 실제 1건에서 카탈로그 그림까지 확인 · 커밋 `scripts/tool_gen.py scripts/catalog_fig_jj.py wiki/_handoff/decisions.md wiki/_handoff/worklog.md wiki/cadcam/공구-도면-3D-생성기.md wiki/cadcam/CAD-3D-프로그램-역할-정의.md`
 - 검토: R2 주 · R5 · R4 — 통과 11(JJ 대조 2 · CADCraft 열기 · 렌더 7 · 기준모델 픽셀 일치 · 연결 시험 · 실명 검사 0) · 확인 필요 1(2 · 3날 · 볼 끝면도 JJ 대조) · 통과 뒤 지적 1(첫 시안 「뭉뚱그려 보임」)
 - 챗으로 가져갈 질문: 없음

@@ -16,11 +16,13 @@
   선택: 코어NN(심압 %D) · 테이퍼NN(편측 °, 기본 15) · C<값>(생크 끝 모따기) · 번호XXX
 
 모양 확인용 — 날 끝 형상(갭 · 끝날 여유각 · 경사각) · 홈 끝맺음 없음. 공구 형상 기준은 ANCA ToolRoom.
-사용: python tool_gen.py "<사양>" --tpl <도면양식_A4가로_공구용_v1.dxf> --out <출력 상위 폴더> [--date YYYY-MM-DD] [--sc-root <Windows 경로>]
+사용: python tool_gen.py "<사양>" [--tpl <양식.dxf>] --out <출력 상위 폴더> [--date YYYY-MM-DD] [--sc-root <Windows 경로>]
+  --tpl 생략 = 기본 틀 wiki/templates/도면양식_A4가로_공구용_v2.dxf (하단 띠형, 2026-11-30 지정).
+  옛 틀(raw/도면 작업/양식/도면양식_A4가로_공구용_v1.dxf)을 주면 옛 배치 그대로 그린다.
 """
 import argparse, json, math, os, re, sys, datetime
 
-VERSION = "1.6 (2026-11-13)"
+VERSION = "1.8 (2026-11-30)"   # 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
 
 # ───────────────────────── 1. 사양 해석 ─────────────────────────
 class Impossible(Exception):
@@ -388,8 +390,26 @@ def names(sp, g):
 # ───────────────────────── 4. 도면 ─────────────────────────
 ISO5455 = [50.0, 20.0, 10.0, 5.0, 2.0, 1.0, 0.5, 0.2]   # ISO 5455 권장 축척(확대 · 실척 · 축소)
 FRAME = (20.0, 10.0, 287.0, 200.0)
-RESERVED = {"표제란": (107.0, 10.0, 287.0, 52.0), "개정란": (167.0, 52.0, 287.0, 80.0), "사양표": (207.0, 80.0, 287.0, 153.0)}
-NOTES_BOX = (20.0, 10.0, 107.0, 52.0)
+DEFAULT_TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "wiki", "templates", "도면양식_A4가로_공구용_v2.dxf")
+# 틀 종류별 칸 — v1 = 옛 공구용 양식(오른쪽 아래 표제란 + 사양표), v2 = 하단 띠형(2026-11-30 기본 틀, decisions 2026-11-30 (2))
+LAYOUTS = {
+    "v1": dict(RESERVED={"표제란": (107.0, 10.0, 287.0, 52.0), "개정란": (167.0, 52.0, 287.0, 80.0), "사양표": (207.0, 80.0, 287.0, 153.0)},
+               NOTES_BOX=(20.0, 10.0, 107.0, 52.0)),
+    "v2": dict(RESERVED={"값 띠 · 표제란": (20.0, 10.0, 287.0, 58.0)}, NOTES_BOX=(20.0, 10.0, 124.0, 46.0)),
+}
+LAYOUT_KIND = "v1"
+RESERVED = LAYOUTS["v1"]["RESERVED"]
+NOTES_BOX = LAYOUTS["v1"]["NOTES_BOX"]
+V2_STRIP_LABEL = "D · 날경 (DC)"          # 이 글자가 있으면 v2 틀
+
+def set_layout(tpl):
+    """양식 DXF 를 보고 틀 종류(v1 · v2)를 정한다."""
+    global LAYOUT_KIND, RESERVED, NOTES_BOX
+    import ezdxf
+    doc = ezdxf.readfile(tpl)
+    LAYOUT_KIND = "v2" if any(e.dxf.text == V2_STRIP_LABEL for e in doc.modelspace().query("TEXT")) else "v1"
+    RESERVED, NOTES_BOX = LAYOUTS[LAYOUT_KIND]["RESERVED"], LAYOUTS[LAYOUT_KIND]["NOTES_BOX"]
+    return LAYOUT_KIND
 ROW = 7.0   # 치수선 줄 간격(mm, 용지)
 
 def scale_txt(s):
@@ -576,15 +596,20 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         dm.render()
 
     # 양식 칸
-    set_text("S (생크경)", "d (생크경)")
-    set_text("(도면명)", title, 112.0)
-    set_text("(도면번호)", number)
+    vm = re.search(r"_v(\d+)$", stem)
+    if LAYOUT_KIND == "v2":      # 폭 = 칸 폭 ÷ 글꼴 여유(보통 1.15 · 굵게 1.3 — CADCraft 글꼴이 추정보다 넓음, 2026-11-30 실측)
+        set_text("(도면명)", title, 79.0 / 1.3)
+        set_text("(도면번호)", number, 59.0 / 1.15)
+        set_text("(파일명)", stem + ".dxf", 69.0 / 1.15)
+    else:
+        set_text("S (생크경)", "d (생크경)")
+        set_text("(도면명)", title, 112.0)
+        set_text("(도면번호)", number)
+        set_text("(파일명)", stem + ".dxf", 54.0)
     set_text("1:1", scale_txt(lay["s"]))
     set_text("YYYY-MM-DD", date)
-    vm = re.search(r"_v(\d+)$", stem)
     if vm:
         set_text("v1", "v" + vm.group(1))
-    set_text("(파일명)", stem + ".dxf", 54.0)
 
     D, d, L, Lc, R, s = g["D"], g["d"], g["L"], g["Lc"], g["R"], lay["s"]
     X0, Y0 = lay["x0"], lay["y_axis"]
@@ -648,12 +673,12 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         row += 1
     dim_h(f(0, -D / 2), f(L, -(d / 2 - g["C"])), Y0 - rmax - ROW * row, s, "<> (전장 L)")
     xD = Lc * 0.62 if g["shape"] != "ball" else max(R * 1.3, Lc * 0.7)
-    dim_v(f(xD, -D / 2), f(xD, D / 2), f(xD, 0)[0], s, "D %%c<>" + (f" {g['D_tol']}" if g["D_tol"] else ""), g["D_dev"])
+    dim_v(f(xD, -D / 2), f(xD, D / 2), f(xD, 0)[0], s, "D Ø<>" + (f" {g['D_tol']}" if g["D_tol"] else ""), g["D_dev"])
     if g["neck"]:
         xn = (Lc + g["neck"][1]) / 2
-        dim_v(f(xn, -g["neck"][0] / 2), f(xn, g["neck"][0] / 2), f(xn, 0)[0], s, "%%c<> (넥)")
+        dim_v(f(xn, -g["neck"][0] / 2), f(xn, g["neck"][0] / 2), f(xn, 0)[0], s, "Ø<> (넥)")
     xd = L - g["C"] - min(0.12 * (L - g["zt"]), 6.0)
-    dim_v(f(xd, -d / 2), f(xd, d / 2), f(xd, 0)[0], s, "d %%c<> h6", (0.0, -g["h6"]))
+    dim_v(f(xd, -d / 2), f(xd, d / 2), f(xd, 0)[0], s, "d Ø<> h6", (0.0, -g["h6"]))
     pc = f(L - g["C"] / 2, d / 2 - g["C"] / 2)
     m.add_lwpolyline([pc, (pc[0] + 4, pc[1] + 5), (pc[0] + 10, pc[1] + 5)], dxfattribs={"layer": "DIM"})
     txt(f"C{fmt(g['C'])}", pc[0] + 4.5, pc[1] + 5.6, 2.5, "DIM")
@@ -726,12 +751,28 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
     neck_v = f"Ø{fmt(g['neck'][0])} × {fmt(g['neck'][1])}  (DN × LU)" if g["neck"] else "—"
     rv = {"square": "—", "corner": f"코너 R{fmt(R)}  (RE)", "ball": f"볼 R{fmt(R)}  (RE)"}[g["shape"]]
     dtxt = f"Ø{fmt(D)}" + (f" {g['D_tol']} ({g['D_dev'][0]:+.3f}/{g['D_dev'][1]:+.3f})" if g["D_tol"] else "")
-    for k, v in {"공구 종류": f"{shape_k} 엔드밀" + (" (넥)" if g["neck"] else ""), "날 수": f"{g['z']}  (NOF)",
+    spec_v1 = {"공구 종류": f"{shape_k} 엔드밀" + (" (넥)" if g["neck"] else ""), "날 수": f"{g['z']}  (NOF)",
                  "D (날경)": dtxt + "  (DC)", "d (생크경)": f"Ø{fmt(d)} h6  (DMM)", "L (전장)": f"{fmt(L)}  (OAL)", "날장": f"{fmt(Lc)}  (APMX)",
                  "목경 × 목길이": neck_v, "볼 R / 코너 R": rv, "나선각": f"{fmt(g['helix'])}° {hand_k}  (FHA)",
-                 "소재 (등급)": "", "코팅": "", "비고": "생성기 초안"}.items():
-        if v:  # 소재 · 코팅은 빈칸 — 작성할 때 채움(한경준님 11-13)
-            spec_row(k, v)
+                 "소재 (등급)": "", "코팅": "", "비고": "생성기 초안"}
+    if LAYOUT_KIND == "v2":      # 아래 값 띠 — 칸 이름 아래에 값, 소재 · 코팅은 빈칸(작성할 때 채움, 한경준님 11-13)
+        labs = sorted([e for e in m.query("TEXT") if e.dxf.layer == "TB_LABEL" and 48.0 < e.dxf.insert.y < 58.0], key=lambda e: e.dxf.insert.x)
+        rv2 = {"square": "—", "corner": f"코너 R{fmt(R)}", "ball": f"볼 R{fmt(R)}"}[g["shape"]]
+        strip = {"D · 날경 (DC)": dtxt, "d · 생크경 (DMM)": f"Ø{fmt(d)} h6", "L · 전장 (OAL)": fmt(L), "Lc · 날장 (APMX)": fmt(Lc),
+                 "dn × L2 · 넥 (DN×LU)": (f"Ø{fmt(g['neck'][0])} × {fmt(g['neck'][1])}" if g["neck"] else "—"),
+                 "R · 코너/볼 R (RE)": rv2, "Z · 날 수 (NOF)": str(g["z"]), "β · 나선각 (FHA)": f"{fmt(g['helix'])}° {hand_k}"}
+        for i, t in enumerate(labs):
+            val = strip.get(t.dxf.text)
+            if not val:
+                continue
+            x1 = labs[i + 1].dxf.insert.x - 1.2 if i + 1 < len(labs) else FRAME[2]
+            w = x1 - t.dxf.insert.x - 1.5
+            m.add_text(val, height=min(3.0, w / (1.15 * text_w(val, 1.0))),
+                       dxfattribs={"layer": "TB_VALUE", "style": "KOR", "insert": (t.dxf.insert.x + 0.3, t.dxf.insert.y - 7.5)})
+    else:
+        for k, v in spec_v1.items():
+            if v:  # 소재 · 코팅은 빈칸 — 작성할 때 채움(한경준님 11-13)
+                spec_row(k, v)
     notes = [f"[주기] 단위 mm · 모양 확인용 초안 ({date})",
              "1. 날 끝 형상(갭 · 끝날 여유각 · 경사각) · 홈 끝맺음 생략",
              f"2. d h6 = 0 / −{g['h6']:.3f}" + (f" · D {g['D_tol']} = {g['D_dev'][0]:+.3f} / {g['D_dev'][1]:+.3f}".replace("-", "−") if g["D_tol"] else "") + " (ISO 286-2)",
@@ -747,11 +788,45 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         notes.append(f"5. 생크 끝 C{fmt(g['C'])} (추정값)")
     notes += [f"6. 3D STEP 솔리드 2개(날부 · 생크) · 부피 {g['vol']['total']:,.2f} mm³",
               "7. 기하공차 0.005 = 사내 2016 도면 관례" + "".join(gdt_notes),
-              "8. 지시 없는 공차 ISO 2768-m · 사양표 괄호 = ISO 13399 기호"]
-    for i, s_ in enumerate(notes):
-        hn = min(2.3, 83.0 / text_w(s_, 1.0))
-        txt(s_, 22.0, 47.5 - i * 4.25, hn)
+              "8. 지시 없는 공차 ISO 2768-m · " + ("값 띠" if LAYOUT_KIND == "v2" else "사양표") + " 괄호 = ISO 13399 기호"]
+    if LAYOUT_KIND == "v2":
+        notes_v2(m, notes, txt)
+    else:
+        for i, s_ in enumerate(notes):
+            hn = min(2.3, 83.0 / text_w(s_, 1.0))
+            txt(s_, 22.0, 47.5 - i * 4.25, hn)
     return doc, lay, notes
+
+def _wrap(s, h, width):
+    out, cur = [], ""
+    for word in s.split(" "):
+        cand = (cur + " " + word) if cur else word
+        if 1.12 * text_w(cand, h) <= width or not cur.strip():
+            cur = cand
+        else:
+            out.append(cur)
+            cur = "   " + word
+    if cur:
+        out.append(cur)
+    return out
+
+def notes_v2(m, notes, txt):
+    """v2 주기 칸(NOTES_BOX) — 「주기 (따로 적지 않으면)」 제목 아래, 칸 폭에 맞춰 줄바꿈 · 칸 높이에 맞춰 글자 줄임."""
+    for e in list(m.query("TEXT")):
+        if e.dxf.text == "(주기)":
+            m.delete_entity(e)
+    x0, y0, x1, y1 = NOTES_BOX
+    items = [("0. " + s_[5:]) if s_.startswith("[주기] ") else s_ for s_ in notes]
+    top = y1 - 0.3 - 3.2 - 2.6
+    for h in (2.0, 1.9, 1.8, 1.7, 1.6, 1.5):
+        gap = round(h * 0.5, 2)
+        lines = [ln for s_ in items for ln in _wrap(s_, h, x1 - x0 - 4.0)]
+        if top - len(lines) * (h + gap) >= y0 + 0.8:
+            break
+    y = top
+    for ln in lines:
+        y -= h + gap
+        txt(ln, x0 + 2.5, y, h)
 
 def post_check(doc, lay):
     """그린 뒤 실제 엔티티 범위가 틀 안인지 확인 (양식 엔티티 제외)."""
@@ -1035,18 +1110,20 @@ def recipe_rake_cut(g, stem, sc_dir, tip_path):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="공구 도면 · 3D 생성기")
     ap.add_argument("spec")
-    ap.add_argument("--tpl", required=True)
+    ap.add_argument("--tpl", default=DEFAULT_TPL, help="양식 DXF (생략 = 기본 틀 v2 하단 띠형)")
     ap.add_argument("--out", required=True, help="출력 상위 폴더 (공구별 하위 폴더 생성)")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--sc-root", default=None, help="SolidCraft 가 볼 Windows 경로(출력 상위 폴더와 같은 곳)")
     ap.add_argument("--check", action="store_true", help="사양 검사 · 계산만 (파일 안 만듦)")
     ap.add_argument("--recipe-only", metavar="DIR", help="기존 폴더(DIR)의 3D 레시피만 다시 씀")
     ap.add_argument("--drawing-only", metavar="DIR", help="기존 폴더(DIR)의 도면(DXF · PDF · PNG)만 다시 씀 — 3D 는 그대로")
+    ap.add_argument("--no-catalog", action="store_true", help="카탈로그 그림(코고툴 색 · 선 도면 DXF)을 만들지 않음")
     a = ap.parse_args(argv)
     try:
         sp = parse_spec(a.spec)
         g = derive(sp)
         stem, number, title, shape_k = names(sp, g)
+        set_layout(a.tpl)
         plan_layout(g)
     except Impossible as e:
         print(json.dumps({"result": "불가능", "reason": str(e), "spec": a.spec}, ensure_ascii=False, indent=1))
@@ -1102,9 +1179,28 @@ def main(argv=None):
             "notes": notes, "신뢰도": "치수 = 입력값 · 홈 단면 · 모따기 · 테이퍼 = 추정값(모양 확인용)"}
     with open(os.path.join(od, stem_v + "_사양.json"), "w", encoding="utf-8") as fp:
         json.dump(info, fp, ensure_ascii=False, indent=1, default=float)
+    cat = {"카탈로그": "만들지 않음(--no-catalog)"} if a.no_catalog else catalog_figs(a.spec, od, stem_v)
     print(json.dumps({"result": "완료", "folder": od, "stem": stem_v, "scale": scale_txt(lay["s"]),
-                      "volume_total_mm3": round(g["vol"]["total"], 3), "inside_frame": ok}, ensure_ascii=False, indent=1))
+                      "volume_total_mm3": round(g["vol"]["total"], 3), "inside_frame": ok, **cat}, ensure_ascii=False, indent=1))
     return 0
+
+def catalog_figs(spec, od, stem_v):
+    """카탈로그 그림(제작 도면 아님) — scripts/catalog_fig_jj.py. 대외 = 코고툴 색(brand) · 인쇄 · CADCraft = 선 도면(line) + DXF
+       (decisions 2026-11-30 (3)). 실패해도 도면 · 3D 는 그대로 — 결과에 사유만 남긴다."""
+    try:
+        import catalog_fig_jj as cf
+        import matplotlib.pyplot as plt_
+        made = []
+        for style, suf, dxf in (("brand", "카탈로그_코고툴", False), ("line", "카탈로그_선", True)):
+            fig, _sp, g_, lay_ = cf.draw(spec, style=style)
+            base = os.path.join(od, f"{stem_v}_{suf}")
+            fig.savefig(base + ".png", dpi=250, facecolor="white"); fig.savefig(base + ".pdf", facecolor="white"); plt_.close(fig)
+            made += [os.path.basename(base) + ".png", os.path.basename(base) + ".pdf"]
+            if dxf:
+                cf.export_dxf(base + ".dxf", g_, lay_, cf.ST["sym"]); made.append(os.path.basename(base) + ".dxf")
+        return {"카탈로그": made}
+    except Exception as e:                      # noqa: BLE001
+        return {"카탈로그": f"건너뜀 — {type(e).__name__}: {e}"}
 
 if __name__ == "__main__":
     sys.exit(main())

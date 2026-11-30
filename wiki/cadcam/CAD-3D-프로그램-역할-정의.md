@@ -8,7 +8,7 @@ sources:
   - "[VEN-BLENDER-LAB-MCP]"
   - "[SYS-COWORK]"
   - "[VEN-FREECAD-MCP]"
-updated: 2026-11-23
+updated: 2026-11-30
 ---
 
 # CAD · 3D 프로그램 역할 정의 (CADCraft · SolidCraft · FreeCAD · Blender)
@@ -25,6 +25,8 @@ updated: 2026-11-23
 | Blender | 그림 · 영상(렌더 · 가공 영상 · 발표). SolidCraft 에서 OBJ · glTF 로 받음 | `.blend` · png · mp4 | 치수 · 조건 근거 · G코드 검증 | 2026-10-22 |
 
 파일 흐름: CADCraft(2D) → SolidCraft(3D) → FreeCAD(G코드) 또는 Blender(그림).
+
+**공구(엔드밀) 도면 · 그림은 스크립트가 먼저 만든다**(2026-11-30, decisions 2026-11-30 (3)) — 「공구 만들어 줘」 한 번에 `scripts/tool_gen.py` 가 제작 도면(ezdxf → DXF · PDF · PNG) · 3D 레시피 · 카탈로그 그림을 만들고, **확인 · 수정은 CADCraft** 에서 DXF 를 열어서 한다. 카탈로그 그림(`scripts/catalog_fig_jj.py`)은 대외용 코고툴 색 PNG · PDF + 인쇄 · CADCraft 용 선 도면 PNG · PDF · DXF. 명암 그림(PNG)은 CADCraft 로 옮기지 않는다(선 좌표 DXF 만) — 그림이라도 Blender 를 거치지 않는다. 근거: 스크립트 1종 약 20 s(도면 + 카탈로그) ↔ 11-12 CADCraft 손작업 3장 약 20분 · 같은 사양 = 같은 결과. ~~공구 도면도 CADCraft 로 그린다(11-12 역할표 그대로)~~
 
 쉬운 말로 시키면 Claude 가 프로그램을 고른다: 「도면 그려 줘」→ CADCraft · 「3D 만들어 줘」→ SolidCraft · 「G코드 만들어 줘」→ FreeCAD · 「그림 · 영상 만들어 줘」→ Blender.
 
