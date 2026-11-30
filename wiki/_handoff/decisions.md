@@ -3,6 +3,15 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-01 (1): 발표 대사집 작성 기준 신설 — 대사는 전환 문장부터 쓰고, 말 순서는 화면 순서를 따른다
+
+- 결정: `wiki/standards/발표-대사집-작성-기준.md`(초안 v1)를 만든다. 발표자 노트 · 대사집을 쓰기 전에 읽고, 4절 점검표를 거쳐 낸다. 핵심 — ① 장 사이 전환 문장(굵게 표시) ② 중간 요약 ③ 예고 → 되짚기 ④ 입말 · 문단 하나에 이야기 하나 ⑤ 말 순서 = 화면 순서, 화면에 없는 곁가지는 뺌 ⑥ 쓰면서 소리 내어 읽기 ⑦ 독서발표는 제목 · 저자를 처음과 끝에 ⑧ 청중에게 묻지 않는 설명형(사내 선호 — Stanford 의 수사 의문문 권고와 병기)
+- 근거: 12-01 독서발표 「수면의 뇌과학」 v1 대사집 리허설에서 말이 막힘(한경준님) — 진단: 전환 문장 0 · 문단을 두 문장마다 끊음 · 8번 장 말 순서와 화면 순서 다름. 위키에는 화면 기준([[standards/발표자료-작성-사례]])만 있고 대사 기준이 없었음
+  - 학술 · 교육 출처: [ACA-STANFORD-ORALCOMM] Stanford Oral Communication Program. Paper ≠ Presentation. · [ACA-FHSU-PROFDEV-7-5] FHSU Pressbooks(2022). 7.5 Transitioning Among Presentation Parts. · [ACA-KANG2-CONJ-PRES] 강혜림 외. 발표 담화 접속부사 사용 양상(학술지 권호 확인 필요)
+  - 대안: 대사 기준을 [[standards/발표자료-작성-사례]] 안에 절로 추가 — 그 페이지는 화면(슬라이드) 기준이라 섞이면 찾기 어려워 따로 둠
+- 출처: Cowork · 한경준님 승인(12-01)
+- 영향: 새 페이지 · `sources.md` 7건 · `index.md` · `log.md` · 발표자료-작성-사례 관련 페이지 · `outputs/독서발표/수면의뇌과학_대사집_20261201_v2.docx` · `_독서발표_20261201_v2.pptx`(노트) — 기준 2 · 8번 적용(중간 요약 · 끝 제목). 다음 발표 1 ~ 2회 써 보고 고침
+
 ## 2026-11-30 (5): 옛 PC 백업 저장소 3개는 지우지 않고 새 PC `D:\cnc-wiki-history\` 로 복사 보관 — 「11-26 뒤 3차 백업 삭제 판단」 종결
 
 - 결정: 옛 PC 정리(12-03 쯤) 전에 git 백업 3개(`cnc-wiki-git-archive2-backup` · `cnc-wiki-git-archive3-backup` · `koreatooling-portal-backup-20261112.git`)를 새 PC `D:\cnc-wiki-history\` 로 복사한다. 저장소 폴더(`D:\cnc-wiki`) 밖 · 공개 저장소 · Drive 동기화 대상 아님. 삭제하지 않는다
