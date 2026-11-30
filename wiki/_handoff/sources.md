@@ -701,6 +701,20 @@
 - **[IND-YICAI-HUBEI-20250421]** 第一财经 (2025-04-21). *发布多个全球全国「首台套」湖北打造工业母机产业高地*. https://www.yicai.com/news/102581658.html — 华中10型 포함 후베이성 발표. [[comparisons/AI-탑재-공작기계-동향-2026-11]] · 보고 제1판 `wiki/reports/04_비교·분석/AI공작기계_동향공유_보고_20261118.pdf`
 - **[IND-STCN-HNC10-20251005]** 证券时报 (2025-10-05). *华中数控 世界首台具备自主学习能力的「华中10型」智能数控系统研制成功*. https://www.stcn.com/article/detail/3367868.html — 연구 개발 완료 · 첫 20대 시제기. [[comparisons/AI-탑재-공작기계-동향-2026-11]] · 보고 제1판 `wiki/reports/04_비교·분석/AI공작기계_동향공유_보고_20261118.pdf`
 
+### 통합 ERP 기능 범위 — 몰 연동 · 다중 회사 · 재연마 관리 · 지원사업 (2026-11-30 등재, 확인일 2026-11-30)
+
+- **[VEN-MAPAL-CCOM-REGRIND]** MAPAL / c-Com GmbH — *Digitalised regrinding management*(MILLER GmbH 사례). https://mapal.com/en/a/Digitalised-regrinding-management — 납품서 스캔 접수 · DataMatrix 개체 식별 · 블루투스 캘리퍼 측정 연동 · 재연마 가능 판정(최소 길이 · 최대 재연마 횟수) · SAP 연동 · 고객 포털(위치 · 횟수 · 불가 사유). 80개 납품 약 2시간 → 15분(제조사 주장). 본문 읽음
+- **[IND-MTDCNC-SANDVIK-RECON-2026]** MTDCNC (2026-04-25). *Sandvik Coromant launches digital portal to transform tool reconditioning*. https://mtdcnc.com/news/mtdcnc/sandvik-coromant-launches-digital-portal-to-transform-tool-reconditioning-with-speed-visibility-and-cost-efficiency/ — 품번 + 수량 입력 → 즉시 견적 · 주문부터 납품까지 목표 약 21일(기사 경유). 검색 요약 확인 · [IND-IMD-SANDVIK-RECON-2026] 과 같은 발표
+- **[VEN-DYNAPPS-ORION]** Dynapps(Odoo 협력사) — *Orion Automotive 사례*. https://www.dynapps.be/en/cases/orionautomotive — 법인 3개(중앙 운영 1 + 웹숍 법인 2)를 Odoo DB 1개에서 운영 · 웹숍 판매 → 중앙 법인 구매 자동 생성 · 중앙 재고 공유 · 선정 기준 「법인 간 거래를 한 시스템에서」 「웹숍 연동을 ERP 내장으로」. 협력사 홍보 사례(5순위 성격, 단독 인용 금지). 본문 읽음
+- **[VEN-ODOO-MULTICOMPANY-17]** Odoo S.A. — *Multi-company*(Odoo 17 문서). https://www.odoo.com/documentation/17.0/de/applications/general/companies/multi_company.html — DB 1개에 회사 여러 개 · 품목 · 거래처는 기본 공유(회사 지정 시 제한) · 회사 간 거래. 검색 요약 확인
+- **[VEN-INFOR-DRILLMEX]** Infor — *Drillmex 사례*(절삭공구 유통, 캐나다). https://www.infor.com/en-gb/resources/drillmex-boosts-revenue-per-employee-by-98 — 80만 품목 이상 · 쇼핑몰을 유통 ERP 에 API 로 연동 · 거래처별 단가. 제조사 사례. 검색 요약 확인
+- **[VEN-INFORMATICA-TOOLRETAILER]** Informatica — *Online Tool Retailer 고객 사례*(독일 공구 · 산업용품 온라인몰, PDF). https://www.informatica.com/content/dam/informatica-com/en/collateral/customer-success-story/online-tool-retailer_customer-stories_3971en.pdf — 공급사 여러 곳 카탈로그 통합 뒤 「품목의 거의 절반이 중복」 발견(제조사 주장). 검색 요약 확인
+- **[IND-WIZCOMMERCE-B2BERP]** WizCommerce 블로그 — *B2B ecommerce ERP integration*. https://wizcommerce.com/blog/b2b-ecommerce-erp-integration/ — 몰 ↔ ERP 연동 5가지(직접 연결 · 중간 연동 서비스 · 네이티브 API · 자체 개발 · 외부 커넥터). 업체 블로그(5순위 보조)
+- **[VEN-SIEMENS-ISA95]** Siemens — *ISA-95 framework and layers*. https://www.sw.siemens.com/en-US/technology/isa-95-framework-layers/ — ANSI/ISA-95 = IEC 62264 · Level 4 ERP(업무 · 물류) / Level 3 MES(생산 · 품질 · 정비 운영). 표준 원문 아님(제조사 해설)
+- **[IND-MSS-SF2026-NOTICE]** 중소벤처기업부 공고 제2025-587호 *2026년도 정부형 스마트공장 구축사업 공고*(2025-11-12) 사본. https://grant-documents.thevc.kr/283319_2026%EB%85%84%EB%8F%84_%EC%A0%95%EB%B6%80%ED%98%95_%EC%8A%A4%EB%A7%88%ED%8A%B8%EA%B3%B5%EC%9E%A5_%EA%B5%AC%EC%B6%95%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85_%EA%B3%B5%EA%B3%A0.pdf — 고도화 최대 2억 원 · 50 % 이내 · 9개월 · SaaS 가점 · 기술임치비 필수 편성. ERP 명시 없음. 본문 읽음
+- **[IND-DHILBO-SF2027]** 동행일보 (2026-11-23). *중기부, 2027년 스마트공장 구축지원 사업 모집*. https://www.dhilbo.co.kr/news/articleView.html?idxno=2466 — 신청 2026-12-07 ~ 2027-01-06 17:00 · 사업자번호당 1개 사업 · 정부일반형 과제당 최대 2억 원 · 9개월 · 50 ~ 70 %(4개 권역 차등) · AAS 적용 가점. 본문 읽음(기사 경유)
+- **[IND-ETODAY-SF2027]** 이투데이 (2026-11-23). *중기부, 2696억 투입해 1021개사 스마트공장 지원*. https://www.etoday.co.kr/news/view/2651533 — 4개 사업 통합 · 예산 2,696억 원 · 1,021개사 · 평가 2027-01 ~ 03 · 협약 4월 ~. 검색 요약 확인(기사 경유)
+
 ## 6. 핸드오프 시스템 자체의 근거
 
 - **[SYS-NYGARD]** Nygard, M. (2011). *Documenting Architecture Decisions*. Cognitect Blog. https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
@@ -734,6 +748,7 @@
 ### 2026-10-12 위키 검수 출처 보강 페이지 매핑
 
 - [[projects/B2B-사이트-공개전-점검-2026-10]] → [IND-IMD-SANDVIK-RECON-2026] · [VEN-OSG-REGRIND] · [VEN-IMCO-RECON] · [IND-KIDD-REGRIND-2025] · [IND-LAWTALK-PRIVACY-2022]
+- [[projects/통합ERP-기능범위-자료조사-2026-11]] → [VEN-MAPAL-CCOM-REGRIND] · [IND-IMD-SANDVIK-RECON-2026] · [IND-MTDCNC-SANDVIK-RECON-2026] · [VEN-DYNAPPS-ORION] · [VEN-ODOO-MULTICOMPANY-17] · [VEN-INFOR-DRILLMEX] · [VEN-INFORMATICA-TOOLRETAILER] · [IND-WIZCOMMERCE-B2BERP] · [VEN-SIEMENS-ISA95] · [IND-MSS-SF2026-NOTICE] · [IND-DHILBO-SF2027] · [IND-ETODAY-SF2027] · [INT-MIDASTOOL-MALL-2611]
 - [[연삭-테스트-방법]] → [VEN-NORTON-WINTER-DRESSING]
 - [[templates/테스트-보고서-표준양식]] → [VEN-ANCA-ENDMILL-GUIDE] (§8-6 측정→보정→재측정)
 - [[공구-수명-관리]] → [ACA-GARCIA2026-JMMP] · [ACA-EQUETER2020-MSF] · [VEN-UNITEDGRINDING-REGRIND-2021]

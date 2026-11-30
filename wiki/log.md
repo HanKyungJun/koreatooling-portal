@@ -1,3 +1,10 @@
+## [2026-11-30] 신규 — projects/통합ERP-기능범위-자료조사-2026-11
+
+통합 ERP 기능 범위 밖의 자료 조사 — 다중 회사 · 몰 연동 · 재연마 관리(MAPAL c-Com · Sandvik) · ISA-95 경계 · 2027 스마트공장 구축지원(신청 2026-12-07 ~ 2027-01-06). 기능 초안 10개 영역 · 사내 현황은 Codex 카드 결과 반영 대기
+
+영향받은 페이지: [[통합ERP-기능범위-자료조사-2026-11]], [[index]]
+출처 추가: [VEN-MAPAL-CCOM-REGRIND], [IND-MTDCNC-SANDVIK-RECON-2026], [VEN-DYNAPPS-ORION], [VEN-ODOO-MULTICOMPANY-17], [VEN-INFOR-DRILLMEX], [VEN-INFORMATICA-TOOLRETAILER], [IND-WIZCOMMERCE-B2BERP], [VEN-SIEMENS-ISA95], [IND-MSS-SF2026-NOTICE], [IND-DHILBO-SF2027], [IND-ETODAY-SF2027]
+
 ## [2026-11-30] 업데이트 — 2027 목표: 3개 브랜드 쇼핑몰 + 통합 ERP
 
 - 마이다스 · 코고툴 · 코리아툴링 쇼핑몰 각자 개설 + 통합 관리 ERP 구축을 2027 목표로 기록(decisions 2026-11-30 (1))
