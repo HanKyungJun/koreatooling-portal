@@ -9,6 +9,7 @@ r"""
 
 2026-11-23 신규 — 새 PC 이전(예약 실행이 PC 폴더를 못 읽음, 11-23 예약 진단 2회: 연결 폴더 0개)
   옛 「월초 마감 점검 v2」 예약 프롬프트가 device_bash 로 하던 ① ~ ⑥ 측정을 16:00 배치가 대신 하고 결과만 올린다.
+  2026-12-02: ⑦ 매출현황 월 마감 엑셀 생성 여부(monthly.log — 수량 · 파일 이름만, 금액 없음) 추가.
   🔴 읽기 · 드라이런만 — archive_handoff.py · ship_month_close.py 는 --apply 없이, git 은 읽기만.
   🔴 거래처 실명은 올리지 않는다 — ship_month_close 출력의 상위 5 줄 · 새 납품처 이름 목록은 빼고 개수만.
   금액 · 단가 없음(ERP 스냅샷은 수량 열만 읽음).
@@ -276,6 +277,32 @@ def sec6(ym, today):
     return out
 
 
+def sec7(ym):
+    """⑦ 매출현황 월 마감 엑셀 (2026-12-02 추가) — erp/sales_board.py --monthly(예약 작업 CNC_Sales_Monthly, 매일 09:05 ·
+    1 ~ 5일 첫 실행)가 남긴 monthly.log 만 읽는다. 🔴 금액은 읽지도 올리지도 않는다(로그에 수량 · 파일 이름만 있음)."""
+    base = list(month_days(ym))[-1]     # 그달 말일 = sales_board 월 마감 기준일
+    sb = BASE / 'private_local' / 'sales_board'
+    xls = sb / '엑셀' / f'매출현황_{base:%Y%m%d}.xlsx'
+    out = [f'## ⑦ {ym} 매출현황 월 마감 엑셀 (sales_board --monthly · 금액 없음)']
+    lines = []
+    try:
+        lines = (sb / 'monthly.log').read_text(encoding='utf-8').splitlines()
+    except OSError:
+        pass
+    ok = [l for l in lines if f'ok · 기준일 {base}' in l]
+    bad = [l for l in lines if 'FAILED' in l and str(base) in l]
+    if ok:
+        out.append(f'- 상태: ✅ {ok[-1].strip()}')
+    elif bad:
+        out.append(f'- 상태: ⚠️ 실패 — {bad[-1].strip()} (monthly.log 에 오류 원문)')
+    else:
+        out.append('- 상태: ⬜ 아직 없음 — PC 예약 작업 CNC_Sales_Monthly(매일 09:05) 미실행 또는 미등록')
+    out.append(f'- 파일: {xls} ({"있음" if xls.exists() else "없음"})')
+    if not ok:
+        out.append(f'- 수동: PowerShell `python erp\\sales_board.py --monthly --force`')
+    return out
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     force = '--force' in sys.argv
@@ -306,6 +333,10 @@ def main():
         out.append(f'## ⑤ 위키 검수 실패: {type(ex).__name__}: {ex}')
     out.append('')
     out += sec6(ym, today) + ['']
+    try:
+        out += sec7(ym) + ['']
+    except Exception as ex:
+        out += [f'## ⑦ 매출현황 월 마감 점검 실패: {type(ex).__name__}: {ex}', '']
     rc, o = run([sys.executable, 'scripts/anonymize_public.py', '--check'])
     out += ['## 실명 검사 (anonymize_public.py --check)', f'- 종료 코드 {rc} (0 = 실명 없음)', '', '## END']
 
