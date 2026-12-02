@@ -314,9 +314,10 @@
   - 메모: 시작 조건 = 위 Graphify · Ponytail 비교 시험 종료(12-02 확인 — 아직 시작 전). 시작 순서 ① Claude Code 최신으로(데스크톱 앱 `/advisor` 는 v2.1.260 이상) ② PowerShell `Get-ChildItem Env: | Select-String "DISABLE"` · `%USERPROFILE%\.claude\settings.json` 의 env 확인 — `DISABLE_TELEMETRY` · `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` 있으면 보고만(지우지 않음). 프로젝트 `.claude/settings*.json` 에는 없음(12-02 Cowork grep) ③ 코드 탭 Sonnet → `/advisor opus` → 「Advisor set to」 ④ CLAUDE.md 끝 1줄(decisions 2026-12-02 (3) ③) ⑤ Cowork 입력창 `/advisor` 지원 여부 기록 ⑥ 1주 — 시작 알림 · 「Advising」 줄 · Ctrl+O 조언 · `/usage` · 재작업 횟수. 비교 시험이 12-09 까지도 시작 전이면 순서 바꾸기를 다시 묻는다
   - 관련: code.claude.com/docs/ko/advisor · [[_handoff/skills-custom/README]] §4-2
 
-- [ ] ⏸ **AI 티 금지 목록 반영 — 점검표 §2 16 ~ 20번 · 디자인 시스템 「쓰지 않는 디자인」** (P2, 2026-12-02 등재 — decisions 2026-12-02 (4))
+- [x] ✅ **AI 티 금지 목록 반영 — 점검표 §2 16 ~ 20번 · 디자인 시스템 「쓰지 않는 디자인」** (P2, 2026-12-02 등재 — decisions 2026-12-02 (4))
   - 담당: 한경준(승인) → Cowork(반영)
   - 메모: 승인 대기. 문서 5행 — 16 예고형 도입부(「~에 대해 알아보겠습니다」) · 17 굵은 글씨 남발 · 18 장마다 끝 요약 반복(요약은 맨 위 3줄 · 결론 장만) · 19 과장 수식어(「혁신적」 「획기적」) · 20 위계 없는 • 나열(사내 항목 기호 1. → 가. 대신). 디자인 4줄 — 그라데이션 배경 · 이모지 장식 · 같은 모양 카드 반복 · 모든 제목 앞 아이콘(색 · 서체 제한은 review-role R6-9 에 이미 있음). 반영 때 보고서-작성-규칙 §8 요약 1줄 · CLAUDE.md §14 「15가지」 표기도 함께(취소선). 점검기 `doc_style_check.py` 패턴 추가는 반영 뒤 따로 판단
+  - 결과: ✅ 12-02 한경준님 승인 → 반영(점검표 · 보고서 규칙 §8 · CLAUDE.md §14 · 디자인 시스템 README). 남은 것: 점검기 패턴 추가는 따로 판단
   - 관련: [[standards/문서작성-AI티-점검표]] · [[standards/보고서-작성-규칙]] §8 · decisions 2026-11-20 (2)
 
 ## 다음 세션 시작 후보 (P0~P1)
