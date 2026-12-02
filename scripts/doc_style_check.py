@@ -4,6 +4,7 @@
 기준: wiki/standards/문서작성-AI티-점검표.md (2026-10-22)
 어휘 점검(2026-11-20): scripts/doc_style_lexicon.json — im-not-ai 어휘 사전 1.3(MIT, 출처 · 라이선스는
     doc_style_lexicon.LICENSE.txt). [참고]로만 표시하고 「기준 넘은 항목」 수에는 넣지 않는다.
+[참고] 점검표 §2-16 · 17 · 19(2026-12-02): 예고형 도입부 · 과장 수식어 · 부분 굵게 문단 — 같은 방식, 기준 없음.
 쓰는 법:
     python scripts/doc_style_check.py 파일.pptx [파일.docx ...]
     python scripts/doc_style_check.py --strict 파일.pptx   # 기준 넘으면 종료 코드 1
@@ -72,10 +73,18 @@ P = {
     "화살표(→)": (r"→", "「~에서 ~로」, 「~ 후」로"),
 }
 TRANSLATIONESE = ["을 통해", "를 통해", "에 있어서", "에 의해", "에 대한", "에 대해", "가지고 있", "되어지", "것이다", "하는 것이", "라고 할 수 있", "할 수 있을 것으로", "으로 보인다", "로 보인다"]
+# AI_PHRASE 의 「알아보」 「살펴보」 「획기적」 「혁신적」은 점검표 §2-16 · 19 도 함께 잡는다(2026-12-02 확인)
 AI_PHRASE = ["결론적으로", "주목할 만", "시사하는 바", "중요한 역할", "핵심적", "다양한", "효과적으로", "획기적", "혁신적", "한눈에", "살펴보", "알아보", "에 그치지 않고", "뿐만 아니라", "궁극적으로", "본질적으로"]
 SUMMARY_WORDS = ["축적", "확대", "해소", "우선", "고도화", "극대화", "강화", "혁신", "최적화", "효율화", "체계화", "구축 완료", "생성 완료"]
 CLAUSE_COMMA = re.compile(r"(고|며|면서|서|면|지만|는데|은데|으나|하나|되나|이나|여|해|니|으로|로|도|다|음|함|됨|임)\s*,\s")  # 연결어미 · 종결 뒤 쉼표 = 절 잇기
 TITLE_END_BAD = re.compile(r"(했음|었음|였음|있음|없음|됨|함|임|음)$")
+
+# ---------- 2-B. [참고] 점검표 §2-16 · 19 (2026-12-02) — 기준 없음, 「기준 넘은 항목」 수에 넣지 않는다 ----------
+# AI_PHRASE 에 이미 든 낱말은 다시 세지 않는다
+REF_PAT = {
+    "예고형 도입부(§2-16)": re.compile(r"(소개|설명|정리|안내)(하|드리)겠습니다|말씀드리겠습니다"),  # 「이번 보고에서는 ~ 제외했다」 같은 범위 설명은 예고가 아니라 뺌
+    "과장 수식어(§2-19)": re.compile(r"완벽한|완벽하게|놀라운|압도적|탁월한|독보적|비약적|극적으로|게임 체인저|차원이 다른"),
+}
 
 LIMIT = {  # 기준값 — 점검표 §4
     "쉼표 문장 비율 %": 30,      # 사람 글 26 %, LLM 61 % (KatFishNet 2025) — 발표자료(pptx)에만 적용
@@ -134,6 +143,51 @@ def lexicon_hits(lines, lex):
                 if e["id"] in LEX_SHOP_IDS and LEX_SHOP_EX.search(t[max(0, m.start() - LEX_WINDOW): m.end() + LEX_WINDOW]): continue
                 hits.append((e["headword"], "우선" if e["tier"] == "change" else "조건부", loc, m.group(0), t))
     return hits
+
+# ---------- 2-C. [참고] 부분 굵게 문단 — 점검표 §2-17 (2026-12-02) ----------
+NUM_LABEL = re.compile(r"(\[\d+\]|\d+[.)]|[가-하][.)]|\(\d+\)|[①-⑳]|[A-Z]{1,2}\d{1,3}|(경고|주의|주|참고|비고)\s*:?)")   # 번호 · 출처 라벨(참고문헌 [1] · M1)과 「경고:」(양식이 정한 경고 상자 시작 글자)만 굵게 = 정상
+def _partial(runs):
+    b = [bool(bb) for t, bb in runs if t.strip()]
+    if not (len(b) >= 2 and any(b) and not all(b)): return False
+    bold = "".join(t for t, bb in runs if bb).strip()
+    rest = "".join(t for t, bb in runs if not bb)
+    if re.fullmatch(r"[\s\d.·…]*", rest): return False   # 목차 줄(굵은 장 제목 + 쪽 번호)
+    if NUM_LABEL.fullmatch(bold): return False
+    return True
+
+def bold_partial(path):
+    """본문 문단 안에서 일부 낱말만 굵게 한 곳. 제목 · 표 · 발표자 노트는 보지 않는다. (목록, 본문 문단 수, 오류)"""
+    ext = os.path.splitext(path)[1].lower()
+    out, n = [], 0
+    try:
+        if ext == ".docx":
+            import docx
+            for j, p in enumerate(docx.Document(path).paragraphs, 1):
+                if not p.text.strip(): continue
+                sty = p.style.name if p.style is not None else ""
+                if sty.lower().startswith(("heading", "title", "제목")): continue
+                n += 1
+                if _partial([(r.text, r.bold) for r in p.runs]): out.append((f"문단 {j}", p.text.strip()))
+        elif ext == ".pptx":
+            from pptx import Presentation
+            from pptx.enum.shapes import PP_PLACEHOLDER
+            for i, sl in enumerate(Presentation(path).slides, 1):
+                for sh in sl.shapes:
+                    if not sh.has_text_frame: continue
+                    if sh.is_placeholder and sh.placeholder_format.type in (PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE): continue
+                    for p in sh.text_frame.paragraphs:
+                        if not p.text.strip(): continue
+                        n += 1
+                        if _partial([(r.text, r.font.bold) for r in p.runs]): out.append((f"{i}장", p.text.strip()))
+        else:
+            for j, line in enumerate(open(path, encoding="utf-8"), 1):
+                t = line.strip()
+                if not t or t.startswith(("#", "---", "|---")): continue
+                n += 1
+                if re.search(r"\*\*[^*\n]+\*\*", t) and re.sub(r"\*\*[^*\n]+\*\*", "", t).strip(" -*|:>"): out.append((f"{j}행", t))
+    except Exception as e:
+        return None, 0, type(e).__name__
+    return out, n, None
 
 def check(items, include_notes=False):
     found = {k: [] for k in LIMIT}
@@ -195,6 +249,16 @@ def report(path, strict=False, include_notes=False):
         for hw, tier, loc, w, t in sorted(hits, key=lambda h: h[1] != "우선")[:8]:
             print(f"        - [{tier}] {hw} ← 「{w}」 {loc}: {t[:70]}")
         if len(hits) > 8: print(f"        … 외 {len(hits) - 8}건")
+    shown = [(loc, kind, t) for loc, kind, t in items if include_notes or kind != "note"]
+    for name, pat in REF_PAT.items():
+        hs = [(loc, t) for loc, kind, t in shown if pat.search(t)]
+        print(f"  [참고] {name}: {len(hs)}건 — 기준 없음")
+        for loc, t in hs[:3]: print(f"        - {loc}: {t[:80]}")
+    bp, nb, err = bold_partial(path)
+    if err: print(f"  [참고] 부분 굵게 문단(§2-17): 확인 못 함({err})")
+    else:
+        print(f"  [참고] 부분 굵게 문단(§2-17): {len(bp)}개 / 본문 문단 {nb}개 — 기준 없음")
+        for loc, t in bp[:3]: print(f"        - {loc}: {t[:80]}")
     print(f"  → 기준 넘은 항목 {over}개")
     return over
 
