@@ -2,7 +2,7 @@
 
 - 한 일: 11월 마감 매출현황 엑셀 수동 생성(캐시 · 기준일 11-30) → 경준님 확인 → 매월 자동 생성 · 보고 구성
 - 결과/산출물: `private_local/sales_board/엑셀/매출현황_20261130.xlsx` · `sales_board.py --monthly` · `register_sales_monthly_task.ps1` · `export_monthly_check.py` ⑦ · 월초 점검 v3 프롬프트 ⑦ · 정본 파일 동기화 · decisions 2026-12-02 (5)
-- 미완·블로커: PC 예약 작업 등록(경준님 PowerShell) · 시험 중 남은 `private_local/sales_board/run.lock`(Cowork 는 못 지움 — 15분 지나면 다음 실행이 지움)
+- 미완·블로커: ~~PC 예약 작업 등록~~ → ✅ 12-02 등록(APPLIED · 다음 실행 12-03 09:05 — 11월분 이미 있어 조용히 건너뜀) · 커밋 626ac4b(`erp/` 는 .gitignore 라 sales_board.py 는 커밋 대상 아님 — 정상) · 시험 중 남은 `private_local/sales_board/run.lock`(Cowork 는 못 지움 — 15분 지나면 다음 실행이 지움)
 - 다음 단계 제안: 2027-01-01 ~ 05 첫 자동 실행 · 월초 점검 ⑦ 줄 확인
 - 검토: R4 주 — 통과 5(py_compile 2개 · --monthly --force 실행 rc 0 · 두 번째 실행 건너뜀 rc 0 · 현황판 html · last_run md5 그대로 · sec7 11월 ✅ / 10월 ⬜ 출력) · 확인 필요 1(Windows 에서 등록 · 엑셀 화면 열기)
 - 챗으로 가져갈 질문: 없음

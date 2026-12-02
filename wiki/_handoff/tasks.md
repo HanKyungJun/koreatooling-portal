@@ -309,6 +309,16 @@
   - 메모: ✅ SkillSpector 정적 검사 통과(11-25 챗 — 두 도구 DO_NOT_INSTALL 이나 지적 줄 판독 결과 오탐, 인계 사본 `outputs/챗핸드오프_20261125_SkillSpector_Graphify_Ponytail.md`). 다음은 인계 사본의 「작업 목록」 1 ~ 9 → 「1주 비교」 과제 A · B · C 순서. Cowork 대조로 바꿀 곳: ① 7번 「Netlify 로 올리지 않는지」 → 지금 공개 배포는 GitHub Pages(git, generate.py 51 · 66행) — `.gitignore` 에 `graphify-out/` 넣고 `git check-ignore` 로 확인하면 됨 ② `.graphifyignore` 에 `private_local/` · `internal/` · `_to_delete/` · `dist/` · `token*.json` · `client_secret*.json` 도 넣기 ③ `.claude/settings.json` 권한 경로가 옛 PC(`C:\Users\TOOLKOREA\`) 그대로 — 훅 넣을 때 같이 봄 ④ 판정 기준(같은 과제 `/context` 합계 −20 % 이상 · 품질 같거나 나음 → 채택)은 챗 제안 추정값
   - 관련: [[_handoff/skills-custom/README]] §4-2 Graphify · Ponytail 행 · 인계 사본 `outputs/챗핸드오프_20261125_토큰절감도구_시험.md`
 
+- [ ] ⏸ **Claude Code 어드바이저 1주 시범 — Sonnet 메인 + `/advisor opus`** (P2, 2026-12-02 등재 — decisions 2026-12-02 (3))
+  - 담당: 한경준(업데이트 · 환경변수 확인 · `/advisor opus` · 긴 작업 실행) / Cowork(CLAUDE.md 1줄 · 사용량 · 재작업 기록 정리)
+  - 메모: 시작 조건 = 위 Graphify · Ponytail 비교 시험 종료(12-02 확인 — 아직 시작 전). 시작 순서 ① Claude Code 최신으로(데스크톱 앱 `/advisor` 는 v2.1.260 이상) ② PowerShell `Get-ChildItem Env: | Select-String "DISABLE"` · `%USERPROFILE%\.claude\settings.json` 의 env 확인 — `DISABLE_TELEMETRY` · `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` 있으면 보고만(지우지 않음). 프로젝트 `.claude/settings*.json` 에는 없음(12-02 Cowork grep) ③ 코드 탭 Sonnet → `/advisor opus` → 「Advisor set to」 ④ CLAUDE.md 끝 1줄(decisions 2026-12-02 (3) ③) ⑤ Cowork 입력창 `/advisor` 지원 여부 기록 ⑥ 1주 — 시작 알림 · 「Advising」 줄 · Ctrl+O 조언 · `/usage` · 재작업 횟수. 비교 시험이 12-09 까지도 시작 전이면 순서 바꾸기를 다시 묻는다
+  - 관련: code.claude.com/docs/ko/advisor · [[_handoff/skills-custom/README]] §4-2
+
+- [ ] ⏸ **AI 티 금지 목록 반영 — 점검표 §2 16 ~ 20번 · 디자인 시스템 「쓰지 않는 디자인」** (P2, 2026-12-02 등재 — decisions 2026-12-02 (4))
+  - 담당: 한경준(승인) → Cowork(반영)
+  - 메모: 승인 대기. 문서 5행 — 16 예고형 도입부(「~에 대해 알아보겠습니다」) · 17 굵은 글씨 남발 · 18 장마다 끝 요약 반복(요약은 맨 위 3줄 · 결론 장만) · 19 과장 수식어(「혁신적」 「획기적」) · 20 위계 없는 • 나열(사내 항목 기호 1. → 가. 대신). 디자인 4줄 — 그라데이션 배경 · 이모지 장식 · 같은 모양 카드 반복 · 모든 제목 앞 아이콘(색 · 서체 제한은 review-role R6-9 에 이미 있음). 반영 때 보고서-작성-규칙 §8 요약 1줄 · CLAUDE.md §14 「15가지」 표기도 함께(취소선). 점검기 `doc_style_check.py` 패턴 추가는 반영 뒤 따로 판단
+  - 관련: [[standards/문서작성-AI티-점검표]] · [[standards/보고서-작성-규칙]] §8 · decisions 2026-11-20 (2)
+
 ## 다음 세션 시작 후보 (P0~P1)
 
 > 새 Cowork 세션 시작 시 `wiki/_handoff/`를 먼저 읽으면 이 큐가 보입니다.
