@@ -240,3 +240,11 @@ private_local/
 
 # erp/ 전체 — 공개 저장소에서 추적 제외(2026-11-20, decisions 2026-11-20 (9)). 소스 백업은 scripts/sync_to_gdrive.py → Drive cnc-wiki-erp
 erp/
+# wiki/erp/ — 의도적으로 공개 제외(2026-12-03, decisions 2026-12-03 (2)). 위 erp/ 줄이 이미 막고 있으나 규칙을 명시. SF존 화면 구조 · 할인율 · DB 표 이름이 들어 있음. 백업은 16:30 Drive 동기화(wiki/ 전체). 예외: 11-20 전부터 추적 중인 생산팀-업무분장-KPI체계.md 는 그대로 추적
+wiki/erp/
+
+# --- graphify 그래프 산출물 (2026-12-02 추가) ---
+# Graphify · Ponytail 비교 시험(decisions 2026-11-25 (1)). 로컬 그래프 캐시 — 공개 저장소(GitHub Pages)로 나가면 안 됨
+graphify-out/
+# graphify claude install 이 .claude/settings.json 을 고치기 전에 남기는 사본 — 16:00 generate.py 의 git add 로 딸려 가지 않게
+*.graphify-bak
