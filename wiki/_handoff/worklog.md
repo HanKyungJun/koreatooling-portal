@@ -1,3 +1,11 @@
+## 2026-12-04 (#1) 핸드오프 — 월초 마감 점검 건너뜀 줄 표기 · 위키 사본 동기화
+- 한 일: decisions 2026-12-04 (1) 기록(건너뜀 줄에 측정값 date · month_for 표기) · 가동본(trig_01NgJt9k6SbFFBUEhdw9BAqy) 원문을 `list_triggers` 로 읽어 위키 사본 동기화
+- 결과/산출물: `wiki/_handoff/decisions.md` · `wiki/_handoff/trigger-prompts/월초-마감점검.md`(본문 원문 그대로 · 보고 틀 코드 상자 전체 · 머리 표 v2 값 → v3 값, 옛 값 취소선) — 커밋 12bd42f · 3385f4c
+- 미완·블로커: 없음
+- 다음 단계 제안: 12-04 16:41 KST 실행 결과가 새 건너뜀 문구(「건너뜀 — 측정값 date: … · month_for: …」)로 나오는지 확인
+- 검토: R4 주 — 통과 3(본문 = 가동본 원문 1곳 일치 · 옛 사본과 차이는 바뀐 3곳만 · UTF-8 · LF 유지) · 확인 필요 0(실명 검사 커밋 훅 0개) · 통과 뒤 지적 1(커밋 안내에 `Set-Location` 빠짐)
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-03 (#2) 핸드오프 — SF존 ERP 코드 · 방식 전수 분석(통신 캡처 3회)
 - 한 일: Fiddler 2회 · Wireshark 1회 캡처 분석 — 작동 방식 · 공통코드 · 메뉴 763 · 화면 정의 16개 · DB 표 · 보안 점, SF존 설치 폴더(ClickOnce) 확인
 - 결과/산출물: `wiki/erp/SF존-ERP-구조-분석.md` §7 ~ §9 · `outputs/erp_asis/sfz_dictionary/*_v2.csv`(공개 밖) · 분석 도구 nrbf · pcap 파서(VM)
