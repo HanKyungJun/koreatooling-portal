@@ -1,4 +1,28 @@
-﻿## 2026-12-02 (#4) 핸드오프 — Cowork · 11월 마감 매출현황 · 매출 월 마감 자동화
+## 2026-12-03 (#1) 핸드오프 — 생산팀 ERP 준비 · SF존 이름 정정 · SF존 구조 분석
+- 한 일: GPT 「AI 기반 ERP 자체 제작」 자료 검토(대표님 몸통 + 부서별 부분 방식 기준) · 위키 「이카운트-ERP-사용법」 → 「SF존-ERP-사용법」 정정 · SF존 조회 결과로 화면 · 번호 · 코드 · 연결 구조 분석
+- 결과/산출물: `wiki/erp/SF존-ERP-구조-분석.md`(신규) · `wiki/erp/SF존-ERP-사용법.md`(이름 변경) · sources `[INT-SFZONE-QUERY-2026]` · decisions 2026-12-03 (1)
+- 미완·블로커: 상태 코드(SD2003/2005 · PP2501/2503/2505) · 창고 · 공정 10 · rout_cd 뜻 — SF존 화면 대조 필요 · 대표님께 물을 질문 5가지는 몸통 제작 시작 때까지 보류(한경준님)
+- 다음 단계 제안: 한경준님이 SF존 화면에서 상태 코드 목록 확인 → 코드 사전 채움 → 경계표(몸통 ↔ 생산팀) 초안
+- 검토: 통과 9 · 확인 필요 6 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-02 (#6) 핸드오프 — Codex · ISO 45001 업무 적용 검토 초안
+- 한 일: ISO·e나라 표준인증 공식 자료로 표준 흐름, 국내 대응 표준 및 개정 상태를 확인하고 CNC·MCT·공구연삭 업무 연결점을 정리
+- 결과/산출물: `wiki/reports/05_검증·노트/ISO45001_업무적용_검토_2026-12.md` · Claude 검토 대기
+- 미완·블로커: 공정별 실제 위험·기록·법규 적용은 현장 및 Claude 확인 전
+- 다음 단계 제안: Claude가 공정 적합성·기존 기록 연결·판본 설명을 검토하고 의견을 추가
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-02 (#5) 핸드오프 — Cowork · Graphify · Ponytail 비교 시험 착수(사전 점검 · 준비)
+
+- 한 일: 비교 시험 사전 점검 — 작업 공간에 graphifyy 0.9.119 설치 · 실제 위키 복사본으로 무료 빌드 · 제외 폴더 표지 시험 · 한글 질의 · `graphify claude install` / `graphify install` 이 고치는 곳 확인 · 외부 모델 자동 선택 코드 확인 · Ponytail HEAD 확인(ebd8654c — 11-25 검사본과 같음)
+- 결과/산출물: 백업 `CLAUDE.md` · `.claude/settings.json` · `.gitignore` → `*.bak_20261202` · `.gitignore` 6줄(`graphify-out/` · `*.graphify-bak`) · `.graphifyignore` 새로 · 테스트카드 #10(사전 점검값 · 기록 표) · tasks P2 ⏸ → 🔄
+- 미완·블로커: 기준값 · 설치 · 측정은 경준님 PC(Claude Code) 차례 · 승인 대기 — 전역 `graphify install` 빼기(SKILL.md 50.9 KB · 전역 CLAUDE.md 생성) · `GRAPHIFY_BACKEND=off` · CLAUDE.md §11 Cowork 한 줄 · `.claude/settings.json` 옛 PC 경로는 시험 끝난 뒤 정리(시험 중 바꾸면 전후 비교가 흔들림)
+- 다음 단계 제안: 경준님 측정값 붙여넣기 → 테스트카드 #10 기록 · 설치 뒤 CLAUDE.md · settings.json 을 백업과 대조 · 12-09 판정 → 어드바이저 시범
+- 검토: R4 주 — 통과 6(백업 md5 일치 · check-ignore 2건 · 표지 0건 · 한글 질의 · 빌드 rc 0 · tasks/테스트카드 grep) · 확인 필요 1(Windows 실제 빌드 · 훅)
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-02 (#4) 핸드오프 — Cowork · 11월 마감 매출현황 · 매출 월 마감 자동화
 
 - 한 일: 11월 마감 매출현황 엑셀 수동 생성(캐시 · 기준일 11-30) → 경준님 확인 → 매월 자동 생성 · 보고 구성
 - 결과/산출물: `private_local/sales_board/엑셀/매출현황_20261130.xlsx` · `sales_board.py --monthly` · `register_sales_monthly_task.ps1` · `export_monthly_check.py` ⑦ · 월초 점검 v3 프롬프트 ⑦ · 정본 파일 동기화 · decisions 2026-12-02 (5)
