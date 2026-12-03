@@ -3,6 +3,12 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-03 (1): 위키 「이카운트-ERP-사용법」 → 「SF존-ERP-사용법」 이름 정정
+- 결정: 페이지 파일명 · 시스템명을 SF존 ERP 로 바꾸고 현행 링크 4곳(index · KPI체계 · 통합ERP 조사 · 위키-페이지-스키마) · sources.md 설명을 고친다. 옛 이름은 취소선으로 남기고 log · archive 의 옛 경로는 고치지 않는다
+- 근거: 원본 매뉴얼 장 제목은 「2. ERP 사용법」(p97)뿐이고 「이카운트」 없음 · p100 「재연마 수주 등록」 화면을 한경준님이 SF존으로 확인. 「이카운트」는 2026-07-27 위키 이관 때 붙은 이름. 이카운트는 업무 목록(1차 리스트 검수 · 매입)에서 따로 쓰임
+- 출처: 챗(Cowork 실행)
+- 영향: `wiki/erp/SF존-ERP-사용법.md` · `wiki/index.md` · `wiki/erp/생산팀-업무분장-KPI체계.md` · `wiki/projects/통합ERP-기능범위-자료조사-2026-11.md` · `wiki/standards/위키-페이지-스키마.md` · `wiki/_handoff/sources.md` — 생산팀 ERP 부분 준비 때 SF존 코드 · 흐름 기준 자료
+
 ## 2026-12-02 (5): 매출현황 월 마감 엑셀 자동 생성 — 매월 1 ~ 5일 첫 PC 실행(09:05)에 전월 말일 기준으로 만들고, 월초 마감 점검 ⑦ 로 보고
 
 - 결정: ① `erp/sales_board.py --monthly` 신설 — 기준일 = 전월 말일, 지난 달 캐시를 ERP 에서 다시 받아 `private_local/sales_board/엑셀/매출현황_YYYYMMDD.xlsx` 를 만들고 화면에 연다. 1 ~ 5일에만 · 그 달 한 번만(`monthly.log` 「ok」 줄) · 현황판 html · last_run.txt 는 건드리지 않음 ② Windows 예약 작업 `CNC_Sales_Monthly`(매일 09:05 · 로그온 중 · 놓치면 켜질 때) — 등록은 경준님 PowerShell `scripts/register_sales_monthly_task.ps1 -Apply` ③ 보고: `scripts/export_monthly_check.py` 에 ⑦ 절(monthly.log 의 파일 이름 · 출고 수량만) → 클라우드 「월초 마감 점검 v3」 보고에 ⑦ 줄. 🔴 금액은 알림 · 드라이브로 보내지 않는다(엑셀에서만)

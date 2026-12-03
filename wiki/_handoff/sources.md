@@ -385,7 +385,7 @@
 - **[INT-TRICO-ORDER-2026]** TOOLKOREA 내부 자료 — `raw/수주현황/재연마 수주현황_{5·6·7·8}월.xlsx` (TricoERP GUI export, 2026). 재연마 **수주** 원 데이터. 시트 `재연마 수주현황` × 18열 — 수주번호·구분·납품처명·매출처·고객·**수주일자**·**진행상태**(요청/등록/진행/완결)·납기일자·수주담당·품목명·**수주량**·납품일자·납품량·비고·작성일시·작성자·수정일시·수정자. ★ **판독 규칙**: ⓐ파일명이 `_N월` 인 것은 수주일자 범위가 해당 월과 일치하고 `완결` 건도 포함하므로 **「월중 수주」 집계로 사용 가능**하다(미완결 잔량 스냅샷이 아니다) ⓑ파일명이 타임스탬프(`_20260810092118` 등)인 것은 **중간 export라 월 경계가 걸쳐 있다** — 월 집계에 쓰지 말고 `수주일자` 로 월을 분리할 것 ⓒ`진행상태 ≠ 완결` 의 수주량 합이 **다음 달로 넘어가는 미출하 잔량**이다 ⓓ`_8월.xlsx` 는 수주일자 08-05~09-02 구간이라 8월분(1,123개)과 9월초분(41개)을 분리 집계해야 한다. 실측값(2026-09-03): 5월(부분 05-07~05-27) 2,063개 · 6월 2,302개 · 7월 2,095개 · **8월 1,123개**. 신뢰도: **실측 검증**. ⚠️ 단가·금액 열은 없으나 거래처명은 §4에 따라 대외 문서에서 익명화. — [[comparisons/출하현황-거래처별-8월-급감-분석-2026]] §9 본문 출처.
 - **[INT-TOOLKOREA-FEEDRATE-2017]** TOOLKOREA 내부 데이터 — `raw/manuals/CNCFeedrate.xlsx` (2017-02 작성). ANCA GX7 / FastGrind 프로그램 기준 연삭 피드레이트 사내 경험값. 2FA Ball(D2~D20) / 2·4F Corner Radius(R0.2~R2.0) / 2·3·4F Flat(D2~D20) × Plunge Heel / Gash / OD Feedrate (mm/min) + 사이클 타임. 신뢰도: **사내 경험값**.
 - **[INT-TOOLKOREA-STDEDU-2025]** TOOLKOREA 내부 교재 — `raw/manuals/엔드밀 · 드릴 규격의 실제 이해.pdf` (2025년 추정, 코리아툴링 작성). ISO·DIN·JIS·ANSI 역할 구분 사내 교육 자료. §1~§10 구성. 신뢰도: **사내 경험값** (ISO/DIN/JIS/ANSI 원문 기반).
-- **[INT-TOOLKOREA-PRODMANUAL-2026]** TOOLKOREA(코툴스) 내부 교육 자료 — `raw/manuals/코툴스 업무 매뉴얼 ver6.0_간소화.pdf` (2026 Ver.6.0, PowerPoint 인쇄본, 175p, 2026-02-02 생성). 생산팀 업무 매뉴얼 — 부서목표(KPI)·업무 분장, 재연마 작업절차(선별/레이저마킹/밑작업/기계준비/인터페이스/코팅/휠드레싱/휠교체/투영기/현미경/툴프리셋터), ERP(이카운트) 사용법, 재연마 형상·치수 기준표(4F·3F·2F Corner&Flat/Ball 공차값), 재연마 가공 Know-how(불량 대응), MCT(CHEVALIER QP2040-L) 조작절차. 신뢰도: **사내 경험값**(치수기준표는 사내 품질기준으로 **제조사 기준에 준하는 사내 확정값**). 2026-07-27 위키 반영 착수.
+- **[INT-TOOLKOREA-PRODMANUAL-2026]** TOOLKOREA(코툴스) 내부 교육 자료 — `raw/manuals/코툴스 업무 매뉴얼 ver6.0_간소화.pdf` (2026 Ver.6.0, PowerPoint 인쇄본, 175p, 2026-02-02 생성). 생산팀 업무 매뉴얼 — 부서목표(KPI)·업무 분장, 재연마 작업절차(선별/레이저마킹/밑작업/기계준비/인터페이스/코팅/휠드레싱/휠교체/투영기/현미경/툴프리셋터), ERP(SF존 — ~~이카운트~~ 2026-12-03 정정) 사용법, 재연마 형상·치수 기준표(4F·3F·2F Corner&Flat/Ball 공차값), 재연마 가공 Know-how(불량 대응), MCT(CHEVALIER QP2040-L) 조작절차. 신뢰도: **사내 경험값**(치수기준표는 사내 품질기준으로 **제조사 기준에 준하는 사내 확정값**). 2026-07-27 위키 반영 착수.
 
 ---
 
@@ -393,6 +393,15 @@
 
 - **[STD-ISO230-7]** ISO 230-7:2015 — *Test code for machine tools — Part 7: Geometric accuracy of axes of rotation*. International Organization for Standardization, Geneva. 회전 축 런아웃·TIR·축 방향 흔들림 측정 표준. [[런아웃-편심]] §3 허용 기준 인용.
 - **[VEN-BIGDAISHOWA-RUNOUT-2026]** BIG DAISHOWA (2026). *Combat Rising Carbide Costs with Better Tool Holders* (기술 블로그, 2026-03-13 갱신본). https://www.bigdaishowa.com/en/node/1652 — 런아웃 0.0005″(≈12.7 μm) TIR 에서 초경 엔드밀 수명 약 50% 감소 · 0.0001″(≈2.5 μm) 줄일 때마다 수명 약 10% 증가 · Ø10 4날 초경 엔드밀 시험에서 15.2 → 2.0 μm 로 줄여 절삭 길이 약 30% 증가(피삭재·홀더 조건 미기재). ⚠️ 홀더 제조사 마케팅 자료 — 경향 참고용. [[치수불량]] 런아웃 점검 항목 인용 (2026-10-12 등재)
+
+### 엔드밀 가공면 무늬 · 런아웃 · 재연마 후 점검 (2026-12-01 등재, 확인일 2026-12-01)
+
+- **[ACA-SCHMITZ2007]** Schmitz, T. L., Couey, J., Marsh, E., Mauntler, N., & Hughes, D. (2007). *Runout effects in milling: Surface finish, surface location error, and stability*. **International Journal of Machine Tools & Manufacture**, 47, 841–851. https://mtrc.utk.edu/wp-content/uploads/sites/45/2019/09/runout_ra_sle_stability.pdf — 런아웃이 크면 1날이 면을 만들어 무늬 간격이 날당이송 → 회전당이송으로 늘어남 · Ra 는 런아웃에 단조 증가하지 않음. 본문 열람.
+- **[VEN-SANDVIK-MILL-TROUBLE]** Sandvik Coromant — *Milling troubleshooting*. https://www.sandvik.coromant.com/en-us/knowledge/milling/troubleshooting-milling — 표면 불량: 회전당이송 과다 → 커터 축방향 정렬 · 인디케이터로 높이 확인 / 백커팅 → 스핀들 기울기 약 0.10 mm/1,000 mm · 스핀들 축방향 TIR 7 μm 이하. 인서트 커터 기준. ⚠️ 본문 페이지 열람 실패 — 검색 결과 요약 2건(en-us · en-gb)으로 확인.
+- **[VEN-TUNGALOY-REGRIND]** Tungaloy — 종합 카탈로그 기술자료 p.1034 「솔리드 엔드밀 재연마」(allindustrial.com 미러). https://allindustrial.com/content/catalogs/vendors/tungaloy/files/basic-html/page1034.html — 재연마 후 V블록으로 외주날 · 밑날 런아웃 확인, 재연마 후 호닝 필요, 밑날 여유각 1차 5 ~ 7° · 2차 15 ~ 20°. 미러 사이트 경유(원 카탈로그 판수 확인 필요).
+- **[IND-CTE-ENDMILL-RUNOUT]** Advanced Tool Inc. — *End Mill Runout*. **Cutting Tool Engineering** 재게재. https://ctemag.com/node/20468 — 축방향 런아웃: 한 밑날이 더 닿아 혼자 일하고 빨리 마모. 홀더 · 스핀들 런아웃을 먼저 확인. 수치 기준 없음.
+- **[VEN-MMC-ENDMILL-FEATURES]** Mitsubishi Materials — *Features of end milling* (온라인 교육 코스). https://www.mmc-carbide.com/permanent/courses/70/features-of-end-milling.html — 볼 · 코너R 엔드밀 이론 조도는 커스프 높이(h)로 정해짐 · 하향절삭은 공구가 공작물에서 멀어지는 쪽으로 휨. 평엔드밀 밑면 조도 언급 없음.
+- **[VEN-OSG-T8]** OSG — *ツール コミュニケーション シリーズ No.8 「エンドミル」* (’19.09 改訂版). https://www.osg.co.jp/media_dl/technical/file/t_8.pdf — 부위 명칭(JIS B 0172 그림: 底刃の中低 · すかし角) · 런아웃이 크면 수명 감소(초경 φ4 2날 SKD61, 외주날 런아웃 0.005 · 0.012 · 0.022 mm 비교) · 런아웃 허용값 없음. 확인일 2026-12-02.
 
 ## 0-M. 원통연삭 방식 — 기초 정의 (2026-07-01 등재)
 
@@ -849,6 +858,11 @@
 ### 기존 페이지 매핑 (이전 세션 등재 — 변동 없음)
 
 - *(0-A ~ 0-H 섹션의 페이지 매핑은 각 섹션 헤더 주석 참조)*
+
+### 가공면 무늬 트러블슈팅 페이지 매핑 (2026-12-01 등재)
+
+- [[troubleshoot/가공면-무늬-재연마후-평엔드밀]] → [ACA-SCHMITZ2007] · [VEN-SANDVIK-MILL-TROUBLE] · [VEN-TUNGALOY-REGRIND] · [IND-CTE-ENDMILL-RUNOUT] · [VEN-MMC-ENDMILL-FEATURES] · [VEN-ANCA-ENDMILL-GUIDE] · [VEN-OSG-T8]
+- [[cadcam/anca-재연마-작업절차-SOP]] §2-A → [VEN-TUNGALOY-REGRIND] · [VEN-OSG-T8] (2026-12-02)
 
 ### AI 탑재 공작기계 동향 페이지 매핑 (2026-11-17 등재)
 
