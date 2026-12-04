@@ -133,7 +133,7 @@ files.sort()
 rel = {f[len(W) + 1:-3]: f for f in files}              # "tools/wheels/index" → 파일
 stems = defaultdict(list)
 for r in rel: stems[os.path.basename(r)].append(r)
-text = {f: open(f, encoding="utf-8", errors="replace").read().lstrip("\ufeff") for f in files}
+text = {f: open(f, encoding="utf-8-sig", errors="replace").read() for f in files}   # utf-8-sig = 맨 앞 BOM 자동 제거(2026-12-04 — 보이지 않는 글자는 저장 때 빠짐)
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 UNIT = re.compile(r"\d[\d,.]*\s?(RPM|rpm|m/s|mm/min|mm/rev|mm³|μm|um|mm|bar|%|°|N·m|kW)(?![A-Za-z])")
 CITE = re.compile(r"\[[A-Z]{2,}-[^\]]+\]|제조사 기준|실측 검증|사내 경험값|추정값|확인 필요")
