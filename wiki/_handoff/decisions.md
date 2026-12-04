@@ -3,6 +3,14 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-04 (3): Graphify · Ponytail 비교 시험 — 판정 방식 「과제 몫 −20 %」 · 전역 설치 제외 · 외부 모델 차단, 최종 판정 12-11
+
+- 결정: ① 비교 값은 `/context` 의 **Messages + Memory files**(과제 몫). 합계는 고정분(도구 · 시스템 약 6.5 ~ 8.3만)이 섞여 쓰지 않음 ② Graphify 채택은 A(위키) · B(코드 흐름) **둘 다 −20 % 이상**일 때만, 최종은 1주 관찰(12-04 ~ 12-11, 한도 도달 날) 뒤 12-11 ③ 전역 `graphify install`(전역 스킬 SKILL.md 50.9 KB · 사용자 전역 CLAUDE.md) 은 하지 않고 프로젝트용 `graphify claude install` 만 ④ `GRAPHIFY_BACKEND=off` 로 외부 모델 차단 ⑤ CLAUDE.md §11 에 「graphify 는 Claude Code 전용 — Cowork 는 평소대로」 1줄 ⑥ Ponytail 은 「프로젝트에 설치(개인)」(`.claude/settings.local.json`, 저장소 제외) · 평소 off, ERP · 스크립트 작업 때만 full ⑦ 시험 끝날 때까지 휠 페이지(A 에서 표시된 4건)는 고치지 않음
+- 근거: 12-04 측정(Opus 5.5 · 중간, 새 세션 단독) — 과제 몫 A 5.8 → 4.5만(−22 %) · B 6.5 → 6.0만(−8 %) · C(Ponytail full) 4.6 → 5.4만(+17 %, 안내 실수로 1턴 더 섞임) · 품질 A · B · C 모두 O(C 는 뷰어 · exe 재빌드 유지). 고정분은 세션마다 달라짐(MCP 도구 390 → 431개, MCP 지침 3.8 ~ 6.5천) · 같은 C 가 12-02 · 12-04 에 Messages 5.8 · 3.3만 → 한 번 측정은 흔들림이 커 두 과제 같은 방향 조건을 둠. Graphify `llm.py` detect_backend_with_source — API 키가 있을 때만 외부 모델 자동 선택. 판정 수치는 사내 측정 1회씩이라 추정값. 테스트카드 #10
+  - 학술 · 표준 출처: 해당 없음(도구 시험)
+- 출처: Cowork(12-02 사전 점검 · 12-04 측정 대조) · 한경준님 승인(12-04 11:43)
+- 영향: CLAUDE.md §11 1줄(+ graphify 설치가 끝에 붙인 「## graphify」 절 1,295자) · `.claude/settings.json` 훅 3개 · `.claude/settings.local.json` Ponytail · `.gitignore` · `.graphifyignore` · 테스트카드 #10 · tasks P2 · 어드바이저 시범(2026-12-02 (3))은 12-11 판정 뒤
+
 ## 2026-12-04 (2): 고정 경로 정리 — 스크립트는 자기 위치 기준 · 안내 문서는 `D:\cnc-wiki` · 정션은 유지
 - 결정: ① 실행 파일 14개(bat 6 · vbs 2 · ps1 5 · py 1)의 `C:\Users\TOOLKOREA\Desktop\cnc-wiki` 고정 경로를 자기 위치 기준(`%~dp0` · `$PSScriptRoot` · `WScript.ScriptFullName`)으로 바꾼다. 단 `erp/trico_scraper.py` 는 TricoERP.exe 에 묶여 `__file__` 가 임시 폴더가 되므로 `D:\cnc-wiki` 를 직접 쓴다 ② 그 밖의 `C:\Users\TOOLKOREA\...`(`.env` INTERNAL_DIR · Python 경로)는 `C:\Users\HAN\...` 으로 ③ 지금 쓰는 안내 문서 16개 · `.claude/settings.json` 은 `D:\cnc-wiki` 로 ④ Windows 예약 작업 등록값은 `scripts/repath_scheduled_tasks.ps1`(기본 미리보기, `-Apply` 때만 변경 · XML 백업)로 한경준님이 바꾼다 ⑤ 정션 2개(TOOLKOREA → HAN · HAN\Desktop\cnc-wiki → D)는 지우지 않는다 — 기록 · 옛 판 프롬프트 · SolidCraft 허용 경로가 아직 쓴다 ⑥ 기록(decisions · worklog · 런북 · 이전 체크리스트 · 옛 판 예약 프롬프트 · `.bak` · 로그 · 일회용 patch 스크립트)은 고치지 않는다. ~~2026-11-27 (1) 「고정 경로는 고치지 않는다」~~ 는 이 결정으로 바뀜
 - 근거: 2026-11-19 (1) 이 「고정 경로 정리(상대 경로화)는 나중 과제」로 남긴 것 — 한경준님 요청(12-04 「C 드라이브 경로 전체 정리」). 바꾼 값은 모두 지금 정션으로 열리는 곳과 같은 폴더라 동작이 바뀌지 않는다. 자기 위치 기준으로 하면 저장소를 또 옮겨도 고칠 곳이 없다. 대안 `D:\cnc-wiki` 직접 쓰기는 다음 이전 때 또 깨져서 뺌

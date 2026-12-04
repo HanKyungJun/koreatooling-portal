@@ -276,6 +276,7 @@ updated: YYYY-MM-DD
 | 대용량 파일 파싱 | bash + python 스크립트 활용 |
 | 네트워크 접근 | web_fetch / WebSearch 도구 사용 |
 | 임시 산출물 | `outputs/` 폴더에 저장 |
+| graphify | Claude Code(코드 탭) 전용 — Cowork(device_bash)에는 설치 안 됨. 끝의 「## graphify」 절은 무시하고 평소대로 grep · Read (2026-12-04, decisions 2026-12-04 (3)) |
 
 ---
 
@@ -370,3 +371,14 @@ updated: YYYY-MM-DD
 | 보고서 · 정가 · 거래처 자료 | R5 보고서 · 대외 |
 
 별도 검토 에이전트는 양산 조건 · 대외 발송 · 정가 · 보고서 제출의 최종본에만 쓴다. 근거: decisions 2026-11-05 (1)
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

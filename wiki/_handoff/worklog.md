@@ -1,3 +1,12 @@
+## 2026-12-04 (#5) 핸드오프 — Cowork · Graphify · Ponytail 비교 시험 측정 끝 · 1주 관찰 시작
+
+- 한 일: 기준값 재측정(B 옛 사본 폴더 → 무효 · 12-04 환경 변화로 A · C 다시) → Graphify 설치(경준님) · 설치 대조 → 후 A · B → Ponytail(데스크톱 `+ → 플러그인 → 마켓플레이스 추가`, 프로젝트 개인) → 후 C · decisions 2026-12-04 (3) · CLAUDE.md §11 1줄
+- 결과/산출물: 과제 몫 A −22 % · B −8 % · C +17 % · 테스트카드 #10 표 · tasks P2 줄 · 백업 `CLAUDE.md` · `decisions.md` · `tasks.md` `.bak_20261204*` · `.claude/settings.json.bak_20261204g`
+- 미완·블로커: Ponytail 기본 off 가 안 들음(새 세션 처음부터 full — 띠에서 off) · C 측정에 Claude 안내 탓 1턴 섞임 · 16:00 generate.py 가 CLAUDE.md · settings.json(훅 경로 `C:/Users/HAN/…`)을 자동 커밋
+- 다음 단계 제안: 12-11 판정(Graphify 유지 여부 · Ponytail 제거 쪽) → 되돌리기 절차 · 어드바이저 시범 · 휠 페이지 4건 · 16:00 generate.py 두 번 실행(B 답에서 발견) · 바탕화면 `cnc-wiki-main` 사본 정리 여부
+- 검토: R4 주 — 통과 6(설치 대조: 민감 0건 · CLAUDE.md 추가만 · 훅 3개 · check-ignore · settings.local 만 Ponytail · 기록 grep) · 확인 필요 0 · 통과 뒤 지적 1(C 순서 안내 잘못 — 이미 full 인 걸 확인 안 하고 「full 먼저」 안내 · 측정 무효라고 두 번 잘못 말함)
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-04 (#4) 핸드오프 — 작업 PC 이전(P1) 마무리 점검
 - 한 일: 12-04 경로 변경한 예약 작업 7개 상태 대조 · 12-04 고친 ps1 6개(수정 5 + 새 repath 1) 점검 · SolidCraft 허용 경로 실측 · 계정 스킬 3개 경로 줄 수정 제안
 - 결과/산출물: ANCA 13:00 · 납기 · 단가0 알림 = 09:46 백업 XML 에서 `<Enabled>false` — 일부러 끈 작업(ANCA 09-03 · 알림 2종 10-07, 마지막 로그 09-03 · 10-07)이라 첫 실행 자체가 없음 → 확인 대상 아님 · 매출 주간 = 수요일 09:00(다음 12-09, 12-02 ok) · ps1: repath 는 마지막 수정 09:44:33 뒤 09:46:52 `-Apply` 로 PowerShell 이 실제 실행(파서 통과) · 나머지 5개 한경준님 PowerShell `Parser::ParseFile`(11:04) — 4개 오류 0 · `바로가기/바탕화면_바로가기_생성.ps1` 오류 1 → 원인 = BOM 없는 UTF-8 한글을 5.1 이 CP949 로 읽어 닫는 따옴표가 먹힘(원본 `.bak_20261204` 도 오류 1 = 12-04 전부터 있던 문제) → BOM 만 추가(666 → 669 B, 내용 같음) → 재검사 오류 0(11:05) · SolidCraft 허용 폴더 = `\\?\D:\cnc-wiki\outputs\02_도면_3D_CAM`(밖은 거부) · 스킬 수정 제안 wiki-lint · wiki-new-page · tool-generator(카드)
