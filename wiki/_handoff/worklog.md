@@ -2,7 +2,7 @@
 - 한 일: 공개 저장소 현황 다시 잼(읽기만) · ERP Drive 백업 정기 실행 확인
 - 결과/산출물: 실명 0 · 차단어 0 · 시크릿 적출 3 = 공개 폼 GAS 주소(비밀값 아님) · `_private` 추적 0 · public · 포크 0 · 옛 커밋 4개 200 그대로 · Drive erp 12-03 16:32 KST 갱신 → 11-20 ⬜ 닫음 (tasks.md P1 항목 12-04 줄)
 - 미완·블로커: GitHub 지원 요청 보류(한경준님 판단) · `cnc-wiki-git-archive2-backup` 정리 판단(한경준님) — Claude 몫 남은 것 없음
-- 다음 단계 제안: P1 → P2 내림(승인 대기) · 16:00 일일보고 새 경로 첫 실행 확인 · 16:30 Drive `cnc-wiki-erp/trico_scraper.py` 12-04 갱신 확인
+- 다음 단계 제안: ✅ P1 → P2 내림(10:50 한경준님 승인 · tasks.md 반영) · 16:00 일일보고 새 경로 첫 실행 확인 · 16:30 Drive `cnc-wiki-erp/trico_scraper.py` 12-04 갱신 확인
 - 검토: R4 주 — 통과 6(--check 0 · blocklist 0 · secret_scan · ls-files · API 200/포크 0 · Drive 수정 시각) · 확인 필요 0 · 통과 뒤 지적 0
 - 챗으로 가져갈 질문: 없음
 
