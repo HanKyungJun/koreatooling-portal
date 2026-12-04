@@ -1,4 +1,4 @@
-$base = $PSScriptRoot
+﻿$base = $PSScriptRoot
 $desk = [Environment]::GetFolderPath("Desktop")
 $ws   = New-Object -COM WScript.Shell
 
