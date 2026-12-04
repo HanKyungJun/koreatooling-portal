@@ -308,7 +308,7 @@
   - 메모: 941 B 갱신 이력 나열 → 「마지막 갱신: 날짜 (요약) — 이력은 decisions」 1줄. 다른 절은 안 고침. 고친 뒤 wc · 다시 읽기 확인. 줄에 든 날짜별 이력이 decisions(아카이브 포함)에 있는지 먼저 grep — 없는 건 남김. 예약 알림 11-27(금) 16:40 KST 이 세션으로 옴
   - 관련: decisions 2026-11-23 (7) · `outputs/CLAUDE_md_측정_20261123.md` §7
 
-- [ ] 🔄 **토큰 절감 도구 1주 시험 — Graphify(무료 빌드) · Ponytail(기본 꺼둠)** (P2, 2026-11-25 등재 — decisions 2026-11-25 (1))
+- [x] ✅ **토큰 절감 도구 1주 시험 — Graphify(무료 빌드) · Ponytail(기본 꺼둠)** — 12-04 조기 종료 · 둘 다 제거(decisions 2026-12-04 (4)) (P2, 2026-11-25 등재 — decisions 2026-11-25 (1))
   - 🔄 (12-04 11:5x Cowork) 설치 · 측정 끝 — decisions 2026-12-04 (3). 과제 몫(Messages + Memory files, Opus 5.5 · 중간) A 5.8 → 4.5만(−22 %) · B 6.5 → 6.0만(−8 %) · C(Ponytail full) 4.6 → 5.4만(+17 %). Graphify 설치 확인 통과(민감 폴더 0건 · CLAUDE.md 절 1,295자 · 훅 3개) · Ponytail 「프로젝트에 설치(개인)」 · 기본 off 가 안 들어 새 세션마다 띠에서 off. 다음 — 경준님: 한도 걸린 날만 알림 · 휠 페이지 4건 시험 중 수정 보류 / Claude: 12-11 판정안(추천 미리: Graphify 한도 날 줄었으면 유지 · Ponytail 제거 쪽) / 대기: 12-11 → 어드바이저 시범
   - 🔄 (12-02 11:5x Cowork) 사전 점검 통과 · 준비 끝 — 작업 공간에서 실제 위키 복사본으로 무료 빌드(9,221 노드 · 44.9 s · 26 MB, 제외 폴더 표지 0건 · 한글 질의 정상) · 백업 3개 `*.bak_20261202` · `.gitignore` 에 `graphify-out/` · `*.graphify-bak` · `.graphifyignore` 새로 · [[_handoff/skills-custom/테스트카드]] #10(기록 표). ⏸ 추천(승인 대기): 전역 `graphify install` 빼기(SKILL.md 50.9 KB · 전역 CLAUDE.md) · `GRAPHIFY_BACKEND=off` · CLAUDE.md §11 에 Cowork 한 줄. 다음 — 경준님: 사전 확인 → 전 A · B · C → Graphify 설치 → 후 A · B → Ponytail → 후 C / 대기: 12-09 판정 · 그 뒤 어드바이저 시범
   - 담당: 챗(SkillSpector 검사) → Cowork(설치 전 기준값 · 설치 · 기록) / 한경준(과제 실행 · 답 품질 O/△/X)
@@ -317,6 +317,7 @@
 
 - [ ] ⏸ **Claude Code 어드바이저 1주 시범 — Sonnet 메인 + `/advisor opus`** (P2, 2026-12-02 등재 — decisions 2026-12-02 (3))
   - 담당: 한경준(업데이트 · 환경변수 확인 · `/advisor opus` · 긴 작업 실행) / Cowork(CLAUDE.md 1줄 · 사용량 · 재작업 기록 정리)
+  - ✅ (12-04 13:2x) 시작 조건 충족 — 비교 시험 조기 종료(decisions 2026-12-04 (4)). 시작 순서는 아래 메모 ① ~ ⑥ 그대로
   - 메모: 시작 조건 = 위 Graphify · Ponytail 비교 시험 종료(12-02 확인 — 아직 시작 전). 시작 순서 ① Claude Code 최신으로(데스크톱 앱 `/advisor` 는 v2.1.260 이상) ② PowerShell `Get-ChildItem Env: | Select-String "DISABLE"` · `%USERPROFILE%\.claude\settings.json` 의 env 확인 — `DISABLE_TELEMETRY` · `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` 있으면 보고만(지우지 않음). 프로젝트 `.claude/settings*.json` 에는 없음(12-02 Cowork grep) ③ 코드 탭 Sonnet → `/advisor opus` → 「Advisor set to」 ④ CLAUDE.md 끝 1줄(decisions 2026-12-02 (3) ③) ⑤ Cowork 입력창 `/advisor` 지원 여부 기록 ⑥ 1주 — 시작 알림 · 「Advising」 줄 · Ctrl+O 조언 · `/usage` · 재작업 횟수. 비교 시험이 12-09 까지도 시작 전이면 순서 바꾸기를 다시 묻는다
   - 관련: code.claude.com/docs/ko/advisor · [[_handoff/skills-custom/README]] §4-2
 

@@ -1,4 +1,6 @@
-## 2026-12-04 (#5) 핸드오프 — Cowork · Graphify · Ponytail 비교 시험 측정 끝 · 1주 관찰 시작
+## 2026-12-04 (#5) 핸드오프 — Cowork · Graphify · Ponytail 비교 시험 측정 끝 → 13:2x 조기 종료 · 둘 다 제거
+
+- 추가(13:2x): 코드 탭에서만 작동 · 평소 Cowork 중심이라 1주 관찰 생략 → 제거(경준님 실행) · CLAUDE.md = 12-02 백업 · settings.json = 12-04g 백업으로 되돌림(md5 일치) · §11 graphify 줄 삭제 · decisions 2026-12-04 (4) · tasks P2 닫음 · 남은 파일 삭제 여부 대기
 
 - 한 일: 기준값 재측정(B 옛 사본 폴더 → 무효 · 12-04 환경 변화로 A · C 다시) → Graphify 설치(경준님) · 설치 대조 → 후 A · B → Ponytail(데스크톱 `+ → 플러그인 → 마켓플레이스 추가`, 프로젝트 개인) → 후 C · decisions 2026-12-04 (3) · CLAUDE.md §11 1줄
 - 결과/산출물: 과제 몫 A −22 % · B −8 % · C +17 % · 테스트카드 #10 표 · tasks P2 줄 · 백업 `CLAUDE.md` · `decisions.md` · `tasks.md` `.bak_20261204*` · `.claude/settings.json.bak_20261204g`

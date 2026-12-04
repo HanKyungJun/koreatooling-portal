@@ -3,6 +3,14 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-04 (4): Graphify · Ponytail 비교 시험 조기 종료 — 둘 다 제거, 어드바이저 시범으로 넘어감
+
+- 결정: ① 1주 관찰(2026-12-04 (3) ②) 없이 시험을 끝내고 Graphify · Ponytail 을 모두 제거 ② CLAUDE.md §11 graphify 줄(2026-12-04 (3) ⑤)도 지움 ③ 어드바이저 시범(2026-12-02 (3))의 시작 조건 「비교 시험 종료」를 충족 ④ `.gitignore` · `.graphifyignore` 제외 줄은 영향이 없어 둠
+- 근거: 두 도구 모두 코드 탭(Claude Code)에서만 작동하는데 평소 작업은 Cowork · 챗 중심 — 1주 판정 기준(한도 도달 날)이 쌓이지 않음(한경준님 12-04 13:16). Graphify 는 코드 탭에서만 효과(A −22 % · B −8 %)인데 CLAUDE.md 절 1,295자는 Cowork 에도 매번 실림. Ponytail 은 C +17 %(줄지 않음) · 기본 off 가 안 들음. 측정값은 2026-12-04 (3) · 테스트카드 #10
+  - 학술 · 표준 출처: 해당 없음(도구 시험)
+- 출처: Cowork 추천 · 한경준님 승인(12-04 13:17)
+- 영향: 제거 확인 — CLAUDE.md = 12-02 백업(md5 18b7a1ff) · `.claude/settings.json` = 12-04g 백업(5243f92f, 빈 hooks 항목은 백업으로 되돌림) · `.claude/settings.local.json` enabledPlugins 비움 · tasks P2 닫음 · 어드바이저 시범 시작 가능. 남은 파일(`graphify-out` 23 MB · `settings.json.graphify-bak` · 사용자 폴더 Ponytail 설정 2개)은 삭제 여부 한경준님 결정
+
 ## 2026-12-04 (3): Graphify · Ponytail 비교 시험 — 판정 방식 「과제 몫 −20 %」 · 전역 설치 제외 · 외부 모델 차단, 최종 판정 12-11
 
 - 결정: ① 비교 값은 `/context` 의 **Messages + Memory files**(과제 몫). 합계는 고정분(도구 · 시스템 약 6.5 ~ 8.3만)이 섞여 쓰지 않음 ② Graphify 채택은 A(위키) · B(코드 흐름) **둘 다 −20 % 이상**일 때만, 최종은 1주 관찰(12-04 ~ 12-11, 한도 도달 날) 뒤 12-11 ③ 전역 `graphify install`(전역 스킬 SKILL.md 50.9 KB · 사용자 전역 CLAUDE.md) 은 하지 않고 프로젝트용 `graphify claude install` 만 ④ `GRAPHIFY_BACKEND=off` 로 외부 모델 차단 ⑤ CLAUDE.md §11 에 「graphify 는 Claude Code 전용 — Cowork 는 평소대로」 1줄 ⑥ Ponytail 은 「프로젝트에 설치(개인)」(`.claude/settings.local.json`, 저장소 제외) · 평소 off, ERP · 스크립트 작업 때만 full ⑦ 시험 끝날 때까지 휠 페이지(A 에서 표시된 4건)는 고치지 않음
