@@ -45,8 +45,10 @@ foreach ($t in $tasks) {
     $diff = $false
     $newActs = @()
     foreach ($a in $acts) {
-        $e = Repath $a.Execute; $g = Repath $a.Arguments; $w = Repath $a.WorkingDirectory
-        if ($e -ne $a.Execute -or $g -ne $a.Arguments -or $w -ne $a.WorkingDirectory) { $diff = $true }
+        $e0 = [string]$a.Execute; $g0 = [string]$a.Arguments; $w0 = [string]$a.WorkingDirectory
+        $e = Repath $e0; $g = Repath $g0; $w = Repath $w0
+        # 2026-12-04 fix: compare as strings ($null vs "" counted as a change - NVIDIA/OneDrive false hits)
+        if ($e -cne $e0 -or $g -cne $g0 -or $w -cne $w0) { $diff = $true }
         $p = @{ Execute = $e }
         if ($g) { $p.Argument = $g }
         if ($w) { $p.WorkingDirectory = $w }

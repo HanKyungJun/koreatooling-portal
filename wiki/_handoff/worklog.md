@@ -1,7 +1,7 @@
 ## 2026-12-04 (#2) 핸드오프 — 옛 PC 고정 경로 정리(C → 자기 위치 · D:\cnc-wiki)
 - 한 일: 저장소 전체 C 경로 281개 파일 분류 → 실행 · 설정 · 지금 쓰는 안내만 고침(기록은 그대로). decisions 2026-12-04 (2)
 - 결과/산출물: 실행 파일 14(bat 6 · vbs 2 · ps1 5 · `erp/trico_scraper.py`) · `.env` · `.claude/settings.json` · 안내 문서 16 · 새 `scripts/repath_scheduled_tasks.ps1`(미리보기 기본) · tasks · log.md — 원본 `.bak_20261204`
-- 미완·블로커: 예약 작업 등록값(경준님 미리보기 → `-Apply`) · 계정 스킬 3개 수정 제안 저장 여부 · wiki-lint · wiki-new-page · tool-generator(SolidCraft 허용 경로 확인 뒤) · pwsh 문법 검사 못 함(권한 거부)
+- 미완·블로커: 예약 작업 7개 09:46 `-Apply` 완료(failed 0 · 백업 XML 7개) — 첫 실행 확인 남음(16:00 일일보고), 커밋 4760eca · 계정 스킬 3개 수정 제안 저장 여부 · wiki-lint · wiki-new-page · tool-generator(SolidCraft 허용 경로 확인 뒤) · pwsh 문법 검사 못 함(권한 거부)
 - 다음 단계 제안: 12-04 16:00 일일보고 배치 결과(run.log · step5 rc) 확인 → 이상 없으면 예약 작업 `-Apply`
 - 검토: R4 주 — 통과 4(고친 33개 옛 경로 0 · settings.json 파싱 · CRLF · BOM 유지 · 정션 기준 같은 폴더) · 확인 필요 2(ps1 문법 · 16:00 실행) · 통과 뒤 지적 0
 - 챗으로 가져갈 질문: claude.ai 프로젝트 지침(챗)에 `C:\Users\TOOLKOREA\Desktop\cnc-wiki` 가 있으면 `D:\cnc-wiki` 로(위키 사본 chat-project-instructions.md 는 고침)
