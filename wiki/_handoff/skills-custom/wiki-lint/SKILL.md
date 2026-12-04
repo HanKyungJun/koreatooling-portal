@@ -9,7 +9,7 @@ description: "[위키 검수] 프론트매터·출처 누락·고아 페이지·
 
 ## 위키 경로
 
-`device_bash` 에서 `$HOME/mnt/cnc-wiki/wiki` (PC 쪽 원래 위치: `D:\cnc-wiki\wiki\`).
+`device_bash` 에서 `$HOME/mnt/cnc-wiki/wiki` (PC 쪽 위치: `D:\cnc-wiki\wiki\` — 2026-12-04 경로 정리, decisions 2026-12-04 (2)).
 세션마다 마운트 경로가 바뀌므로 `/sessions/...` 같은 절대경로를 쓰지 않습니다(daily-report-check §① 과 같은 원칙 —
 2026-09-08 옛 경로 때문에 점검이 조용히 0건을 낸 사례).
 
@@ -133,7 +133,7 @@ files.sort()
 rel = {f[len(W) + 1:-3]: f for f in files}              # "tools/wheels/index" → 파일
 stems = defaultdict(list)
 for r in rel: stems[os.path.basename(r)].append(r)
-text = {f: open(f, encoding="utf-8", errors="replace").read().lstrip("﻿") for f in files}
+text = {f: open(f, encoding="utf-8", errors="replace").read().lstrip("\ufeff") for f in files}
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 UNIT = re.compile(r"\d[\d,.]*\s?(RPM|rpm|m/s|mm/min|mm/rev|mm³|μm|um|mm|bar|%|°|N·m|kW)(?![A-Za-z])")
 CITE = re.compile(r"\[[A-Z]{2,}-[^\]]+\]|제조사 기준|실측 검증|사내 경험값|추정값|확인 필요")
