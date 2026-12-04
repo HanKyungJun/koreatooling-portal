@@ -11,7 +11,7 @@ cnc-wiki에 새 마크다운 페이지를 올바른 스키마로 생성합니다
 
 ## 기본 경로 · 실행 환경
 
-- 위키: `C:\Users\TOOLKOREA\Desktop\cnc-wiki\wiki\` — device_bash 에서는 `$HOME/mnt/cnc-wiki/wiki`
+- 위키: `D:\cnc-wiki\wiki\` — device_bash 에서는 `$HOME/mnt/cnc-wiki/wiki`
 - 읽기 · 쓰기는 device_bash 로 PC 에서 직접 한다(클라우드로 올리지 않음). 새 파일은 python 으로 UTF-8 저장.
 
 ## 원본 문서 (스키마는 여기서만 관리)

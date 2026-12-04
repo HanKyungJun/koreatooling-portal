@@ -2,7 +2,7 @@
 type: troubleshoot
 tags: [SMB, 공유폴더, 자격증명, 사내배포, 현황판, 자동화]
 sources: []
-updated: 2026-09-21
+updated: 2026-12-04
 ---
 
 # 사내 공유폴더 배포 실패 — SMB 자격증명 (192.168.0.252)
@@ -35,7 +35,7 @@ updated: 2026-09-21
 ### 2-1. 배포 성패 확인 (로그)
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki\wiki\reports\daily
+cd D:\cnc-wiki\wiki\reports\daily
 Select-String -Path run.log, generate.log -Pattern "사내 배포 단계 종료" | Select-Object -Last 6
 ```
 
@@ -90,7 +90,7 @@ net use * /delete /y
 
 > 🔴 **2026-09-21 한경준님 결정: 이 서버(`192.168.0.252`)는 더 이상 운용하지 않는다.**
 > 사유는 **계정 간섭** — 저장된 자격증명이 다른 계정 동작에 영향을 주어 **자격증명을 제거**했다.
-> 사내 현황판은 **로컬 폴더 `C:\Users\TOOLKOREA\Desktop\현황판`** 으로 내보내는 방식으로 전환했다(`.env` 의 `INTERNAL_DIR`). 열람자는 한경준님 1인이라 공유가 필요 없다.
+> 사내 현황판은 **로컬 폴더 `C:\Users\HAN\Desktop\현황판`** 으로 내보내는 방식으로 전환했다(`.env` 의 `INTERNAL_DIR`). 열람자는 한경준님 1인이라 공유가 필요 없다.
 >
 > ⇒ 아래 §5 원문의 「확인이 필요한 것」 3가지(관리 주체·암호 재설정 경로·만료 정책)는 **더 이상 확인하지 않는다.** 서버를 쓰지 않으므로 복구 경로도 필요 없다. 기존 기록은 삭제하지 않고 아래에 그대로 둔다.
 

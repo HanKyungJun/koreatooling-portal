@@ -1,2 +1,2 @@
 @echo off
-start "" "C:\Users\TOOLKOREA\Desktop\cnc-wiki\dist\index.html"
+start "" "%~dp0..\dist\index.html"

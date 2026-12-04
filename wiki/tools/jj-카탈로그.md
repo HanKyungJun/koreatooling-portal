@@ -10,7 +10,7 @@ sources:
   - "raw/Catalog/JJ.pdf (사내 보유 PDF)"
   - "raw/Catalog/JJ.cache.json (pdf_search.py 추출 텍스트 캐시)"
   - "www.jjtools.co.kr (공식)"
-updated: 2026-06-08
+updated: 2026-12-04
 status: "네비게이션 인덱스 — 시리즈·페이지·용도 매핑"
 ---
 
@@ -95,7 +95,7 @@ status: "네비게이션 인덱스 — 시리즈·페이지·용도 매핑"
 ### 4.1 텍스트 빠른 검색 (캐시 활용)
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python scripts/pdf_search.py raw/Catalog/JJ.pdf "D6 4날"
 python scripts/pdf_search.py raw/Catalog/JJ.pdf "HRC 65" --pages 25 26 27
 ```

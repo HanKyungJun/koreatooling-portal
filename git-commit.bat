@@ -1,5 +1,5 @@
 @echo off
-cd /d C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd /d "%~dp0"
 
 git status --short --untracked-files=all
 set HASCHG=

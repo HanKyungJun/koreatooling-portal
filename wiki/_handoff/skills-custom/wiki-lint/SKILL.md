@@ -9,7 +9,7 @@ description: "[위키 검수] 프론트매터·출처 누락·고아 페이지·
 
 ## 위키 경로
 
-`device_bash` 에서 `$HOME/mnt/cnc-wiki/wiki` (PC 쪽 원래 위치: `C:\Users\TOOLKOREA\Desktop\cnc-wiki\wiki\`).
+`device_bash` 에서 `$HOME/mnt/cnc-wiki/wiki` (PC 쪽 원래 위치: `D:\cnc-wiki\wiki\`).
 세션마다 마운트 경로가 바뀌므로 `/sessions/...` 같은 절대경로를 쓰지 않습니다(daily-report-check §① 과 같은 원칙 —
 2026-09-08 옛 경로 때문에 점검이 조용히 0건을 낸 사례).
 

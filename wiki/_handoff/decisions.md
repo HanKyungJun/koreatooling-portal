@@ -3,6 +3,13 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-04 (2): 고정 경로 정리 — 스크립트는 자기 위치 기준 · 안내 문서는 `D:\cnc-wiki` · 정션은 유지
+- 결정: ① 실행 파일 14개(bat 6 · vbs 2 · ps1 5 · py 1)의 `C:\Users\TOOLKOREA\Desktop\cnc-wiki` 고정 경로를 자기 위치 기준(`%~dp0` · `$PSScriptRoot` · `WScript.ScriptFullName`)으로 바꾼다. 단 `erp/trico_scraper.py` 는 TricoERP.exe 에 묶여 `__file__` 가 임시 폴더가 되므로 `D:\cnc-wiki` 를 직접 쓴다 ② 그 밖의 `C:\Users\TOOLKOREA\...`(`.env` INTERNAL_DIR · Python 경로)는 `C:\Users\HAN\...` 으로 ③ 지금 쓰는 안내 문서 16개 · `.claude/settings.json` 은 `D:\cnc-wiki` 로 ④ Windows 예약 작업 등록값은 `scripts/repath_scheduled_tasks.ps1`(기본 미리보기, `-Apply` 때만 변경 · XML 백업)로 한경준님이 바꾼다 ⑤ 정션 2개(TOOLKOREA → HAN · HAN\Desktop\cnc-wiki → D)는 지우지 않는다 — 기록 · 옛 판 프롬프트 · SolidCraft 허용 경로가 아직 쓴다 ⑥ 기록(decisions · worklog · 런북 · 이전 체크리스트 · 옛 판 예약 프롬프트 · `.bak` · 로그 · 일회용 patch 스크립트)은 고치지 않는다. ~~2026-11-27 (1) 「고정 경로는 고치지 않는다」~~ 는 이 결정으로 바뀜
+- 근거: 2026-11-19 (1) 이 「고정 경로 정리(상대 경로화)는 나중 과제」로 남긴 것 — 한경준님 요청(12-04 「C 드라이브 경로 전체 정리」). 바꾼 값은 모두 지금 정션으로 열리는 곳과 같은 폴더라 동작이 바뀌지 않는다. 자기 위치 기준으로 하면 저장소를 또 옮겨도 고칠 곳이 없다. 대안 `D:\cnc-wiki` 직접 쓰기는 다음 이전 때 또 깨져서 뺌
+  - 학술 · 표준 출처: 해당 없음(사내 운영)
+- 출처: Cowork — 한경준님 요청 12-04
+- 영향: 일일보고 배치(CNC_Daily_Report · OnBoot) — 12-04 16:00 실행으로 확인 · 예약 작업 등록값(한경준님 미리보기 → `-Apply`) · 계정 스킬 cnc-handoff · daily-report-check · source-add 수정 제안(wiki-lint · wiki-new-page 는 안내 줄뿐이라 다음에) · tool-generator 는 SolidCraft `--allow-path` 값 확인 뒤
+
 ## 2026-12-04 (1): 월초 마감 점검 v3 — 건너뜀 줄에 측정값 날짜 표기
 - 결정: 건너뛸 때 「건너뜀 — 측정값 date · month_for (보고 대상 실행은 date 당일 16:41)」로 표기. 판정·보고 형식은 그대로
 - 근거: 12-02·12-03 실행이 「이미 보고됨 또는 측정 전」으로만 나와 정상 건너뛰기인지 구분이 안 됨. 실행 기록은 마지막 실행만 남아 12-01 보고 여부도 확인 불가

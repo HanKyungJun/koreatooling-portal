@@ -1,3 +1,3 @@
 @echo off
-cd /d C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd /d "%~dp0"
 python generate.py >> wiki\reports\daily\generate.log 2>&1

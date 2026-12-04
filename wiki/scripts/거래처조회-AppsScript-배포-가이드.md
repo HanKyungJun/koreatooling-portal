@@ -4,7 +4,7 @@ category: "배포 — 거래처 발주·재고 조회(워크숍 범위 ③) Apps
 tags: [AppsScript, GAS, 구글시트, 배포, 거래처조회, B2B, 워크숍, 보안]
 sources:
   - "[VEN-GOOGLE-APPSSCRIPT-WEBAPP]"
-updated: 2026-10-08
+updated: 2026-12-04
 status: "검증됨(사내) — 배포·업로드·현황판 조회 확인 2026-10-08 · 거래처 공개 전"
 ---
 
@@ -86,7 +86,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ### 1-5. `.env` 등록 (경준님 PC)
 
-`C:\Users\TOOLKOREA\Desktop\cnc-wiki\.env` 를 **VS Code** 로 열어 아래 3줄 추가(형식은 `.env.example` 참고).
+`D:\cnc-wiki\.env` 를 **VS Code** 로 열어 아래 3줄 추가(형식은 `.env.example` 참고).
 
 ```
 CUSTOMER_PORTAL_GAS_URL=<1-4 의 웹 앱 URL>
@@ -99,7 +99,7 @@ CUSTOMER_PORTAL_CUSTS=<시범 거래처 코드, 쉼표 구분>
 ### 1-6. 첫 업로드
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python erp\customer_portal_export.py
 python erp\customer_portal_export.py --upload
 ```
@@ -127,7 +127,7 @@ python erp\customer_portal_export.py --new-code
 조회 화면은 처음에 **사내 현황판 직원 전용 구역**에만 올라간다(`generate.py` 의 `INTERNAL_ONLY` — GitHub Pages 로 안 나감). 원본은 `scripts/customer_portal/order-status.html`.
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python erp\customer_portal_export.py --ping
 python generate.py --local
 python erp\customer_portal_export.py --codes-tsv

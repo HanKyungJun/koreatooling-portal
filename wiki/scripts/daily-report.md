@@ -7,7 +7,7 @@ category: "일일보고 자동화"
 tags: [daily_report, 자동화, Excel, pandas, openpyxl, 일일보고, 재연마]
 sources:
   - "[SYS-KLEPPMANN]"
-updated: 2026-05-26
+updated: 2026-12-04
 status: "검증됨"
 ---
 
@@ -38,7 +38,7 @@ status: "검증됨"
 ### 2.1 기본 실행
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python scripts/daily_report.py
 ```
 
@@ -300,7 +300,7 @@ daily_report.py 자체는 정상 완료되었으나 generate.py 호출 실패
 ### 7.5 출력 파일 경로 오류
 
 스크립트를 `cnc-wiki/` 루트가 아닌 다른 폴더에서 실행하면 경로 오류 발생 가능  
-→ 반드시 `cd C:\Users\TOOLKOREA\Desktop\cnc-wiki` 후 실행
+→ 반드시 `cd D:\cnc-wiki` 후 실행
 
 ---
 

@@ -13,7 +13,7 @@
 
 param([switch]$Apply, [string]$TaskName = "CNC_Daily_Report")
 
-$BaseDir = "C:\Users\TOOLKOREA\Desktop\cnc-wiki"
+$BaseDir = Split-Path -Parent $PSScriptRoot
 $Vbs     = Join-Path $BaseDir "scripts\run_daily_report_hidden.vbs"
 $Backup  = Join-Path $BaseDir "outputs\CNC_Daily_Report_backup_20261008.xml"
 

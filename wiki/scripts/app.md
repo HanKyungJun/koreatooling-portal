@@ -7,7 +7,7 @@ category: "Flask 웹 서버·Google Drive/Sheets API 프록시"
 tags: [app, Flask, Google_Drive, Google_Sheets, 대시보드, API, 동기화]
 sources:
   - "[SYS-KLEPPMANN]"
-updated: 2026-05-26
+updated: 2026-12-04
 status: "검증됨"
 ---
 
@@ -40,7 +40,7 @@ status: "검증됨"
 ### 2.1 직접 실행
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python app.py
 ```
 

@@ -5,7 +5,7 @@ REM Logic and guards are in scripts\update_dashboard_now.py. ASCII only - no Kor
 title Dashboard update
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
-cd /d C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd /d "%~dp0.."
 python scripts\update_dashboard_now.py
 echo.
 pause

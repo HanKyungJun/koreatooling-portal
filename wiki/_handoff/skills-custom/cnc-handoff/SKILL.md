@@ -14,7 +14,7 @@ description: "[핸드오프] 세션 시작 시 위키 현황 요약, 종료 시 
 ## 핸드오프 파일 경로
 
 ```
-C:\Users\TOOLKOREA\Desktop\cnc-wiki\wiki\_handoff\
+D:\cnc-wiki\wiki\_handoff\
 ├── context.md      — 프로젝트 큰 그림·범위·용어 (전체 모드에서만)
 ├── decisions.md    — 확정 결정 로그 (최신이 맨 위)
 ├── tasks.md        — 작업 큐 (P0~P3 우선순위)
@@ -104,7 +104,7 @@ P1: [제목만, 최대 8개]
 3. 아래 명령을 안내한다. 경로는 저장소 기준 상대 경로 · 큰따옴표로 감싼다. 명령 상자에는 주석을 넣지 않는다.
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 git add -- "wiki/_handoff/worklog.md" "바꾼/파일/경로.md"
 git commit -F outputs\commit_msg_YYYYMMDD.txt
 git push

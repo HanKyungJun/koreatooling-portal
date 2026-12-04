@@ -1,3 +1,11 @@
+## 2026-12-04 (#2) 핸드오프 — 옛 PC 고정 경로 정리(C → 자기 위치 · D:\cnc-wiki)
+- 한 일: 저장소 전체 C 경로 281개 파일 분류 → 실행 · 설정 · 지금 쓰는 안내만 고침(기록은 그대로). decisions 2026-12-04 (2)
+- 결과/산출물: 실행 파일 14(bat 6 · vbs 2 · ps1 5 · `erp/trico_scraper.py`) · `.env` · `.claude/settings.json` · 안내 문서 16 · 새 `scripts/repath_scheduled_tasks.ps1`(미리보기 기본) · tasks · log.md — 원본 `.bak_20261204`
+- 미완·블로커: 예약 작업 등록값(경준님 미리보기 → `-Apply`) · 계정 스킬 3개 수정 제안 저장 여부 · wiki-lint · wiki-new-page · tool-generator(SolidCraft 허용 경로 확인 뒤) · pwsh 문법 검사 못 함(권한 거부)
+- 다음 단계 제안: 12-04 16:00 일일보고 배치 결과(run.log · step5 rc) 확인 → 이상 없으면 예약 작업 `-Apply`
+- 검토: R4 주 — 통과 4(고친 33개 옛 경로 0 · settings.json 파싱 · CRLF · BOM 유지 · 정션 기준 같은 폴더) · 확인 필요 2(ps1 문법 · 16:00 실행) · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: claude.ai 프로젝트 지침(챗)에 `C:\Users\TOOLKOREA\Desktop\cnc-wiki` 가 있으면 `D:\cnc-wiki` 로(위키 사본 chat-project-instructions.md 는 고침)
+
 ## 2026-12-04 (#1) 핸드오프 — 월초 마감 점검 건너뜀 줄 표기 · 위키 사본 동기화
 - 한 일: decisions 2026-12-04 (1) 기록(건너뜀 줄에 측정값 date · month_for 표기) · 가동본(trig_01NgJt9k6SbFFBUEhdw9BAqy) 원문을 `list_triggers` 로 읽어 위키 사본 동기화
 - 결과/산출물: `wiki/_handoff/decisions.md` · `wiki/_handoff/trigger-prompts/월초-마감점검.md`(본문 원문 그대로 · 보고 틀 코드 상자 전체 · 머리 표 v2 값 → v3 값, 옛 값 취소선) — 커밋 12bd42f · 3385f4c

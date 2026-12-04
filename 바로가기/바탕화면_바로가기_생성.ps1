@@ -1,11 +1,11 @@
-$base = "C:\Users\TOOLKOREA\Desktop\cnc-wiki\바로가기"
+$base = $PSScriptRoot
 $desk = [Environment]::GetFolderPath("Desktop")
 $ws   = New-Object -COM WScript.Shell
 
 # ① 포털 시작
 $s = $ws.CreateShortcut("$desk\① 포털 시작.lnk")
 $s.TargetPath       = "$base\①_포털_시작.bat"
-$s.WorkingDirectory = "C:\Users\TOOLKOREA\Desktop\cnc-wiki"
+$s.WorkingDirectory = Split-Path -Parent $PSScriptRoot
 $s.IconLocation     = "$env:SystemRoot\System32\shell32.dll,23"
 $s.Save()
 

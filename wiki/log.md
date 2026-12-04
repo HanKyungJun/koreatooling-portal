@@ -1,3 +1,11 @@
+## [2026-12-04] 업데이트 — 옛 PC 고정 경로 정리(C:\Users\TOOLKOREA → D:\cnc-wiki)
+
+지금 쓰는 안내 문서의 실행 명령 경로를 `D:\cnc-wiki` 로, 현황판 경로를 `C:\Users\HAN\Desktop\현황판` 으로 바꿈. 스크립트는 자기 위치 기준으로 바꿈(decisions 2026-12-04 (2)).
+
+영향받은 페이지: [[scripts/app]], [[scripts/daily-report]], [[scripts/generate]], [[scripts/github-token-발급-체크리스트]], [[scripts/index]], [[scripts/거래처조회-AppsScript-배포-가이드]], [[tools/cogo-카탈로그]], [[tools/jj-카탈로그]], [[troubleshoot/사내-공유폴더-SMB-자격증명]]
+
+---
+
 ## [2026-12-03] 업데이트 — SF존 ERP 구조 분석 §7 ~ §9 (통신 캡처 3회)
 
 작동 방식(워크셋 · 화면 정의가 DB 안) · 공통코드 109그룹 2,291개 · 메뉴 763 · 화면 정의 16개 · DB 표 목록 · 보안 점(SQL 을 클라이언트가 보냄 · http). 사전 CSV 는 `outputs/erp_asis/sfz_dictionary/`(공개 밖).

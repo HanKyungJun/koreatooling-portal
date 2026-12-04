@@ -4,7 +4,7 @@ category: "인증·배포 — GitHub fine-grained PAT 발급·교체 절차"
 tags: [GitHub, PAT, 토큰, 인증, 403, generate.py, 배포, 보안]
 sources:
   - "[INT-TOKEN-403-2026]"
-updated: 2026-11-03
+updated: 2026-12-04
 status: "검증됨"
 ---
 
@@ -22,7 +22,7 @@ status: "검증됨"
 ```
 
 - **토큰의 정본은 `.env`** 입니다. `git remote set-url` 로 URL만 고쳐도 `generate.py` 가 다시 덮어씁니다.
-- `.env` 는 저장소 루트(`C:\Users\TOOLKOREA\Desktop\cnc-wiki\.env`), **UTF-8(BOM 없음)·LF**, `GITHUB_TOKEN` 은 16행.
+- `.env` 는 저장소 루트(`D:\cnc-wiki\.env`), **UTF-8(BOM 없음)·LF**, `GITHUB_TOKEN` 은 16행.
 - 점으로 시작해 탐색기에서 **숨김** 처리됩니다 (`보기 → 표시 → 숨긴 항목`).
 - `.gitignore:64` 로 추적 제외돼 있습니다. ⚠️ 2026-06-10 에 한 번 커밋된 이력이 있으므로 **절대 추적시키지 마세요.**
 
@@ -96,7 +96,7 @@ Repositories 1 (또는 2)
 > 🔴 **2026-11-03 사고**: 아래 상자를 통째로 붙여 넣으면 `Read-Host` 가 토큰 대신 **다음 줄(또는 빈 줄)** 을 입력으로 받아 `GITHUB_TOKEN=` 이 빈 값으로 저장된다. **`$t = Read-Host …` 한 줄만 먼저** 붙여 넣고 토큰 입력 → 나머지는 그다음에. 저장 줄은 `if ($t -like "github_pat_*") { … }` 로 감싸 잘못된 입력이면 저장하지 않게 한다(11-03 2차 시도에서 이 방식으로 성공).
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 $t = Read-Host "새 토큰 붙여넣기"
 $p = "$PWD\.env"
 $c = [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)
@@ -113,7 +113,7 @@ $c = [Regex]::Replace($c, '(?m)^GITHUB_TOKEN=.*$', "GITHUB_TOKEN=$t")
 ## 3. 검증 — 부작용 없는 순서
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 
 # ① 쓰기 권한 확인 (실제로 아무것도 올라가지 않음)
 git push --dry-run origin main

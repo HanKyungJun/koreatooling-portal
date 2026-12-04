@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-cd /d "C:\Users\TOOLKOREA\Desktop\cnc-wiki"
+cd /d "%~dp0.."
 
 echo ===================================
 echo  재연마 일일보고 생성 시작

@@ -12,7 +12,7 @@ description: >
 ## sources.md 경로
 
 ```
-C:\Users\TOOLKOREA\Desktop\cnc-wiki\wiki\_handoff\sources.md
+D:\cnc-wiki\wiki\_handoff\sources.md
 ```
 
 ---

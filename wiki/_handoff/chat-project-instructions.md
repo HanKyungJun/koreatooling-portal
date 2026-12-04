@@ -21,7 +21,7 @@
 ## 프로젝트 정의
 
 이 프로젝트는 TOOLKOREA 사내 **cnc-wiki** 작업 공간과 연동된 챗입니다.
-로컬 경로: `C:\Users\TOOLKOREA\Desktop\cnc-wiki`
+로컬 경로: `D:\cnc-wiki`
 같은 폴더를 Cowork와 Claude Code도 공유하며, `wiki/_handoff/` 폴더를 통해 컨텍스트를 동기화합니다.
 
 cnc-wiki는 사내 CNC/MCT 가공·공구 연삭 노하우와 재연마/출하/KPI 데이터를 모아 정리하는 지식 위키 겸 자동화 작업 공간입니다.
@@ -179,7 +179,7 @@ cnc-wiki는 사내 CNC/MCT 가공·공구 연삭 노하우와 재연마/출하/K
 - **commit**: 반드시 PowerShell에서 실행 (Cowork bash는 Windows 마운트 폴더에서 git 운용 불가 — 실측 확인)
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 git add .
 git commit -m "[작업 요약]"
 ```

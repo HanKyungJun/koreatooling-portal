@@ -42,6 +42,7 @@
   - 관련: [[projects/신규쇼핑몰-ERP-재연마-연동-준비]] · [[projects/신규쇼핑몰-ERP-요구사항-생산팀]] · tasks 「재연마 정가 조회기」(⏸) · decisions 2026-11-18 (3)
 
 - [ ] 🔵 **작업 PC 이전 — DESKTOP-35OSE6P → 새 PC(사용자 HAN)** (P1, 2026-11-19 등재)
+  - 🔄 (12-04 09:xx Cowork, decisions 2026-12-04 (2)) 고정 경로 정리 — 실행 파일 14 · 설정 2 · 안내 문서 16 고침(`.bak_20261204`). 남은 것 — 경준님: `scripts\repath_scheduled_tasks.ps1` 미리보기 → 결과 보고 `-Apply`(관리자) / Claude: 12-04 16:00 배치 결과 확인 · 스킬 wiki-lint · wiki-new-page 경로 줄 · tool-generator(SolidCraft 허용 경로 확인 뒤) / 정션 2개는 유지
   - ✅ (12-01 16:55 Cowork) 월초 마감 점검 v3 첫 정기 실행 SUCCEEDED(16:42 KST) · 드라이브 monthly_check.txt date 2026-12-01 · month_for 2026-11 · step5 rc=0 · push code=0 → PC 이전 뒤 자동화 확인 끝. ⏸ 추천(승인 대기): 이 P1 닫기 — 남은 것은 「필요할 때」 항목(공동인증서 · 1-2 라이선스 프로그램)뿐
   - 🔄 (11-30 13:3x Cowork) 점검 — ✅ 11-25 09:00 매출 주간 첫 실행 ok(`private_local/sales_board/weekly.log`) · ✅ 예약 「월초 마감 점검 v3」 켜짐(다음 12-01 16:41) · 「AI 동향 v3」(12-03 14:13). 남은 것 — 경준님: 옛 PC `C:\NCDATA` 복사 · O2222 삭제 · 옛 PC 정리(12-03 쯤) / ~~옛 PC 백업 3개 · NCDATA 복사~~ → 옛 PC 이미 초기화(11-30 한경준님) — 실행 불가로 닫음, decisions 2026-11-30 (5) 정정 줄 · ✅ GitHub 비공개 archive · archive2 · archive3 — 3곳 모두 404(11-30 한경준님 로그인 확인) → 11-12 이전 git 이력 사본 없음으로 종결(decisions 2026-11-30 (5) 정정 2) · ✅ NCDATA · O2222 — 이미 해결(11-30 한경준님 「전에 해결 했음」) — 11-12 이전 이력의 유일한 사본(로컬 `backup-before-reset-20261112` 은 11-12 커밋 3개뿐, 실측) · D 여유 약 460 GB / 대기: 12-01 월초 v3 첫 보고
   - 🔄 (11-23 Cowork) 체크리스트 실제 상태로 정리(끝난 15줄 [x]) · 남은 것 §10 — 경준님: 옛 PC `C:\NCDATA` 복사 · O2222 삭제 · 공동인증서 · NVIDIA · 옛 PC 정리(12-03 쯤) / Claude: 월초 · AI 동향 v3 재구성 끝(아래) / 대기: 11-25 매출 · 12-01 월초 v3 첫 보고
@@ -304,7 +305,8 @@
   - 메모: 941 B 갱신 이력 나열 → 「마지막 갱신: 날짜 (요약) — 이력은 decisions」 1줄. 다른 절은 안 고침. 고친 뒤 wc · 다시 읽기 확인. 줄에 든 날짜별 이력이 decisions(아카이브 포함)에 있는지 먼저 grep — 없는 건 남김. 예약 알림 11-27(금) 16:40 KST 이 세션으로 옴
   - 관련: decisions 2026-11-23 (7) · `outputs/CLAUDE_md_측정_20261123.md` §7
 
-- [ ] ⏸ **토큰 절감 도구 1주 시험 — Graphify(무료 빌드) · Ponytail(기본 꺼둠)** (P2, 2026-11-25 등재 — decisions 2026-11-25 (1))
+- [ ] 🔄 **토큰 절감 도구 1주 시험 — Graphify(무료 빌드) · Ponytail(기본 꺼둠)** (P2, 2026-11-25 등재 — decisions 2026-11-25 (1))
+  - 🔄 (12-02 11:5x Cowork) 사전 점검 통과 · 준비 끝 — 작업 공간에서 실제 위키 복사본으로 무료 빌드(9,221 노드 · 44.9 s · 26 MB, 제외 폴더 표지 0건 · 한글 질의 정상) · 백업 3개 `*.bak_20261202` · `.gitignore` 에 `graphify-out/` · `*.graphify-bak` · `.graphifyignore` 새로 · [[_handoff/skills-custom/테스트카드]] #10(기록 표). ⏸ 추천(승인 대기): 전역 `graphify install` 빼기(SKILL.md 50.9 KB · 전역 CLAUDE.md) · `GRAPHIFY_BACKEND=off` · CLAUDE.md §11 에 Cowork 한 줄. 다음 — 경준님: 사전 확인 → 전 A · B · C → Graphify 설치 → 후 A · B → Ponytail → 후 C / 대기: 12-09 판정 · 그 뒤 어드바이저 시범
   - 담당: 챗(SkillSpector 검사) → Cowork(설치 전 기준값 · 설치 · 기록) / 한경준(과제 실행 · 답 품질 O/△/X)
   - 메모: ✅ SkillSpector 정적 검사 통과(11-25 챗 — 두 도구 DO_NOT_INSTALL 이나 지적 줄 판독 결과 오탐, 인계 사본 `outputs/챗핸드오프_20261125_SkillSpector_Graphify_Ponytail.md`). 다음은 인계 사본의 「작업 목록」 1 ~ 9 → 「1주 비교」 과제 A · B · C 순서. Cowork 대조로 바꿀 곳: ① 7번 「Netlify 로 올리지 않는지」 → 지금 공개 배포는 GitHub Pages(git, generate.py 51 · 66행) — `.gitignore` 에 `graphify-out/` 넣고 `git check-ignore` 로 확인하면 됨 ② `.graphifyignore` 에 `private_local/` · `internal/` · `_to_delete/` · `dist/` · `token*.json` · `client_secret*.json` 도 넣기 ③ `.claude/settings.json` 권한 경로가 옛 PC(`C:\Users\TOOLKOREA\`) 그대로 — 훅 넣을 때 같이 봄 ④ 판정 기준(같은 과제 `/context` 합계 −20 % 이상 · 품질 같거나 나음 → 채택)은 챗 제안 추정값
   - 관련: [[_handoff/skills-custom/README]] §4-2 Graphify · Ponytail 행 · 인계 사본 `outputs/챗핸드오프_20261125_토큰절감도구_시험.md`

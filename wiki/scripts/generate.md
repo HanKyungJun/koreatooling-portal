@@ -7,7 +7,7 @@ category: "정적 사이트 생성·배포"
 tags: [generate, 자동화, 정적사이트, GitHub_Pages, 포털, 현황판, Chart.js, openpyxl, xlrd]
 sources:
   - "[SYS-KLEPPMANN]"
-updated: 2026-05-26
+updated: 2026-12-04
 status: "검증됨"
 ---
 
@@ -40,7 +40,7 @@ status: "검증됨"
 ### 2.1 일반 실행 (GitHub Pages 배포 포함)
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python generate.py
 ```
 

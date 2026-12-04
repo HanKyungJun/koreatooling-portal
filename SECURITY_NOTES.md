@@ -44,7 +44,7 @@
 1. **GitHub 토큰 재발급** (위 ⚠️ 항목)
 2. **`.env` 파일 생성**:
    ```powershell
-   cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+   cd D:\cnc-wiki
    copy .env.example .env
    notepad .env
    ```

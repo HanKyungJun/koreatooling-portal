@@ -12,7 +12,7 @@
 # NOTE    : ASCII only on purpose (Windows PowerShell 5.1 reads BOM-less files as CP949).
 param([switch]$Apply, [string]$TaskName = "CNC_Daily_Report_OnBoot", [string]$Delay = "PT3M")
 
-$BaseDir = "C:\Users\TOOLKOREA\Desktop\cnc-wiki"
+$BaseDir = Split-Path -Parent $PSScriptRoot
 $Backup  = Join-Path $BaseDir "outputs\CNC_Daily_Report_OnBoot_backup_20261012.xml"
 
 $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction Stop

@@ -11,7 +11,7 @@ sources:
   - "raw/Catalog/COGO.pdf (사내 보유 PDF)"
   - "raw/Catalog/COGO.cache.json (pdf_search.py 추출 텍스트 캐시)"
   - "[CAT-COGO-AISUM]"
-updated: 2026-07-10
+updated: 2026-12-04
 status: "네비게이션 인덱스 — 시리즈 코드·페이지·용도 매핑"
 ---
 
@@ -156,7 +156,7 @@ THREAD · G-SERIES · BLUE · GENERAL · TAPER · ABS · ALUMINUM · MULTI · SU
 ### 6.1 텍스트 빠른 검색 (캐시 활용)
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python scripts/pdf_search.py raw/Catalog/COGO.pdf "HARD"
 python scripts/pdf_search.py raw/Catalog/COGO.pdf "AlCrN" --pages 216 218 220
 python scripts/pdf_search.py raw/Catalog/COGO.pdf "TiSiN"

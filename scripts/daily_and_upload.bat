@@ -4,7 +4,7 @@ REM 2026-08-28: redirected stdout defaults to cp949 on this box, which killed
 REM update_overview.py with UnicodeEncodeError on a checkmark character.
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8
-cd /d C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd /d "%~dp0.."
 
 REM ============================================================
 REM  cnc-wiki daily automation  (rev 2026-08-28)

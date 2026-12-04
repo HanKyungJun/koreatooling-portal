@@ -125,7 +125,7 @@ cd "$HOME/mnt/cnc-wiki" && tail -60 wiki/reports/daily/generate.log
 2026-09-08 부터 일일보고 xlsx·`overview.md` 가 add 대상에 포함돼 **`code=0` 도 정상**입니다.
 
 ⚠️ **사내 배포 경로는 2026-09-21 에 바뀌었습니다** — SMB 서버(`\\192.168.0.252\...`)를 운용 중단하고
-로컬 폴더 `C:\Users\TOOLKOREA\Desktop\현황판` 으로 전환했습니다. 서버 관련 오류(1312·1326)를 찾지 마세요.
+로컬 폴더 `C:\Users\HAN\Desktop\현황판` 으로 전환했습니다. 서버 관련 오류(1312·1326)를 찾지 마세요.
 
 ### 4단계 — 결과 반환 (🔴 worklog 자동 기록 없음)
 
@@ -187,7 +187,7 @@ Get-ScheduledTaskInfo -TaskName "CNC_Daily_Report" | Select-Object LastRunTime, 
 수동 실행:
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 scripts\daily_and_upload.bat     # 4단계 전체(보고서+캘린더+overview+포털) — 정규 배치와 동일
 scripts\run_daily_report.bat     # 보고서 + Sheets 업로드만
 ```

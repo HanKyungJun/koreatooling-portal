@@ -8,7 +8,7 @@ sources:
   - "실제 코드: scripts/*.py, run.py, watcher.py, app.py, generate.py, setup_sheets.py"
   - "환경변수: .env / .env.example"
   - "SECURITY_NOTES.md (민감 정보 처리)"
-updated: 2026-05-13
+updated: 2026-12-04
 status: "초안 — 17개 스크립트 카탈로그. 상세 페이지는 핵심 스크립트만 향후 분리."
 ---
 
@@ -35,7 +35,7 @@ status: "초안 — 17개 스크립트 카탈로그. 상세 페이지는 핵심 
   - `python-dotenv` — 환경변수 로드 (2026-05-11 보안 정리 후)
   - `requests` — HTTP 호출
 - **민감 정보**: `client_secret_*.json`, `token*.json`, `.env` → 모두 `.gitignore` 보호 (SECURITY_NOTES.md 참조)
-- **루트 디렉터리**: 모든 스크립트는 `C:\Users\TOOLKOREA\Desktop\cnc-wiki\` 기준 상대경로 사용
+- **루트 디렉터리**: 모든 스크립트는 `D:\cnc-wiki\` 기준 상대경로 사용
 
 ---
 
@@ -234,7 +234,7 @@ status: "초안 — 17개 스크립트 카탈로그. 상세 페이지는 핵심 
 ### 4.1 매일 아침 — 일일보고 발행
 
 ```powershell
-cd C:\Users\TOOLKOREA\Desktop\cnc-wiki
+cd D:\cnc-wiki
 python scripts/daily_report.py
 python scripts/upload_to_sheets.py    # Sheets에도 반영
 ```
