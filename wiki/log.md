@@ -1,3 +1,30 @@
+## [2026-12-04] 업데이트 — AI 동향 조사 분기로 전환 · 누적 목록 7건 추가
+
+10 · 11월 월간 결과가 연간 보고와 거의 같아 예약 작업을 분기 1회(1 · 4 · 7 · 10월)로 바꿈(v4). 새 항목 · 상태 변경 0 이면 보고서 없이 한 줄 알림. 늦게 찾은 7건을 원래 발표월로 누적 목록 44 ~ 50 에 추가(43 → 50건). 12월 연간판은 만들지 않음(decisions 2026-12-04 (6)).
+
+영향받은 페이지: [[comparisons/AI-탑재-공작기계-동향-2026-11]], [[standards/동향조사-보고서-작성법]], [[trigger-prompts/AI-동향-분기조사]], [[trigger-prompts/README]]
+출처 추가: [VEN-AUTODESK-FUSION-AU2026-20260916], [VEN-ENCY-30-RELEASE-20260914], [VEN-GIBBSCAM-2027-WHATSNEW], [IND-MACHINEMAKER-GIBBSCAM2027]
+
+---
+
+## [2026-12-04] 신규 — AI 공작기계 월간 동향 2026-11 보고 (2026-12-03 예약 작업분 반영)
+
+예약 작업 v3(클라우드 조사 → 드라이브 `cnc-wiki-auto/ai_trend_202611`)로 2026. 11. 발표를 조사함. 새 항목 0건 · 상태 변경 0건(마작 AI 챗봇 11월 중순 개시 확인 못 함). 11월 기사는 대부분 10월 JIMTOF · DMG 자체 행사 후속 보도. 10월 이전 발표인데 누적 목록에 없는 후보 4건(브라더 AI 채팅 · CIMCO Edit AI · DMG Condition Agent · Hexagon Copilot for EDGECAM) — 목록 추가는 판단 대기. 누적 목록 43건 그대로. 월간 스크립트 수정 3곳(작성 칸 AI 표기 제거 · 주의 문구 · 주의 상자 쪽 나눔 방지) 저장소에도 반영.
+
+영향받은 페이지: [[comparisons/AI-탑재-공작기계-동향-2026-11]]
+출처 추가: [IND-MONOIST-JIMTOF-REVIEW-20261117], [IND-MONOIST-DMG-TTW-20261116], [IND-MACNICA-JIMTOF2026-20261118], [IND-CHUKEI-BROTHER-AICHAT-20261114], [VEN-BROTHER-JIMTOF2026-20261013], [VEN-SIEMENS-SPS2026-20261124], [IND-CNSTOCK-AIMT-20261111], [IND-CNSTOCK-MILLING-20261129], [VEN-CIMCO-EDITAI-20261023], [VEN-HEXAGON-EDGECAM-20260420], [IND-MONOIST-DMG-INTERVIEW-20261106]
+
+---
+
+## [2026-12-04] 신규 — AI 공작기계 월간 동향 2026-10 보고 (2026-11-23 예약 작업분 반영)
+
+예약 작업 v3(클라우드 조사 → 드라이브 `cnc-wiki-auto/ai_trend_202610`)로 2026. 10. 발표를 조사함. 새 항목 2건(지멘스 Run MyVirtual Machine AI 어시스턴트 시연 · 간자키 FD100 AI 가공 조건 지원 개발), 상태 변경 0건. 10월 다른 발표 11건은 연간 보고 제1판에 이미 있음. 누적 목록 41 → 43건.
+
+영향받은 페이지: [[comparisons/AI-탑재-공작기계-동향-2026-11]]
+출처 추가: [VEN-SIEMENS-BIMU2026-20261013], [IND-NEWSWITCH-KANZAKI-20261030], [VEN-MITSUBISHI-HUMANOID-CNC-20261021], [IND-MONOIST-SIEMENS-JIMTOF-20261030], [IND-STDAILY-AI-MT-20261002], [VEN-HNC-CAE-VISIT-20261014]
+
+---
+
 ## [2026-12-04] 업데이트 — 옛 PC 고정 경로 정리(C:\Users\TOOLKOREA → D:\cnc-wiki)
 
 지금 쓰는 안내 문서의 실행 명령 경로를 `D:\cnc-wiki` 로, 현황판 경로를 `C:\Users\HAN\Desktop\현황판` 으로 바꿈. 스크립트는 자기 위치 기준으로 바꿈(decisions 2026-12-04 (2)).

@@ -10,7 +10,7 @@ const { REFS } = require('./content.js');
 
 const OUT = process.argv[2] || 'report.docx';
 const LOGO = path.join(__dirname, 'logo.png');
-const DOC_TITLE = `AI 공작기계 동향 월간 보고 ${process.env.TREND_MONTH_LABEL || ''}`.trim();
+const DOC_TITLE = `AI 공작기계 동향 ${process.env.TREND_KIND || '월간'} 보고 ${process.env.TREND_MONTH_LABEL || ''}`.trim();
 
 const NAVY = '231F20', INK = '231F20', GRAY = '58595B', LAV = 'E4E0F0', CREAM = 'FFFBE5', LINE = 'C9C7C7', LINK = '1F4E9A';
 const KO = '맑은 고딕', LATIN = 'Arial';
@@ -52,7 +52,7 @@ const W = (...fr) => { const s = fr.reduce((a, b) => a + b, 0); const w = fr.map
 const bandCell = (w, children, m) => new TableCell({ width: { size: w, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: NAVY },
   borders: { top: NB, bottom: NB, left: NB, right: NB }, verticalAlign: VerticalAlign.CENTER, margins: m, children });
 const warnBox = (label, text) => new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [CONTENT_W],
-  rows: [new TableRow({ children: [new TableCell({ width: { size: CONTENT_W, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: CREAM },
+  rows: [new TableRow({ cantSplit: true, children: [new TableCell({ width: { size: CONTENT_W, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, color: 'auto', fill: CREAM },
     borders: { top: { style: BorderStyle.SINGLE, size: 8, color: INK }, bottom: { style: BorderStyle.SINGLE, size: 8, color: INK }, left: { style: BorderStyle.SINGLE, size: 8, color: INK }, right: { style: BorderStyle.SINGLE, size: 8, color: INK } },
     margins: { top: 100, bottom: 100, left: 160, right: 160 },
     children: [new Paragraph({ children: [run(label, { bold: true, size: TBL }), run(text, { size: TBL })] })] })] })] });

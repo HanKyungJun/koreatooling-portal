@@ -2,6 +2,8 @@
 
 매월 예약 작업 「AI 공작기계 월간 동향 조사」가 전월 발표를 조사해 이 폴더로 보고서를 만든다. 작성법: `wiki/standards/동향조사-보고서-작성법.md`, 양식 D(`wiki/templates/보고서양식-D-동향조사.md`). 기준 연간 보고: `scripts/report_ai_trend_v2/`(제1판, 2026-11-18).
 
+> **2026-12-04 분기 운영으로 바뀜**(decisions 2026-12-04 (6)): 1 · 4 · 7 · 10월 실행 · `TREND_KIND=분기` 와 month.json `period_from`(YYYY-MM)을 주면 제목 · 문서번호 · 자료 기간이 분기판으로 나온다(안 주면 월간판 그대로). 늦게 찾은 항목은 원래 발표월 행 + 상태이력 「YYYY-MM 늦게 찾음」. 정본 프롬프트 `wiki/_handoff/trigger-prompts/AI-동향-분기조사.md`.
+
 ## 파일
 
 | 파일 | 내용 |

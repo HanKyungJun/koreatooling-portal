@@ -18,6 +18,7 @@ updated: 2026-10-07
 | [[trigger-prompts/통합-아침브리핑]] | cnc-wiki 아침 브리핑 (v2.3) | **평일 08:15** (월요일 B절 · 금요일 C절 추가) | `trig_01BHsVdEvj8R7u5KNuxVToHK` | opus-5 |
 | [[trigger-prompts/금요일-마무리-점검]] | ~~cnc-wiki 금요일 마무리 점검~~ ⏹ 중단(10-07) → 아침 브리핑 C절 | ~~금 15:30~~ | `trig_011eUN7NjcvnwTNif2j6WSHj` | opus-5 |
 | [[trigger-prompts/월초-마감점검]] | 월초 마감 점검 v3(+⑦ 매출 마감, 12-02) | **매월 1 ~ 5일 16:41** ~~매월 1일 10:00~~ | `trig_01NgJt9k6SbFFBUEhdw9BAqy` ~~`trig_01DXfqMnFiH19LAqSGrsi5SS`~~ | opus-5-5 |
+| [[trigger-prompts/AI-동향-분기조사]] | AI 공작기계 동향 분기 조사 v4(2026-12-04 월간 → 분기) | **1 · 4 · 7 · 10월 3 ~ 9일 14:13** ~~매월 3 ~ 9일~~ | `trig_01NohpP3B23G9EjWdS5cVm9t` | opus-5-5 |
 | [[trigger-prompts/일일-작업-내용-정리]] | ~~일일 작업 내용 정리~~ ⏹ 중단(10-07) | ~~평일 16:00~~ | `trig_012epk455UuyRPRUaKsMQSzg` | (기본) |
 | (정본 없음) | ~~일일보고서 (daily-report-check 실행)~~ ⏹ 중단(10-07) → 아침 브리핑 A-6b | ~~평일 09:00~~ | `trig_01RWhniQ7hUhQTGtdCoYV42R` | (기본) |
 | [[trigger-prompts/일일업무일지-초안]] | cnc-wiki 이카운트 업무일지 초안 (2026-11-11 신설) | **평일 16:07** | `trig_01TWjqjaN2ov3fPuAdTKFXyM` | opus-5-5 |

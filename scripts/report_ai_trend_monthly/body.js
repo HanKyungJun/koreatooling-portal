@@ -31,18 +31,24 @@ module.exports = (H) => {
   const cnt = (f) => win.filter(f).length;
   const [Y, Mo] = M.month.split('-');
   const label = `${Y}. ${Number(Mo)}.`;
+  // 분기판(2026-12-04~, decisions 2026-12-04 (6)): TREND_KIND=분기 · month.json period_from(YYYY-MM)
+  const KIND = process.env.TREND_KIND || '월간';
+  const [FY, FMo] = (M.period_from || M.month).split('-');
+  const period = M.period_from && M.period_from !== M.month ? `${FY}. ${Number(FMo)}. 1. ~ ${label} 말일 발표` : `${label} 1. ~ 말일 발표`;
+  const plabel = M.period_from && M.period_from !== M.month ? `${FY}. ${Number(FMo)}. ~ ${label}` : label;
+  const docNo = M.period_from && M.period_from !== M.month ? `AI공작기계_${KIND}동향_${FY}${FMo}-${Y}${Mo}` : `AI공작기계_${KIND}동향_${Y}${Mo}`;
 
   const bandW = [CONTENT_W - 2700, 2700];
   const band = new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: bandW, rows: [new TableRow({ children: [
     bandCell(bandW[0], [new Paragraph({ children: [new TextRun({ text: DOC_TITLE, font: KO, size: 34, bold: true, color: 'FFFFFF' })] })], { top: 90, bottom: 90, left: 220, right: 100 }),
-    bandCell(bandW[1], [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: 'MONTHLY AI TREND', font: LATIN, size: 24, bold: true, italics: true, color: 'FFFFFF' })] })], { top: 90, bottom: 90, left: 100, right: 220 }),
+    bandCell(bandW[1], [new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun({ text: KIND === '분기' ? 'QUARTERLY TREND' : 'MONTHLY AI TREND', font: LATIN, size: 24, bold: true, italics: true, color: 'FFFFFF' })] })], { top: 90, bottom: 90, left: 100, right: 220 }),
   ] })] });
   const lab = (t) => ({ t, fill: LAV, bold: true });
   const infoW = [1500, CONTENT_W / 2 - 1500, 1500, CONTENT_W / 2 - 1500];
   const info = table(infoW, [
-    [lab('과제명'), '머시닝센터 AI 업계 동향 월간 추적', lab('문서번호'), `AI공작기계_월간동향_${Y}${Mo}`],
-    [lab('보고일'), M.report_date, lab('자료 기간'), `${label} 1. ~ 말일 발표`],
-    [lab('작성'), 'Claude Cowork 예약 작업', lab('검토'), '생산팀 한경준'],
+    [lab('과제명'), `머시닝센터 AI 업계 동향 ${KIND} 추적`, lab('문서번호'), docNo],
+    [lab('보고일'), M.report_date, lab('자료 기간'), period],
+    [lab('작성'), `생산팀 ${KIND} 정기 조사`, lab('검토'), '생산팀 한경준'],
     [lab('목적'), '업계 동향 공유, 도입 검토 전 단계', lab('판'), M.edition || '제1판'],
     [lab('대상'), '머시닝센터 중심, CNC 장치와 CAM 포함, 연삭기는 짧게', lab('지역'), '한국, 일본, 중국, 대만, 유럽, 미국'],
   ], false);
@@ -74,7 +80,7 @@ module.exports = (H) => {
     [{ t: '계', bold: true, span: 4 }, { t: String(SEARCH.reduce((a, s) => a + Number(s.returned || 0), 0)), align: AlignmentType.CENTER, bold: true }, { t: String(SEARCH.reduce((a, s) => a + Number(s.adopted || 0), 0)), align: AlignmentType.CENTER, bold: true }, ''],
   ], true, 18);
   const tEx = (rows, h) => (rows && rows.length ? table(W(4, 6), [h, ...rows.map((r) => [clean(r[0]), clean(r[1])])], true, SMALL) : p('없음'));
-  const tRev = table(W(1.2, 2, 6.8), [['판', '날짜', '내용'], ...(M.revisions || [[M.edition || '제1판', M.report_date, '월간 예약 작업으로 작성']]).map((r) => r.map(clean))], true, SMALL);
+  const tRev = table(W(1.2, 2, 6.8), [['판', '날짜', '내용'], ...(M.revisions || [[M.edition || '제1판', M.report_date, `${KIND} 예약 작업으로 작성`]]).map((r) => r.map(clean))], true, SMALL);
   const media = (M.media || []).map(([t, u], i) => new Paragraph({ indent: { left: 560, hanging: 560 }, spacing: { after: 50, line: 280 },
     children: [run(`${i + 1}) `, { size: SMALL }), run(`${clean(t)} `, { size: SMALL }), new ExternalHyperlink({ link: u, children: [new TR({ text: u, font: LATIN, size: 18, color: '1F4E9A', underline: {} })] })] }));
 
@@ -82,8 +88,8 @@ module.exports = (H) => {
     band, gap(), info,
     h1('요약'), summary,
     note('※ 구분 「추정」은 기사로만 확인한 제조사 주장, 「제조사」는 제조사 원문 확인. 상태와 분류 기준은 연간 보고 제1판 표 1과 같음'),
-    h1(`1. ${label} 새 발표`),
-    caption(`표 1. ${label} 새 발표 ${M.new_items.length}건`), tNew,
+    h1(`1. ${plabel} 새 발표`),
+    caption(`표 1. ${plabel} 새 발표 ${M.new_items.length}건`), tNew,
     ...(media.length ? [p('운용 모습을 볼 수 있는 영상과 사진은 아래와 같다. 시연은 전시 데모라 성능 검증이 아니다.'), ...media] : []),
     h1('2. 상태가 바뀐 항목'),
     caption('표 2. 상태 변경'), tChg,
@@ -98,7 +104,7 @@ module.exports = (H) => {
     h1('5. 다음 달 확인할 것'),
     ...M.next.map((t, i) => item(`${i + 1})`, clean(t))),
     gap(),
-    warnBox('주의: ', '이 보고의 수치와 일정은 업체 발표를 모은 것이며 장비 도입이나 조건 적용의 근거로 쓰지 않음. 도입을 검토할 때는 제조사 시연과 사양서로 다시 확인함'),
+    warnBox('주의: ', '이 보고의 수치와 일정은 모두 업체 발표(제조사 주장)를 모은 것이며 성능을 검증한 값이 아님. 장비 도입이나 조건 적용의 근거로 쓰지 않음. 도입을 검토할 때는 제조사 시연과 사양서로 다시 확인함'),
     h1('참고 문헌'),
     ...refParas(),
     h1('부록'),

@@ -1,0 +1,36 @@
+no,date,lang,region,query,returned,adopted,note
+1,2026-11-23,일본어,일본,JIMTOF2026 AI マシニングセンタ 新製品 発表 10月,10,0,MONOist · 닛칸 기사 모두 연간 목록에 있음
+2,2026-11-23,한국어,한국,공작기계 AI 머시닝센터 2026년 10월 출시 발표,17,1,미쓰비시전기 보도자료 2026-10-21(기존 항목 12 원문) · 나머지 4월 SIMTOS 기사
+3,2026-11-23,중국어,중국,2026年10月 数控机床 AI 大模型 发布 加工中心,9,1,科技日报 2026-10-02(华中10型 연구개발 · 秦川 세부 없음) · 증권 기사
+4,2026-11-23,중국어(번체),대만,工具機 AI 2026年10月 發表 綜合加工機 控制器,9,0,工研院 기사는 2026-03 TMTS(기간 밖)
+5,2026-11-23,영어,미국,October 2026 AI CNC machining center launch announcement,19,0,ENCY 3.0 · Okuma America(9월 IMTS) · 미쓰비시 2차 기사
+6,2026-11-23,독일어,유럽,KI Bearbeitungszentrum Oktober 2026 Neuheit Steuerung,18,0,SINUMERIK ONE 2세대(7월) · AMB 기사 — 10월 발표 없음
+7,2026-11-23,일본어,일본,JIMTOF2026 AI 工作機械 参考出品 ブラザー ジェイテクト 牧野 DMG森精機,9,1,MONOist 10-30 지멘스 AI 에이전트 전략 · DMG 무인화(AI 표기 없음)
+8,2026-11-23,일본어,일본,JIMTOF2026 CNC装置 AI 生成AI CAM 新機能 発表,9,0,기존 항목(화낙 · 마작 · 미쓰비시)만
+9,2026-11-23,일본어,일본,JIMTOF2026 研削盤 AI 工具研削盤 新製品,9,1,ニュースイッチ 10-30 간자키 FD100 AI 조건 지원(개발)
+10,2026-11-23,영어,일본,JIMTOF 2026 AI machine tool news Makino Brother Okuma Kitamura,16,0,영어 새 기사 없음 · 행사 안내뿐
+11,2026-11-23,한국어,한국,DN솔루션즈 스맥 화천 현대위아 AI 공작기계 10월 2026,14,0,10월 발표 없음(4월 · 11월 기사)
+12,2026-11-23,한국어,한국,한국기계전 2026 KOMAF AI 공작기계 CNC,16,0,AMXPO 2026(10-21 ~ 23) 예고 기사 · 구체 AI 제품 없음
+13,2026-11-23,한국어,한국,한국국제기계박람회 2026 창원 AI 공작기계 출품,17,0,KIMEX 2026 개최는 5월(기간 밖)
+14,2026-11-23,영어,미국,AI CAM agent CNC programming October 2026 release Mastercam Fusion Siemens NX,18,0,Mastercam 2026 · NX 블로그 — 10월 발표 없음
+15,2026-11-23,이탈리아어,유럽,BI-MU 2026 intelligenza artificiale macchine utensili centro di lavoro,10,1,지멘스 BI-MU 보도 2026-10-13(Run MyVirtual Machine AI 어시스턴트)
+16,2026-11-23,중국어,중국,2026 华中数控 科德数控 创世纪 AI 数控系统 10月 发布 智能体,10,1,华中数控 공식 계정 10-14(华中10型 연구개발 진행) · 서보 드라이브(AI 아님)
+17,2026-11-23,중국어(번체),대만,新代 東台 程泰 友嘉 AI 工具機 2026 10月,10,0,程泰 · 新代 협력 5월 기사(기간 밖)
+18,2026-11-23,독일어,유럽,Werkzeugmaschine KI Agent CNC Oktober 2026 Heidenhain Siemens DMG MORI Pressemitteilung,16,0,4월 · 7월 자료뿐
+19,2026-11-23,일본어,일본,マザック AIチャットボット Mazak iCONNECT 提供開始,10,0,상태 재확인 — 개시 발표 찾지 못함
+20,2026-11-23,일본어,일본,工作機械 AI 2026年10月 発売 提供開始 ニュースリリース CNC,9,0,기존 항목만
+21,2026-11-23,영어,미국,Autodesk University 2026 Fusion AI CAM machining announcement,16,0,Fusion AI CAM(개발) · Compute MCP — 발표 9월(기간 밖)
+22,2026-11-23,중국어,중국,2026 工博会 AI 机床 数控系统 大模型 发布 智能,10,0,CIIF 기사 — 공작기계 AI 제품 없음 · 中科时代×ISG AI 기능 설명 없음
+23,2026-11-23,한국어,한국,한화세미텍 AI 공구 파손 진단 출시,10,0,상태 재확인 — 새 자료 없음
+24,2026-11-23,영어,미국,Haas Hurco Okuma AI CNC control new feature October 2026,20,0,Okuma America IMTS(기존 항목 30) · Hurco 2024
+25,2026-11-23,일본어,일본,牧野フライス JIMTOF2026 AI 新機能,9,0,마키노 AI 기사 찾지 못함
+26,2026-11-23,일본어,일본,ジェイテクト ブラザー オークマ JIMTOF2026 AI 研削 加工条件 自動,9,0,제이텍트 출품 자료 — AI 표기 없음
+27,2026-11-23,한국어,한국,AMXPO 2026 킨텍스 AI 공작기계 머시닝센터 출품,13,0,산업일보 10-21 개요 기사 — 구체 AI 제품 없음
+28,2026-11-23,영어,유럽,BI-MU 2026 AI CNC machine tool artificial intelligence launch October,15,0,BI-MU 안내 기사(5월) · 업체 개별 AI 발표 못 찾음
+29,2026-11-23,중국어(번체),대만,台灣 工具機 AI 2026年10月 智慧機械 發表 上銀 永進 程泰,10,0,타이중 AI 응용 전시(10-1 ~ 4) 사전 기사 — AI 기능 없음
+30,2026-11-23,영어,미국,"""October 2026"" CAM AI toolpath agent launch machining",16,0,GibbsCAM 2027 Copilot · CAM Assist(8 ~ 9월) · Autodesk 10-06 정리 글
+31,2026-11-23,중국어,중국,中科时代 ISG 智能CNC一体化解决方案 AI 算控一体 工博会,9,0,원문 추가 자료 없음 — AI 기능 확인 못 함
+32,2026-11-23,영어,유럽,Cimatron CAM Agent release availability 2027 version,17,0,상태 재확인 — 출시 발표 찾지 못함
+33,2026-11-23,일본어,일본,ニデックマシンツール 安田工業 OKK JIMTOF2026 AI 機能 参考出展,9,0,업체별 AI 기사 찾지 못함
+34,2026-11-23,영어,유럽,Siemens Run MyVirtual Machine AI assistant technology preview NX X Manufacturing AI 2026,11,0,추가 원문 없음(NX 2606 블로그 6월)
+35,2026-11-23,일본어,일본,神崎高級工機 FD100 ギヤホーニング AI 加工条件,9,0,제조사 원문 찾지 못함

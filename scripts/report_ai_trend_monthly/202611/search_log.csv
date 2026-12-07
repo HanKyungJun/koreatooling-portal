@@ -1,0 +1,48 @@
+no,date,lang,region,query,returned,adopted,note
+1,2026-12-03,일본어,일본,工作機械 AI 2026年11月 発表 マシニングセンタ,9,3,"11월 기사는 JIMTOF(10월) 후기 · DMG 자체 행사 · DMG 사장 인터뷰 — 새 제품 없음, 누락 후보 근거로 씀"
+2,2026-12-03,한국어,한국,공작기계 AI 머시닝센터 2026년 11월 출시 발표,17,0,4월 SIMTOS · 9월 IMTS 기사뿐
+3,2026-12-03,중국어,중국,2026年11月 数控机床 AI 大模型 发布 加工中心,9,1,상하이증권보 11-11(화중10형 100여 대 적합성 검증)
+4,2026-12-03,중국어(번체),대만,工具機 AI 2026年11月 發表 綜合加工機 控制器,9,0,3월 TMTS · 7월 개관 기사뿐
+5,2026-12-03,영어,미국,November 2026 AI CNC machining center launch announcement,20,0,데스크톱 CNC · 9월 IMTS 기사뿐
+6,2026-12-03,독일어,유럽,KI Bearbeitungszentrum November 2026 Neuheit Steuerung,19,0,AMB(9월) 기사뿐
+7,2026-12-03,독일어,유럽,SPS 2026 Nürnberg Siemens SINUMERIK KI Werkzeugmaschine Agent,17,1,"지멘스 SPS 보도 11-24 — PLC · 생산 계획 AI, CNC 언급 없음(제외, 시사점에만 인용)"
+8,2026-12-03,일본어,일본,マザック AIチャットボット Mazak iCONNECT 提供開始 11月,10,0,상태 재확인 — 개시 발표 찾지 못함
+9,2026-12-03,한국어,한국,로보월드 2026 공작기계 AI 머시닝센터 DN솔루션즈 스맥 현대위아,13,0,DN솔루션즈 로보월드 기사(기존 항목 16 · 17)
+10,2026-12-03,영어,일본,FANUC November 2026 AI CNC announcement,19,0,10월 JIMTOF · 9월 IMTS 기사뿐
+11,2026-12-03,영어,유럽,CAM AI agent toolpath release November 2026 Mastercam Autodesk Hexagon,20,1,"Hexagon EDGECAM Copilot 보도(2026-04, 누락 후보)"
+12,2026-12-03,중국어,중국,数控系统 智能体 大模型 2026年11月 华中数控 广州数控 科德数控 发布,9,0,증권 기사 · 2025년 개관 기사
+13,2026-12-03,중국어,중국,DMP 2026 大湾区工业博览会 AI 机床 数控 11月 发布,9,0,DMP 2026 개최는 12-3 ~ 6(기간 밖)
+14,2026-12-03,일본어,일본,DMG森精機 Condition Agent AI 予知保全 発表,9,0,제조사 원문 찾지 못함(MONOist 11-16 기사만)
+15,2026-12-03,중국어(번체),대만,台灣 工具機 AI 2026年11月 智慧機械 發表 東台 友嘉 台中精機 上銀,10,0,3월 TMTS 기사뿐
+16,2026-12-03,영어,미국,AI CNC machining startup funding November 2026 autonomous machining,15,0,"CloudNC 투자(9월, 기존 항목 24)"
+17,2026-12-03,한국어,한국,공작기계 AI 2026년 11월 화천기계 DN솔루션즈 위아공작기계 스맥 AI 기능,17,0,11월 새 발표 없음
+18,2026-12-03,독일어,유럽,Werkzeugmaschine KI Assistent November 2026 Pressemitteilung Heidenhain DMG MORI Hermle GF,15,0,4월 · 7월 자료뿐
+19,2026-12-03,영어,미국,machine tool AI agent CNC new feature announced November 2026 (확장 검색),9,1,"CIMCO Edit AI 제조사 발표(10-23, 누락 후보)"
+20,2026-12-03,일본어,일본,工作機械 生成AI 新サービス 提供開始 2026年11月 CNC (확장 검색),9,2,중부경제신문 11-14 브라더 AI 채팅(제목만) · 마크니카 칼럼 11-18
+21,2026-12-03,중국어,중국,工业母机 AI 智能数控系统 新品 发布会 2026年11月 (확장 검색),9,1,상하이증권보 11-29(밀링 분회 교류회) · 쑤저우 공급망전 11-18 ~ 20(AI 기능 없음)
+22,2026-12-03,일본어,일본,ブラザー工業 工作機械 AIチャット 作業者 質問 自動回答 SPEEDIO,9,0,"브라더 매뉴얼 검색 챗봇 약관(2025, 기존 서비스)"
+23,2026-12-03,영어,유럽,CIMCO Edit AI introducing 2026,18,0,CIMCO 2026 릴리스 안내
+24,2026-12-03,일본어,일본,ブラザー SPEEDIO AIチャット Webサービス 参考出品 年度内,9,0,원문 추가 자료 없음
+25,2026-12-03,일본어,일본,ヤマザキマザック ニュースリリース 2026年11月 AIエージェント iCONNECT,9,0,상태 재확인 — 관련 없는 결과뿐
+26,2026-12-03,중국어,중국,拓璞数控 桌面型五轴 AI CNC 发布,9,0,"TOPFAB TF500(WAIC, 날짜 확인 필요) · Xmachine WM-100(10-22) — 기간 밖"
+27,2026-12-03,일본어,일본,芝浦機械 AIアシスタント LEO 2027年春 発売,9,0,관련 없는 결과(가와사키 로봇)
+28,2026-12-03,한국어,한국,자율제조 공작기계 AI CNC 2026년 11월 발표 출시 컨트롤러,18,0,4월 SIMTOS · K-CNC 기사뿐
+29,2026-12-03,중국어(번체),대만,新代 SYNTEC AI 2026 11月 控制器 發表 工具機 代理人,10,0,"신다이 · 스맥 협력(9월, 기간 밖)"
+30,2026-12-03,영어,일본,Brother Industries machine tool AI chat service SPEEDIO 2026,17,0,영어 자료 없음
+31,2026-12-03,영어,유럽,ANCA Walter Vollmer AI tool grinding November 2026 new software,20,0,연삭 — AI 명칭 제품 없음
+32,2026-12-03,일본어,일본,工具研削盤 研削盤 AI 2026年11月 発表 新機能,9,0,"연삭 — 10월 기사(간자키, 기존 항목 43)뿐"
+33,2026-12-03,영어,미국,Haas Hurco Okuma Mazak AI CNC control feature launched November 2026,17,0,9월 IMTS · 2024 기사뿐
+34,2026-12-03,독일어,유럽,KI CNC-Programmierung CAM Agent November 2026 Neuheit,16,0,기존 항목(Cimatron · Lambda Function) 자료뿐
+35,2026-12-03,일본어,일본,"""ブラザー"" 工作機械 AIチャット機能 年度内 (확장 검색)",9,1,브라더 JIMTOF 출전 보도자료 10-13(AI 채팅 Web 서비스 개발)
+36,2026-12-03,영어,일본,Mazak iCONNECT AI agent chatbot launch free service 2026,17,0,상태 재확인 — 개시 발표 찾지 못함
+37,2026-12-03,중국어,중국,2026 中国(苏州)工业母机供应链展 AI 数控 发布 11月,9,0,공급망전 기사 — AI 제품 없음
+38,2026-12-03,영어,유럽,machine tool AI Europe November 2026 press release CNC DMG MORI Heidenhain GF Machining Solutions,13,0,4월 · 7월 자료뿐
+39,2026-12-03,한국어,한국,헬로티 공작기계 AI 2026년 11월 머시닝센터 신제품,16,0,4월 SIMTOS 기사뿐
+40,2026-12-03,중국어(번체),대만,工具機會員大會 AI CENTER 成立 工具機公會,9,0,"TMBA AI CENTER(10-13, 업계 연산 인프라 — 제품 아님)"
+41,2026-12-03,영어,유럽,Siemens NX CAM AI December 2026 release November announcement machining,18,0,NX 2606(6월) 블로그뿐
+42,2026-12-03,일본어,일본,オークマ ファナック 三菱電機 ニュースリリース 2026年11月 CNC AI 発売,9,0,MONOist 11-04 편집 후기(유료) · 10월 기사
+43,2026-12-03,중국어,중국,智能数控系统 AI 2026年11月 发布 加工中心 新品 世界智能制造大会,9,0,세계지능제조대회 11-19 — 공작기계 AI 제품 없음
+44,2026-12-03,일본어,일본,芝浦機械 AI アシスタント JIMTOF2026 工作機械 質問応答,9,0,시바우라 원문 찾지 못함
+45,2026-12-03,독일어,유럽,Schleifmaschine KI November 2026 Neuheit Werkzeugschleifen,18,0,GrindingHub(5월) 자료뿐
+46,2026-12-03,한국어,한국,AI 공구 진단 CNC 2026년 11월 출시 공작기계 국내,17,0,한화세미텍(기존 항목 20) · 시티즌 10월 기사
+47,2026-12-03,영어,미국,"AI-powered CAM software launch ""November 2026"" CNC programming",19,0,기존 · 누락 후보 자료뿐
