@@ -285,7 +285,7 @@ ANCA 공식 기술 뉴스레터의 정착된 1차 자료. 인덱스 + 5개 풀�
 - [[grinding_record_template]] — 연삭 조건 기록 양식 템플릿 (공구정보·휠·RPM·Feed·쿨런트·결과·불량). 케이스별 기록 시 사용.
 - [[휠RPM-정책-검증-노트]] — (위 비교 섹션에 등재)
 - [[ISO_표준_참조집]] — 공구연삭(ANCA × Resin Bond Diamond × WC) 관련 ISO 표준 메타데이터 인덱스.
-- [[ISO45001_업무적용_검토_2026-12]] — ISO 45001 안전보건경영시스템을 CNC · MCT · 연삭 업무에 연결한 검토 초안(Codex 작성 · 2026-12-07 Claude 검산 통과, 현장 확인 대기)
+- [[ISO45001_업무적용_검토_2026-12]] — ISO 45001 안전보건경영시스템을 CNC · MCT · 연삭 업무에 연결한 검토 초안(Codex 작성 · 2026-12-07 검산 통과 · 참고 자료로 마무리)
 - [[Brinksmeier_2006_검증_백업]] — Brinksmeier 2006 인용 검증 결과 백업 (CIRP·ScienceDirect·Semantic Scholar 검색).
 - [[Pre_Machining_Analysis_Report_claude_review]] — Pre-Machining Analysis Report Claude 재검증 결과 (2026-04-29).
 - [[Pre_Machining_Analysis_Report_revision]] — Pre-Machining Analysis Report Codex 교정본 개�
