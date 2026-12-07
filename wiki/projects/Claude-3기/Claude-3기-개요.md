@@ -3,7 +3,7 @@ type: project
 tags: [Claude3기, 사내프로그램, 업무자동화, 재연마AS]
 sources:
   - "[SYS-COWORK]"
-updated: 2026-12-07
+updated: 2026-12-08
 status: "진행 중 — 2026-12-07 시작"
 ---
 
@@ -46,6 +46,7 @@ status: "진행 중 — 2026-12-07 시작"
 - 이름 규칙: `팀명_프로그램명_v번호` → 예: `생산_재연마AS추적_v1`
 - 비밀번호 · API 키는 파일에 적지 않는다(웹 화면은 Netlify 환경 변수)
 - 결제 · 삭제 · 외부 발송은 실행 직전 사람 확인 단계를 둔다
+- 웹 화면 소스는 **회사 GitHub** 에 보관(방침 제4조 표) · 부 담당 1명 지정(제3조) · 자동 실행 처리 지역 도쿄(제9조 3항)
 
 > ⚠️ 주의: 지금 cnc-wiki 포털 · 공개 폼은 **개인 GitHub 계정의 공개 저장소 → GitHub Pages** 로 게시된다(§5). 3기 과제 화면은 여기에 올리지 않는다.
 
@@ -62,6 +63,7 @@ status: "진행 중 — 2026-12-07 시작"
 |---|---|---|---|
 | 2026-12-07 | 공유 드라이브 「Claude_프로그램」 | 열림. 본인 폴더에 파일 추가 가능 · 이름 변경 · 이동 · 삭제 권한 없음(총괄 관리자 소유) | Drive 메타데이터 `canAddChildren=true` · `canEdit=false` |
 | 2026-12-07 | cnc-wiki 게시 계정 | **Netlify 아님.** `generate.py` 가 GitHub Pages(`HanKyungJun.github.io/koreatooling-portal`)로 게시. 저장소 `HanKyungJun/koreatooling-portal` = 개인(사용자) 계정 · 공개. `netlify_upload.bat` 은 이름만 남은 것(내용 = `python generate.py`) | `generate.py` 30 · 31 · 1780 줄 · `git remote -v` · GitHub 저장소 페이지 |
+| 2026-12-08 | 기존 GitHub Pages 포털 · 공개 폼이 방침 대상인지 | **대상 아님** — 방침 제2조 2항(2026-12-06 이전 산출물 제외). 단 새 기능을 붙이면 적용 → 3기 작업은 기존 포털에 덧붙이지 않고 회사 Netlify 팀 · 회사 GitHub 에 따로 | 드라이브 `02_가이드라인` 제작 가이드라인 원문 |
 
 ## 6. 관련 페이지
 
@@ -74,3 +76,4 @@ status: "진행 중 — 2026-12-07 시작"
 | 날짜 | 변경 |
 |---|---|
 | 2026-12-07 | 신규 — 3기 시작일. 드라이브 · 게시 계정 확인, 대표 과제 확정(decisions 2026-12-07 (2)) |
+| 2026-12-08 | 방침 원문 확인 — 기존 포털 적용 제외 · 소스 회사 GitHub · 부 담당 지정 추가 |
