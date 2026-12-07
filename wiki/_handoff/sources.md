@@ -511,6 +511,17 @@
 - **[DOC-COGO-CHEM-2026]** 코고툴(주) — *26년 코고툴_화학물질현황*, 사내 작성 xls. 사내 보관: `raw/작업환경측정/26년 코고툴_화학물질현황.xls` (2026-08-18 pandas 파싱, 2026-08-21 재확인). 등재 2건 — ①**MACRON 2429S-8**(비수용성 절삭유, 금속가공유 용도, 월 취급량 **200 ℓ**) ②**초경합금**(원자재, 월 취급량 **0.3 ton**, 이산화티타늄·크롬·니켈·텅스텐 함유). ⚠️ 2022·2023년 결과보고서 §다(공정별 화학물질 사용 상태)에는 절삭유만 등재돼 있었고 초경합금은 없었음 — 서식·판단 기준 차이로 **추정**(미확정). 신뢰도: **실측 검증**(사내 원본).
 
 
+
+## 0-R. 산업안전보건 — 경영시스템 표준 ISO 45001 (2026-12-07 등재)
+
+> [[ISO45001_업무적용_검토_2026-12]] 검산 때 등재. 확인일 2026-12-07. 표준 원문은 구매본 — 본문 인용 없음.
+
+- **[STD-ISO45001]** ISO (2018). ISO 45001:2018 *Occupational health and safety management systems — Requirements with guidance for use* (2024 확인 · 현행) + Amd 1:2024 *Climate action changes*. https://www.iso.org/standard/45001
+- **[STD-ISO45001-DIS]** ISO. ISO/DIS 45001 (2판 초안, enquiry 단계 · ISO 안내 「2027년 상반기 대체 예정」). https://www.iso.org/standard/45001/rev
+- **[STD-KSQISO45001]** 국가기술표준원. KS Q ISO 45001 안전보건경영시스템 — 2019-01-03 제정 · ISO 45001:2018 IDT · 2024-10-04 확인. https://www.standard.go.kr/KSCI/standardIntro/getStandardSearchView.do?ksNo=KSQISO45001&tmprKsNo=KSQISO45001
+- **[STD-ISO45001-FAQ]** ISO/TC 283. *ISO 45001 FAQ* — 조항 4 ~ 10 구성(PDCA 표기 없음). https://committee.iso.org/sites/tc283/home/projects/published/published/faq.html
+- **[STD-ISO45001-EXPLAINED]** ISO. *ISO 45001 explained: What the standard is* — 인증 자율 · ISO는 인증하지 않음 · 규모·업종 무관. https://www.iso.org/cms/live/live/en/sites/isoorg/home/insights-news/resources/iso-45001-explained-what-it-is.html
+
 ## 1. CNC 국제 표준 (Primary Standards)
 
 - **[STD-ISO6983]** ISO 6983-1:2009 — *Automation systems and integration — Numerical control of machines — Program format and definitions of address words — Part 1*. International Organization for Standardization, Geneva. https://www.iso.org/standard/34608.html
