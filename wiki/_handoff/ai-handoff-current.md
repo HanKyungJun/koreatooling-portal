@@ -102,7 +102,7 @@
 ## 작업 카드 — as-tracker-auto-run-2026-12-08
 
 - 담당: Claude Code
-- 상태: 마침 · 검산 통과(2026-12-08 14:3x Cowork — 한경준님 `Start-ScheduledTask` 수동 실행 14:34:44 → 14:36:08 rc=0 · ERP 조회 1136번 · 79초 · 현황판 폴더 `regrind_progress.html` 저장 줄 · json 만든 시각 14:36 · 예상 출고 37 / 50. ⬜ 15:07 정기 실행 1회는 15:15 확인)
+- 상태: 마침 · 검산 통과(2026-12-08 14:3x Cowork — 한경준님 `Start-ScheduledTask` 수동 실행 14:34:44 → 14:36:08 rc=0 · ERP 조회 1136번 · 79초 · 현황판 폴더 `regrind_progress.html` 저장 줄 · json 만든 시각 14:36 · 예상 출고 37 / 50. ✅ 15:07 정기 실행 15:07:01 → 15:09:57 rc=0 · 171초 · json 만든 시각 15:09 — 끝 기준 충족) · 15:07 정기 실행 확인(2026-12-08 15:10 Code — LastTaskResult 0 · 로그 15:07:01 → 15:09:57 rc=0 · 현황판 파일 15:09:56 · 만든 시각 15:09) → **끝 기준 충족**
 - 목적: 3기 대표 과제 「재연마 진행 조회」를 사람 손 없이 돌게 — 평일 업무 시간에 1시간마다 ERP 실조회(읽기 전용) → 사내 현황판 폴더 `regrind_progress.html` 갱신. 지금은 `erp\as_tracker_share.bat` 를 눌러야만 바뀜
 - 읽을 파일: `CLAUDE.md` §0-E · 이 카드 · `wiki/projects/Claude-3기/대표과제-재연마AS-진행추적.md` §5-A · §7 · `erp/as_tracker.py` 머리말(12-08 14:2x 예상 출고 추가) · 기존 예약 작업 숨김 방식(`scripts/hide_daily_task_window.ps1` · CNC_Daily_Report 의 `.vbs`)
 - 할 일: 1) PC 에서 `python erp\as_tracker.py` 1회 — 출력의 ERP 조회 수 · 걸린 시간, `regrind_progress.html` 저장 줄, 화면에 「예상 출고」 열이 나오는지(지연 상위 5건 「예상 어려움 · 생산팀 확인」은 정상) 2) 실행 bat(`erp\as_tracker_auto.bat`, 출력은 `erp\snapshot\as_tracker_run.log` 에 덧붙임 — git 제외 폴더) + 예약 작업 `CNC_Regrind_Progress` 등록: 평일 09:07 부터 1시간 간격 17:07 까지 · 창 숨김(기존 작업과 같은 방식) · 다른 작업과 겹치면 기다림 3) 다음 정시 실행 1회 결과(`LastTaskResult` 0 · 로그 · html 만든 시각) 확인 → 이 카드 「결과」 + worklog 블록(「(Code)」)
@@ -115,3 +115,16 @@
 - 등록: `CNC_Regrind_Progress` · 다음 실행 15:07:07(한경준님 `Get-ScheduledTaskInfo`) · 실행 `erp/run_as_tracker_hidden.vbs` → `erp/as_tracker_auto.bat` → 로그 `erp/snapshot/as_tracker_run.log`
 - 수동 실행 결과: 수주 778 · 출고 전 50 · 지연 19 · 임박 8 · A/S 요청 102 · 연결 60 · rc=0
 - 참고: 1회 ERP 조회 1136번(실적 날짜별 조회) — 1시간마다면 부담 없음. 10분 갱신(Netlify)으로 갈 때는 줄일 것
+
+### 결과 (2026-12-08 Code)
+
+1. PC 실조회 1회(14:2x, 손으로): ERP 조회 1,141번 · 89초(전체 97초) · 종료 코드 0 · `erp\snapshot\as_tracker.html` 저장 · 현황판 폴더 `regrind_progress.html` 저장 줄 나옴 · 화면에 「예상 출고」 열 있음 · 「예상 어려움」 5곳(지연 상위 — 정상). 집계: 수주 778 · 출고 전 50 · 지연 19 · 임박 8
+2. 만든 파일(모두 `erp/` — git 제외 폴더, ASCII 만):
+   - `erp\as_tracker_auto.bat` — `python erp\as_tracker.py`(--share 없음) · 출력은 `erp\snapshot\as_tracker_run.log` 에 덧붙임(시작 · 끝 시각 · rc 줄)
+   - `erp\run_as_tracker_hidden.vbs` — 창 숨김 실행(`scripts\run_daily_report_hidden.vbs` 와 같은 방식, 0 = 숨김 · 끝날 때까지 기다림 · rc 돌려줌)
+   - `erp\register_as_tracker_task.ps1` — 등록 스크립트(기본은 보기만, `-Apply` 로 등록 · 지우기는 머리말 한 줄). ParseFile 오류 0
+3. 예약 작업 `CNC_Regrind_Progress` 등록: wscript.exe → vbs · 월 ~ 금 09:07 시작 · 1시간마다 · 8시간 5분 동안(마지막 17:07, 하루 9번) · 사용자 HAN Interactive Limited(CNC_Daily_Report 와 같음 — 로그인 중에만) · 겹치면 기다림(MultipleInstances Queue) · 30분 넘으면 멈춤 · PC 깨우지 않음
+4. 정시 실행 확인: 15:07 실행 → `LastTaskResult` 0 · 로그 `start 15:07:01 … end 15:09:57 rc=0`(ERP 조회 1,136번 · 171초) · 현황판 폴더 `regrind_progress.html` 수정 시각 15:09:56 · 파일 안 만든 시각 「2026-12-08 15:09」 → **끝 기준 충족**. 다음 실행 16:07
+- 로그 맨 위 14:34 실행(rc=0)은 한경준님 `Start-ScheduledTask` 수동 실행(위 Cowork 검산 줄)
+- ⚠️ 겹침: 「다른 작업과 겹치면 기다림」은 작업 스케줄러에 다른 작업을 기다리는 설정이 없어 **같은 작업끼리만** 기다림(Queue)으로 함. 16:00 CNC_Daily_Report 와 16:07 이 겹칠 수 있음 — 둘 다 ERP 읽기만이라 막지는 않음. 문제 생기면 16:07 만 빼거나 시각을 옮김
+- 하지 말 것 지킴: ERP 쓰기 0 · `as_tracker.py` 수정 0 · 기존 예약 작업 변경 0 · `setup_scheduler.ps1` 손대지 않음 · git add / commit 0

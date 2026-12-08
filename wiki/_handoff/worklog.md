@@ -1,3 +1,12 @@
+## 2026-12-08 (#10) 핸드오프 — 재연마 진행 조회 자동 실행 (Code)
+
+- 한 일: 「코드 카드 진행해」 → 카드 `as-tracker-auto-run-2026-12-08` 처리 — PC 실조회 1회 · 실행 bat · 숨김 vbs · 예약 작업 `CNC_Regrind_Progress` 등록 · 15:07 정시 실행 확인
+- 결과/산출물: `erp/as_tracker_auto.bat` · `erp/run_as_tracker_hidden.vbs` · `erp/register_as_tracker_task.ps1`(모두 git 제외 · ASCII) · 작업 월 ~ 금 09:07 ~ 17:07 1시간마다(Queue · 30분 제한 · 깨우지 않음) · 로그 `erp/snapshot/as_tracker_run.log` · 카드 「결과」
+- 미완·블로커: 없음. 16:00 CNC_Daily_Report 와 16:07 이 겹칠 수 있음(둘 다 ERP 읽기만 — 다른 작업 기다림 설정은 작업 스케줄러에 없음)
+- 다음 단계 제안: Cowork 검산(15:07 줄) · 커밋 — `wiki/_handoff/worklog.md` · `wiki/_handoff/ai-handoff-current.md`(erp/ 는 git 제외)
+- 검토: R4 주 — 통과 5(실조회 rc=0 · ParseFile 0 · 작업 설정 Get-ScheduledTask 대조 · 15:07 LastTaskResult 0 + 로그 rc=0 · 현황판 파일 15:09:56 · 만든 시각 15:09) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-08 (#9) 핸드오프 — 3기 대표 과제 예상 출고 · 자동 실행 코드 카드 (Cowork)
 
 - 한 일: 세션 시작(가볍게) → 휠 D 재사용 시험 보류(P1 → P3, 한경준님) · ANCA 페이지 변경 출처 확인(13:44 다른 세션 콜렛 사진, log 소급) → 대표 과제 ⑥ 예상 출고 추가(14:19 승인)
@@ -6,6 +15,7 @@
 - 다음 단계 제안: 코드 탭 「코드 카드 진행해」 → Cowork 검산 · 커밋 — tasks · worklog · log · ai-handoff-current · 대표과제 페이지 · machines/anca-cnc-tool-grinder.md(13:44 세션 몫 포함)
 - 검토: R4 주 · R3 — 통과 6(--snap 집계 변화 없음 지연 19 · 임박 9 · 되짚어 보기 774번 · 화면 PC · 휴대폰 스크린샷 · JS 오류 0 · 문법 검사 · 공개 페이지 거래처명 0) · 확인 필요 1(PC 실조회 — 카드 1)) · 통과 뒤 지적 0
 - 추가(14:3x): 코드 탭이 예약 `CNC_Regrind_Progress`(평일 09:07 ~ 17:07 매시) 등록 → 한경준님 수동 실행 14:34 rc=0 · 79초 · 현황판 폴더 저장 확인 → 카드 「검산 통과」. 15:07 정기 실행은 15:15 확인
+- 추가(15:15): 15:07 정기 실행 rc=0 · 171초(수동 79초의 2배 — 지켜봄) · 만든 시각 15:09 → 카드 끝 기준 충족
 - 챗으로 가져갈 질문: 없음
 
 ## 2026-12-08 (#8) 핸드오프 — 코드 카드 검증 · 시험 · 확정 (Cowork)
