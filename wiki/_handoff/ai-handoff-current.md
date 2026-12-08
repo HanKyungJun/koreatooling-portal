@@ -67,3 +67,34 @@
 - 끝 기준: 근거 링크와 초안 상태가 명시된 검토 문서 저장
 - 결과 위치: `wiki/reports/05_검증·노트/ISO45001_업무적용_검토_2026-12.md` · `ai-worklog-codex.md` 기록
 - 하지 말 것: 인증 적합성 판정 · 현장 사실 단정 · 법률 자문 · 표준 전문 복사 · git commit
+
+## 작업 카드 — code-card-test-ps1-parse-2026-12-08
+
+- 담당: Claude Code
+- 상태: 마침 · 검산 통과(2026-12-08 14:0x Cowork — 대상 11개 = find 대조 · BOM · 비ASCII 줄 11개 모두 표와 같음 · setup_scheduler.ps1 62 · 92행 한글 확인 · ps1 수정 0 · 카드 뒤 커밋 0. 카드의 「12개」는 Cowork 가 잘못 셈) · 마침 — 오류 0개 / 11 (2026-12-08 Code · 카드의 「12개」는 실제 11개 — scripts 10(하위 `anca-monitor\` 1 포함) + 바로가기 1)
+- 목적: 코드 카드 넘기기(CLAUDE.md §0-E, 시험 중) 2차 실물 시험 — 코드 탭이 「코드 카드 진행해」 한 줄로 이 카드를 찾아 처리하는지 확인. 겸사로 12-04 이전 작업 때 못 한 ps1 문법 검사
+- 읽을 파일: `CLAUDE.md` §0-E · 이 카드
+- 할 일: 1) `scripts\*.ps1`(11개) · `바로가기\바탕화면_바로가기_생성.ps1`(1개)를 Windows PowerShell 5.1 의 `[System.Management.Automation.Language.Parser]::ParseFile` 로 검사(실행하지 말 것) 2) 파일별 오류 수 · BOM 유무 표 3) 이 카드 상태를 「마침 — 오류 n개 / 12」로 바꾸고 표를 카드 아래 「결과」에 붙임 4) `wiki/_handoff/worklog.md` 맨 위에 블록(§0-B, 「(Code)」 표시)
+- 끝 기준: 12개 모두 결과가 있고 카드 상태 · worklog 블록이 바뀜
+- 결과 위치: 이 카드 「결과」 · worklog.md
+- 하지 말 것: ps1 실행 · 파일 수정(오류가 있어도 고치지 말고 보고만) · git add / commit · 예약 작업 변경
+
+### 결과 (2026-12-08 Code)
+
+검사: Windows PowerShell 5.1.19041 `[System.Management.Automation.Language.Parser]::ParseFile` — 실행 안 함 · 파일 수정 안 함. 대상은 `git ls-files "*.ps1"` 11개와 일치.
+
+| 파일 | 오류 | BOM | 한글 등 비ASCII |
+|---|---|---|---|
+| scripts/delay_onboot_trigger.ps1 | 0 | 없음 | 없음 |
+| scripts/hide_daily_task_window.ps1 | 0 | 없음 | 없음 |
+| scripts/hide_onboot_task_window.ps1 | 0 | 없음 | 없음 |
+| scripts/register_sales_monthly_task.ps1 | 0 | 없음 | 없음 |
+| scripts/register_sales_weekly_task.ps1 | 0 | 없음 | 없음 |
+| scripts/repath_scheduled_tasks.ps1 | 0 | 없음 | 없음 |
+| scripts/setup_scheduler.ps1 | 0 | **없음** | **있음**(62행 · 92행) |
+| scripts/setup_scheduler_v2.ps1 | 0 | 없음 | 없음 |
+| scripts/test_step5_rc.ps1 | 0 | 없음 | 없음 |
+| scripts/anca-monitor/run_scraper.ps1 | 0 | 있음 | 있음(주석 1 ~ 4행) |
+| 바로가기/바탕화면_바로가기_생성.ps1 | 0 | 있음 | 있음 |
+
+- ⚠️ 주의(보고만, 고치지 않음): `setup_scheduler.ps1` 은 BOM 없이 한글이 있다. PowerShell 5.1 은 BOM 없는 파일을 CP949 로 읽으므로 62행 문자열 `'_일일보고.xlsx'` 가 깨진 글자로 읽혀 `Test-Path` 가 늘 거짓 → 다시 만들기 분기가 매번 돌 수 있다(문법 오류는 아니라 ParseFile 에 안 잡힘). 지금 예약 작업(`Get-ScheduledTask` 읽기만)은 이 문자열을 쓰지 않는다 — CNC_Daily_Report · _OnBoot 은 `.vbs` 로 돈다. 그래서 지금 영향 없음, `setup_scheduler.ps1` 을 다시 돌려 등록할 때만 문제. 92행은 주석이라 영향 없음.

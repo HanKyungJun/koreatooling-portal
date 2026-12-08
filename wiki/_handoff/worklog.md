@@ -1,3 +1,21 @@
+## 2026-12-08 (#8) 핸드오프 — 코드 카드 검증 · 시험 · 확정 (Cowork)
+
+- 한 일: 1차 자료 시험(12월 25세션 재판정 · 새 요청 9건) → §0-E 시험판 + 시험 카드 → 코드 탭 처리(#7) 검산 → 확정
+- 결과/산출물: CLAUDE.md §0-E(시험 중 표시 뗌) · 마지막 갱신 · AI-작업-지도 §6 신호 ② · ③ · ④ 정정 · 「옮길 때」 · `ai-handoff.md` · 카드 「검산 통과」 · decisions 2026-12-08 (8) · log · 시험 기록 `outputs/code_card_test/` — 백업 `.bak_20261208card`(·`card2`)
+- 미완·블로커: `scripts/setup_scheduler.ps1` BOM 없음(다시 등록할 때만 문제 — 보고만) · 커밋 위임(§0-B)은 1 ~ 2주 뒤
+- 다음 단계 제안: 커밋 — CLAUDE.md · standards/AI-작업-지도.md · _handoff/ai-handoff.md · ai-handoff-current.md · decisions · log · worklog (anca-cnc-tool-grinder.md 는 다른 세션 수정 — 이번 커밋에서 뺌)
+- 검토: R4 주 · R5 — 통과 6(25세션 재판정 · 새 요청 9건 · AGENTS.md 처리 조건 · 카드 결과 11개 독립 재대조 · ps1 수정 0 · 카드 뒤 커밋 0) · 확인 필요 0 · 통과 뒤 지적 0(카드 개수 12 → 11 은 코드 탭이 잡음 — Cowork 실수 1)
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-08 (#7) 핸드오프 — 코드 카드 2차 시험 · ps1 문법 검사 (Code)
+
+- 한 일: 「코드 카드 진행해」 한 줄로 `ai-handoff-current.md` 의 Claude Code · 대기 카드(code-card-test-ps1-parse) 1장을 찾아 처리 — §0-E 2차 시험 통과
+- 결과/산출물: ps1 11개 ParseFile(PS 5.1) 오류 0 · BOM 표 → 카드 「결과」. 카드의 「12개」는 실제 11개(scripts 10 + 바로가기 1, `git ls-files` 일치)
+- 미완·블로커: `setup_scheduler.ps1` BOM 없음 + 62행 한글 파일명 → 다시 등록하면 5.1 에서 CP949 로 깨짐. 지금 예약 작업은 .vbs 라 영향 없음 · 고치지 않음(카드 「하지 말 것」)
+- 다음 단계 제안: 커밋 — worklog · ai-handoff-current.md. `setup_scheduler.ps1` UTF-8 BOM 저장은 필요할 때 별도 결정
+- 검토: R4 주 — 통과 3(11개 파싱 결과 · ls-files 대조 · 카드 상태 grep) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-08 (#6) 핸드오프 — 일일보고 상태 줄 모드 영구화 (Code)
 
 - 한 일: dev-mods 의 daily-report-band 모드를 영구 위치로 복사(승인) · 검증 오류 2건 수정(refresh 를 맨 위 함수로 · `$.fs` 값 넘김 → `tail($, …)`) · skills 폴더 자동 로드 설정
