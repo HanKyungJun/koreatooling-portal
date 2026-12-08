@@ -98,3 +98,14 @@
 | 바로가기/바탕화면_바로가기_생성.ps1 | 0 | 있음 | 있음 |
 
 - ⚠️ 주의(보고만, 고치지 않음): `setup_scheduler.ps1` 은 BOM 없이 한글이 있다. PowerShell 5.1 은 BOM 없는 파일을 CP949 로 읽으므로 62행 문자열 `'_일일보고.xlsx'` 가 깨진 글자로 읽혀 `Test-Path` 가 늘 거짓 → 다시 만들기 분기가 매번 돌 수 있다(문법 오류는 아니라 ParseFile 에 안 잡힘). 지금 예약 작업(`Get-ScheduledTask` 읽기만)은 이 문자열을 쓰지 않는다 — CNC_Daily_Report · _OnBoot 은 `.vbs` 로 돈다. 그래서 지금 영향 없음, `setup_scheduler.ps1` 을 다시 돌려 등록할 때만 문제. 92행은 주석이라 영향 없음.
+
+## 작업 카드 — as-tracker-auto-run-2026-12-08
+
+- 담당: Claude Code
+- 상태: 대기
+- 목적: 3기 대표 과제 「재연마 진행 조회」를 사람 손 없이 돌게 — 평일 업무 시간에 1시간마다 ERP 실조회(읽기 전용) → 사내 현황판 폴더 `regrind_progress.html` 갱신. 지금은 `erp\as_tracker_share.bat` 를 눌러야만 바뀜
+- 읽을 파일: `CLAUDE.md` §0-E · 이 카드 · `wiki/projects/Claude-3기/대표과제-재연마AS-진행추적.md` §5-A · §7 · `erp/as_tracker.py` 머리말(12-08 14:2x 예상 출고 추가) · 기존 예약 작업 숨김 방식(`scripts/hide_daily_task_window.ps1` · CNC_Daily_Report 의 `.vbs`)
+- 할 일: 1) PC 에서 `python erp\as_tracker.py` 1회 — 출력의 ERP 조회 수 · 걸린 시간, `regrind_progress.html` 저장 줄, 화면에 「예상 출고」 열이 나오는지(지연 상위 5건 「예상 어려움 · 생산팀 확인」은 정상) 2) 실행 bat(`erp\as_tracker_auto.bat`, 출력은 `erp\snapshot\as_tracker_run.log` 에 덧붙임 — git 제외 폴더) + 예약 작업 `CNC_Regrind_Progress` 등록: 평일 09:07 부터 1시간 간격 17:07 까지 · 창 숨김(기존 작업과 같은 방식) · 다른 작업과 겹치면 기다림 3) 다음 정시 실행 1회 결과(`LastTaskResult` 0 · 로그 · html 만든 시각) 확인 → 이 카드 「결과」 + worklog 블록(「(Code)」)
+- 끝 기준: 예약 실행 1회가 성공하고 현황판 폴더 `regrind_progress.html` 의 「만든 시각」이 그 실행 시각
+- 결과 위치: 이 카드 「결과」 · worklog.md
+- 하지 말 것: ERP 쓰기 · `as_tracker.py` 계산 규칙 변경 · 기존 예약 작업 변경 · `setup_scheduler.ps1` 실행 · 수정(BOM 문제) · git add / commit

@@ -16,7 +16,7 @@ sources:
   - "[VEN-ANCA-RX7GX7-MANUAL]"
   - "[VEN-ANCA-TOOLROOM2016]"
   - "raw/notes/archive/CNC_공구연삭_브랜드_정리.xlsx (사내 작성, 2026-05)"
-updated: 2026-11-16
+updated: 2026-12-08
 ---
 
 # ANCA CNC Tool Grinder (사내 도입·운영중)
@@ -149,6 +149,8 @@ ANCA는 다중 스택(wheel pack) 구성을 지원하며, 사내 운용 중인 �
 | 척 용량 (공구경) | **1 ~ 40 mm** |
 | 척 방식 | 공압 정밀 콜렛 척 |
 | 실링 / 냉각 | 연속 에어퍼지 / 수냉 |
+
+> 🆕 **사용 중 콜렛 실물 확인 (2026-12-08, 한경준님 사진)**: **Schaublin W25 당김식(draw-in) 롱노즈 콜렛**, 각인 `W25 80-92872 Ø20` (시리얼 9234485). 어댑터는 반경 조정 나사가 있는 ANCA 콜렛 어댑터(유압척 아님) — 사내 「PCA척」= ANCA Precision Collet Adaptor. [신뢰도: 실측 검증 — 각인 사진] / 80-92872 = W25 롱노즈 당김식 콜렛 품번 [제조사 기준 — 판매처 F.Britsch 목록]. 어느 장비(F/G) 사진인지·어댑터 품번은 확인 필요.
 
 ### 축 사양
 
