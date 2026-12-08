@@ -1,3 +1,12 @@
+## 2026-12-08 (#6) 핸드오프 — 일일보고 상태 줄 모드 영구화 (Code)
+
+- 한 일: dev-mods 의 daily-report-band 모드를 영구 위치로 복사(승인) · 검증 오류 2건 수정(refresh 를 맨 위 함수로 · `$.fs` 값 넘김 → `tail($, …)`) · skills 폴더 자동 로드 설정
+- 결과/산출물: 쓰는 곳 `C:\Users\HAN\.claude\skills\daily-report-band\`(`plugin list` → `@skills-dir ✔ loaded`, CLI 2.1.335) · 보관본 `C:\Users\HAN\mods\daily-report-band\` · decisions 2026-12-08 (6) · `~/.claude/settings.json` 에 enable 한 줄
+- 미완·블로커: 화면 표시 미확인(터미널 새 세션이 CLI 첫 실행 · 로그인 화면에서 멈춤)
+- 다음 단계 제안: 데스크톱 Code 탭 새 세션에서 프롬프트 위 일일보고 줄 확인 — 안 뜨면 `--debug-file` 로그에서 daily-report-band 검색
+- 검토: R4 주 — 통과 3(validate 통과 · loaded · 원본 그대로) · 확인 필요 1(화면 표시) · 통과 뒤 지적 0(skills 폴더 복사 위치 실수는 스스로 발견 · 고침)
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-08 (#5) 핸드오프 — 코드 · Cowork 나누는 기준 (Cowork)
 
 - 한 일: 12월 worklog 25블록 대조 → 코드 탭이 나았을 7세션 분류 → 「승인」 뒤 기준 기록

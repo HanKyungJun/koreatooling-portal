@@ -12,7 +12,9 @@
 
 ## 2026-12-08 (6): 일일보고 상태를 Claude Code 모드(상태 줄)로 표시
 
-- 결정: 일일보고 생성 상태를 프롬프트 위 band 모드로 상시 표시하고, 모드 폴더는 dev-mods 가 아닌 영구 위치 `C:\Users\HAN\mods\daily-report-band\`(저장소 밖)에 보관한다. 원본 dev-mods 폴더는 그대로 둔다.
+- 결정: 일일보고 생성 상태를 프롬프트 위 band 모드로 상시 표시하고, 모드 폴더는 dev-mods 가 아닌 영구 위치(저장소 밖)에 보관한다. 원본 dev-mods 폴더는 그대로 둔다.
+  - 쓰는 곳: `C:\Users\HAN\.claude\skills\daily-report-band\` — 세션마다 자동 로드(`daily-report-band@skills-dir`, 옵션 · 마켓플레이스 불필요). 고칠 때는 이 폴더를 고친다
+  - 보관본: `C:\Users\HAN\mods\daily-report-band\` — 같은 이름이라 `--plugin-dir` 로 함께 띄우지 않는다
 - 근거: Claude Code 공식 문서(code.claude.com/docs/ko/plugins/mods) — Claude 가 쓴 모드는 만든 세션에서만 로드되고 기간이 지나면 삭제됨. 복사본은 `claude plugin validate` 오류 2건(함수 안 refresh · `$.fs` 를 값으로 넘김)을 고쳐 통과, `--plugin-dir` 로 「loaded」 확인(CLI 2.1.335). 화면 표시는 미확인.
 - 출처: 챗 → Code(2026-12-08 한경준님 복사 승인)
 - 영향: 일일보고 누락을 세션 화면에서 바로 인지, 누락 시 「스케줄러 진단」으로 연결. 모드는 샌드박스 없이 내 권한으로 실행 — 직접 만든 것 · 공식 샘플만 쓰고 외부에서 받은 모드는 설치하지 않는다. cnc-wiki 로그 · xlsx 는 읽기만.
