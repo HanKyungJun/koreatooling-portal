@@ -975,6 +975,7 @@ def build_dashboard_html(shippings, daily, worklog_date, generated_at, todo=None
     <h1>📊 재연마 현황판</h1>
   </div>
   <div class="header-meta">
+    <a href="regrind_progress.html" class="back-link" style="margin-right:14px">📋 재연마 진행 조회 →</a>
     <span>생성: {generated_at}</span>
   </div>
 </header>
