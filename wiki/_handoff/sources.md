@@ -929,6 +929,7 @@
 - **[IND-PARCELLAB-GRANIT]** parcelLab 사례 *Granit Parts cuts support calls* — https://www.casestudies.com/company/parcellab/case-study/communicate-updates-on-time-critical-deliveries — 상태 페이지 + 먼저 알림으로 문의 메일 15 % · 전화 20 % 감소. 신뢰도: 추정값(솔루션 업체 사례)
 - **[IND-DESCARTES-WISMO]** Descartes *WISMO Calls: How to Reduce Them* — https://www.descartes.com/resources/knowledge-center/wismo-calls-how-reduce-them-and-boost-last-mile-efficiency — 영업 담당의 대리 문의도 문의량을 늘림. 신뢰도: 추정값(솔루션 업체 주장, 보조)
 - **[IND-COREVIST-B2B]** Corevist *How to Reduce Customer Service Workload at a Manufacturer* — https://www.corevist.com/category/order-entry-bottlenecks/ — B2B 제조사 고객 응대의 가장 큰 몫 = 주문 상태 · 송장 조회. 신뢰도: 추정값(솔루션 업체 주장, 보조)
+- **[VEN-HOFFMANN-TOOLGRINDING]** Hoffmann Group *ToolGrinding* 재연마 서비스 — https://hoffmann-group.com/IN/en/hin/e/28242 — 원 제조 설비 · 원 형상 · 원 코팅으로 재연마, 측정 보고서(Measurement report) 서비스. 신뢰도: 제조사 기준(서비스 안내). [[projects/Claude-3기/3기-방향-토론-20261209]] §9
 
 ## 8. 용어집 (Glossary) — 핵심 약어
 
