@@ -922,6 +922,14 @@
 - 누적 목록 누락 후보 추가분(2026-12-04, `scripts/report_ai_trend_monthly/items_master.csv` 44 ~ 50) → [VEN-AUTODESK-FUSION-AU2026-20260916] · [VEN-ENCY-30-RELEASE-20260914] · [VEN-GIBBSCAM-2027-WHATSNEW] · [IND-MACHINEMAKER-GIBBSCAM2027] · (47 ~ 50 은 월간 2026-11 추가분 ID)
 - [[standards/동향조사-보고서-작성법]] → [SYS-KOSIS-PUB] · [SYS-KOSTAT-QUALITY2016] · [SYS-MOGAHA2007] · [SYS-KISTA-PATENTTREND2020] · [SYS-JPO-GIDOU2022] · [SYS-KMONG-PATENTS] · [SYS-WIPO-PLR2015] · [STD-ISO56006] · [SYS-ICD203] · [SYS-NATO-ADMIRALTY] · [SYS-SIFT-CAULFIELD2019] · [STD-ISO16290] · [SYS-AR25-50] · [SYS-BLUEHOUSE2005]
 
+### 3기 재연마 진행 조회 — 외부 사례 (2026-12-09 등재)
+
+- **[VEN-SANDVIK-RECOND-2026]** Sandvik Coromant 재연마(reconditioning) 온라인 포털 개편 보도 — Gear Technology 2026-04-30 https://www.geartechnology.com/sandvik-coromant-launches-upgraded-end-to-end-tool-reconditioning-experience · Quality Digest 2026-05-05 https://www.qualitydigest.com/node/38670/ · IPE 2026-06-12 https://www.ipesearch.co.uk/Sandvik-Coromant-tool-reconditioning-service — 온라인 주문 · 진행 조회 · 21일 회수 목표 · 재연마 횟수 이력. 신뢰도: 추정값(제조사 주장 · 기사 경유). [[projects/Claude-3기/3기-방향-토론-20261209]]
+- **[VEN-KENNAMETAL-RECOND]** Kennametal *Reconditioning Services* — https://www.kennametal.com/jp/en/services/reconditioning-services.html (WIDIA 같은 문구 https://www.widia.com/li/en/services/tool-reconditioning.html) — 회수 보통 2 ~ 3주. 신뢰도: 제조사 기준
+- **[IND-PARCELLAB-GRANIT]** parcelLab 사례 *Granit Parts cuts support calls* — https://www.casestudies.com/company/parcellab/case-study/communicate-updates-on-time-critical-deliveries — 상태 페이지 + 먼저 알림으로 문의 메일 15 % · 전화 20 % 감소. 신뢰도: 추정값(솔루션 업체 사례)
+- **[IND-DESCARTES-WISMO]** Descartes *WISMO Calls: How to Reduce Them* — https://www.descartes.com/resources/knowledge-center/wismo-calls-how-reduce-them-and-boost-last-mile-efficiency — 영업 담당의 대리 문의도 문의량을 늘림. 신뢰도: 추정값(솔루션 업체 주장, 보조)
+- **[IND-COREVIST-B2B]** Corevist *How to Reduce Customer Service Workload at a Manufacturer* — https://www.corevist.com/category/order-entry-bottlenecks/ — B2B 제조사 고객 응대의 가장 큰 몫 = 주문 상태 · 송장 조회. 신뢰도: 추정값(솔루션 업체 주장, 보조)
+
 ## 8. 용어집 (Glossary) — 핵심 약어
 
 - **CNC** — Computer Numerical Control
