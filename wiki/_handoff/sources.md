@@ -930,6 +930,9 @@
 - **[IND-DESCARTES-WISMO]** Descartes *WISMO Calls: How to Reduce Them* — https://www.descartes.com/resources/knowledge-center/wismo-calls-how-reduce-them-and-boost-last-mile-efficiency — 영업 담당의 대리 문의도 문의량을 늘림. 신뢰도: 추정값(솔루션 업체 주장, 보조)
 - **[IND-COREVIST-B2B]** Corevist *How to Reduce Customer Service Workload at a Manufacturer* — https://www.corevist.com/category/order-entry-bottlenecks/ — B2B 제조사 고객 응대의 가장 큰 몫 = 주문 상태 · 송장 조회. 신뢰도: 추정값(솔루션 업체 주장, 보조)
 - **[VEN-HOFFMANN-TOOLGRINDING]** Hoffmann Group *ToolGrinding* 재연마 서비스 — https://hoffmann-group.com/IN/en/hin/e/28242 — 원 제조 설비 · 원 형상 · 원 코팅으로 재연마, 측정 보고서(Measurement report) 서비스. 신뢰도: 제조사 기준(서비스 안내). [[projects/Claude-3기/3기-방향-토론-20261209]] §9
+- **[STD-IEC62443-ZONES]** ISA/IEC 62443-3-3 구역(zone) · 통로(conduit) 개념 — 해설: Cisco *ISA/IEC-62443-3-3: What is it and how to comply?* https://cisco.com/c/en/us/products/collateral/security/isaiec-62443-3-3-wp.html — 표준 원문은 유료(IEC webstore), 해설 경유. 신뢰도: 추정값(표준 해설 경유)
+- **[STD-NIST-CSWP28]** NIST CSWP 28 (2023-04-06). *Security Segmentation in a Small Manufacturing Environment*. https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.28.pdf — 소규모 제조 현장 망 분리 방법. 신뢰도: 제조사 기준(공공 표준기관 1차 자료)
+- **[STD-KISA-OT-ZT2025]** KISA 운영 기술(OT) 제로트러스트 안내서(2025-12 발표 보도) — 뉴스1 경유 https://www.fnnews.com/news/202512221202186156 — 퍼듀 모델 · OT 장비 독립성 · 실시간성 · 가용성 원칙. 신뢰도: 추정값(기사 경유, 원문 KISA 홈페이지 확인 필요)
 
 ## 8. 용어집 (Glossary) — 핵심 약어
 
