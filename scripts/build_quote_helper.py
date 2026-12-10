@@ -14,6 +14,10 @@ r"""견적 응답 도우미 — 사내 화면 HTML 한 장 만들기 (2026-12-10
 2026-12-10 고르기(코드 카드 quote-helper-choose-2026-12-10 · 한경준님 시범 의견 11:52): 「코팅 확인」 줄은 후보끼리 다른 항목마다
   버튼 묶음(판정 칸 아래 줄) → 다 고르면 「OK(고름)」 · 금액 · 합계 · 답장 다시 계산. 이유 글은 실제로 빠진 항목(날수 · 코팅 …).
   「확인 필요」 · 「정보 부족」 · 「대상 아님」은 버튼 없음. 메모 첫 줄 = 가정한 것. 문의를 고치거나 「판정하기」 → 고른 것 초기화.
+2026-12-10 오후 B안 「줄마다 카드」(코드 카드 quote-helper-layout-b · 한경준님 13:14 선택): 「2. 줄별 판정」 표 → 카드.
+  첫 줄 = 번호. 문의 줄 × 수량 · 판정 칩 · 오른쪽 금액(OK 소계 / 「고르면 금액」 / 「답장에 확인 후 안내」) · 둘째 줄 = 품목명 · 개당 정가 또는 이유.
+  「코팅 확인」 카드만 테두리 강조 + 카드 안 버튼(다 고르면 강조 풀림) · 카드 아래 작은 글씨 한 줄(가정 · 사내 참고 후보) · 위에 요약 한 줄.
+  판정 · 고르기 규칙(quote_helper_core.js) · 답장 문구는 그대로.
 """
 import datetime
 import json
@@ -49,17 +53,22 @@ textarea{width:100%;font-family:inherit;font-size:14px;padding:10px;border:1px s
 button{font-family:inherit;font-size:13px;padding:7px 14px;border-radius:6px;border:1px solid var(--ink);background:#fff;cursor:pointer}
 button.main{background:var(--ink);color:#fff}button:hover{outline:2px solid var(--lav2)}
 .hint{font-size:12px;color:var(--sub)}
-table{border-collapse:collapse;width:100%;background:#fff}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:var(--lav);font-size:12px;white-space:nowrap}td.r{text-align:right;white-space:nowrap}
+/* 2026-12-10 B안 「줄마다 카드」 */
+.sum{background:#fff;border:1px solid var(--ink);border-radius:8px;padding:8px 12px;margin-bottom:8px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.sum b{font-family:Arial,sans-serif;font-size:15px}.sum .tt{margin-left:auto;font-weight:bold;white-space:nowrap}.sum .tt .num{font-size:16px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.cd.need{border:2px solid var(--org);background:#fffaf6}
+.cd .c1{display:flex;gap:6px 10px;align-items:baseline;flex-wrap:wrap}
+.cd .c1 .ql{font-weight:bold;word-break:break-all}.cd .c1 .ql .num{font-weight:normal}
+.cd .c1 .amt{margin-left:auto;text-align:right;white-space:nowrap}.cd .c1 .amt b{font-size:16px}.cd .c1 .amt small{font-size:12px;color:var(--sub)}
+.cd .c2{margin-top:4px;font-size:13px}
+.cd .pkb{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cd .c3{margin-top:6px;font-size:12px;color:var(--sub);line-height:1.6}
 .chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;border:1px solid var(--ink)}
 .s-OK{background:var(--ink);color:#fff}.s-코팅확인{background:var(--lav)}.s-확인필요{background:var(--cream)}
 .s-정보부족{background:#fff;border-style:dashed}.s-대상아님{background:#fff;color:var(--sub);border-color:var(--sub)}
-td.note{font-size:12px;color:var(--sub);max-width:320px}.opt{font-size:12px;line-height:1.6}
-tfoot td{font-weight:bold;background:var(--bg)}.part{color:var(--org)}
+.part{color:var(--org)}
 #copied{font-size:12px;color:var(--org);margin-left:6px}
-.why{display:block;font-size:12px;margin-top:4px;color:var(--ink)}.asm{font-size:12px;color:var(--ink);margin-bottom:3px}.asm b{font-weight:normal;color:var(--sub)}
-tr.pick td{background:#fbfaff;border-top:0}tr.pick td.pad{border-right:0}
 .grp{margin:2px 0 8px}.grp .q{font-size:13px;font-weight:bold;margin-bottom:5px}.grp .bs{display:flex;flex-wrap:wrap;gap:8px}
 button.pk{font-size:15px;padding:10px 16px;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:#fff;line-height:1.3;text-align:left}
 button.pk small{display:block;font-size:12px;color:var(--sub)}button.pk.on{background:var(--ink);color:#fff}button.pk.on small{color:#e9e6ef}
@@ -68,10 +77,7 @@ button.pk.no{border-style:dashed}button.undo{font-size:12px;padding:5px 10px}
 .stale{font-size:12px;color:var(--org);margin-left:6px}
 footer{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.7}
 @media (max-width:720px){main{padding:12px 10px 32px}header{padding:12px 14px}header h1{font-size:18px}
- table thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border-bottom:1px solid var(--line);padding:4px 8px}
- td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left;flex:none}
- tfoot td::before{content:""}td.note{max-width:none}
- tr.pick td.pad{display:none}tr.pick td{display:block;text-align:left}tr.pick td::before{content:none}button.pk{flex:1 1 140px}}
+ .cd{padding:10px}.sum .tt{margin-left:0}button.pk{flex:1 1 140px}}
 </style></head><body>
 <header><h1><b>▶</b>견적 응답 도우미 <span style="font-weight:normal;font-size:14px">— 시범판 · 사내 전용</span></h1>
 <div class="meta" id="meta"></div></header>
@@ -82,9 +88,9 @@ footer{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.7}
 <div class="btns"><button class="main" id="go">판정하기</button><button id="ex">예시 넣기</button><button id="clr">지우기</button>
 <span class="hint">규격과 수량 사이는 「 / 」(띄어쓰기 + / + 띄어쓰기) 또는 탭(엑셀에서 두 칸 복사). 「2날/볼/10mm/…」처럼 붙은 / 는 규격으로 읽습니다. 수량 뒤 「개」는 빼고 읽습니다.</span></div>
 <h2>2. 줄별 판정</h2>
-<div class="hint" style="margin-bottom:6px">「코팅 확인」 줄은 아래 버튼으로 날수 · 코팅을 고르면 그 줄 금액이 정해집니다(고객에게 확인한 값을 고르세요).<span class="stale" id="stale"></span></div>
-<table><thead><tr><th>#</th><th>문의 줄</th><th>판정</th><th>품목명</th><th>정가(개당)</th><th>수량</th><th>소계</th><th>메모(사내 참고)</th></tr></thead>
-<tbody id="rows"><tr><td colspan="8" class="hint">문의를 붙여 넣고 「판정하기」를 누르세요.</td></tr></tbody><tfoot id="tot"></tfoot></table>
+<div class="hint" style="margin-bottom:6px">「코팅 확인」 카드(주황 테두리)는 카드 안 버튼으로 날수 · 코팅을 고르면 그 줄 금액이 정해집니다(고객에게 확인한 값을 고르세요).<span class="stale" id="stale"></span></div>
+<div id="sum" class="sum" style="display:none"></div>
+<div id="cards"><p class="hint">문의를 붙여 넣고 「판정하기」를 누르세요.</p></div>
 <h2>3. 답장 문구 <button id="copy" style="margin-left:8px">답장 복사</button><span id="copied"></span></h2>
 <textarea id="reply" readonly></textarea>
 <footer id="foot"></footer>
@@ -122,7 +128,7 @@ function btnLabel(x, i, g, v){
   const lo = Math.min(...ok), hi = Math.max(...ok);
   return lo === hi ? won(lo) : `${won(lo)} ~ ${won(hi)}`;
 }
-function pickRow(x, i){
+function pickBox(x, i){
   const G = QuoteHelper.pickGroups(x);
   if (!G.length) return '';
   const P = picks[i], m = QuoteHelper.matchOptions(x, P), done = G.every(g => P[g.idx] != null);
@@ -133,32 +139,42 @@ function pickRow(x, i){
   const full = '<div class="full">후보 품목명: ' + x.options.map(o => { const hit = Object.keys(P).length && m.indexOf(o) >= 0;
       return (hit ? '<b>' : '') + esc(o.name) + ' — ' + (o.status === 'OK' ? won(o.price) : esc(o.status)) + (hit ? '</b>' : ''); }).join(' · ') + '</div>';
   const undo = Object.keys(P).length ? `<button class="undo" data-undo="${i}">고르기 취소</button>` : '';
-  return `<tr class="pick"><td class="pad" colspan="2"></td><td colspan="6">${grp}${undo}${full}</td></tr>`;
+  return `<div class="pkb">${grp}${undo}${full}</div>`;
 }
+/* 2026-12-10 B안: 카드 아래 작은 글씨 한 줄 — 가정한 것 · 고른 것 · 메모 · 사내 참고 후보(「확인 필요」 줄) */
 function memo(x){
   const A = x.assumed || [];
-  const rest = String(x.note || '').split(' · ').filter(t => t && A.indexOf(t) < 0 && !/^(날수|코팅) 입력 없음$/.test(t));   // 빠진 항목은 판정 칸 이유 글로
+  const rest = String(x.note || '').split(' · ').filter(t => t && A.indexOf(t) < 0 && !/^(날수|코팅) 입력 없음$/.test(t));   // 빠진 항목은 둘째 줄 이유 글로
   if (x.chosen) rest.unshift('고른 것: ' + Object.keys(x.picks).map(k => x.picks[k]).join(' · '));
   if (x.status === 'OK' && x.src) rest.push(x.src);
-  const opt = x.status === '확인 필요' && x.options.length ? '<div class="opt">' + x.options.map(o => `${esc(o.name)} — ${esc(o.status)}`).join('<br>') + '</div>' : '';
-  return (A.length ? `<div class="asm"><b>가정:</b> ${esc(A.join(' · '))}</div>` : '') + esc(rest.join(' · ')) + opt;
+  const out = [];
+  if (A.length) out.push('가정: ' + A.join(' · '));
+  if (rest.length) out.push(rest.join(' · '));
+  if (x.status === '확인 필요' && x.options.length) out.push('사내 참고 후보: ' + x.options.map(o => `${o.name} — ${o.status}`).join(' · '));
+  return esc(out.join(' / '));
+}
+function card(x, i){
+  const need = x.status === '코팅 확인', chip = x.chosen ? `${x.status}(고름)` : x.status, w = why(x);
+  const amt = x.status === 'OK' ? (x.subtotal != null ? `<b class="num">${won(x.subtotal)}</b>` : '<small>수량 확인 후 금액</small>')
+    : need ? '<small>고르면 금액</small>' : '<small>답장에 확인 후 안내</small>';
+  const c2 = x.status === 'OK' ? `${esc(x.name)} · 개당 <span class="num">${won(x.price)}</span>` : esc(need ? w : (x.chosen ? x.name : (w || x.name)));
+  const m = memo(x);
+  return `<div class="cd${need ? ' need' : ''}" data-st="${esc(x.status)}"><div class="c1"><span class="ql">${i + 1}. ${esc(String(x.spec || '').trim())}${x.qty != null ? ` <span class="num">× ${nq(x.qty)}</span>` : ''}</span>`
+    + `<span class="chip s-${x.status.replace(/ /g, '')}">${esc(chip)}</span><span class="amt">${amt}</span></div>`
+    + (c2 ? `<div class="c2">${c2}</div>` : '') + pickBox(last.lines[i], i) + (m ? `<div class="c3">${m}</div>` : '') + `</div>`;
 }
 function render(){
   const L = eff(), R = QuoteHelper.summarize(L);
-  $('rows').innerHTML = L.map((x, i) => {
-    const chip = x.chosen ? `${x.status}(고름)` : x.status, w = why(x);
-    return `<tr><td class="num" data-l="#">${i + 1}</td><td data-l="문의 줄">${esc(x.raw.trim())}</td>
-    <td data-l="판정"><span class="chip s-${x.status.replace(/ /g, '')}">${esc(chip)}</span>${w && !x.chosen && x.status !== 'OK' ? `<span class="why">${esc(w)}</span>` : ''}</td><td data-l="품목명">${esc(x.name)}</td>
-    <td class="r num" data-l="정가(개당)">${x.status === 'OK' ? won(x.price) : ''}</td><td class="r num" data-l="수량">${nq(x.qty)}</td>
-    <td class="r num" data-l="소계">${won(x.subtotal)}</td>
-    <td class="note" data-l="메모">${memo(x)}</td></tr>` + pickRow(last.lines[i], i); }).join('')
-    || '<tr><td colspan="8" class="hint">읽은 줄이 없습니다.</td></tr>';
-  const nOK = L.filter(x => x.status === 'OK' && x.subtotal != null).length;
-  $('tot').innerHTML = L.length ? `<tr><td colspan="6" data-l="">${R.complete ? '합계' : `<span class="part">일부 합계</span> — OK ${nOK}줄만(전체 ${L.length}줄)`}</td><td class="r num" data-l="합계">${won(R.total) || '—'}</td><td></td></tr>` : '';
+  $('cards').innerHTML = L.map(card).join('') || '<p class="hint">읽은 줄이 없습니다.</p>';
+  const nOK = L.filter(x => x.status === 'OK').length, nPick = L.filter(x => x.status === '코팅 확인').length;
+  const nSum = L.filter(x => x.status === 'OK' && x.subtotal != null).length;
+  $('sum').style.display = L.length ? '' : 'none';
+  $('sum').innerHTML = L.length ? `<span>OK <b>${nOK}</b></span><span>· 고를 것 <b>${nPick}</b></span><span>· 확인 후 안내 <b>${L.length - nOK - nPick}</b></span>`
+    + `<span class="tt">${R.complete ? '합계' : `<span class="part">일부 합계</span><span class="hint" style="font-weight:normal">(OK ${nSum}줄만 · 전체 ${L.length}줄)</span>`} <span class="num">${won(R.total) || '—'}</span></span>` : '';
   $('reply').value = reply(R);
   $('copied').textContent = '';
 }
-$('rows').addEventListener('click', e => {
+$('cards').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || !last) return;
   if (b.dataset.undo != null) { picks[+b.dataset.undo] = {}; render(); return; }

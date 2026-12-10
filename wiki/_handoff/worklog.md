@@ -1,3 +1,12 @@
+## 2026-12-10 (#5) 핸드오프 — 코드 카드 2장: 사양 찾기 C안 · 견적 응답 도우미 B안 (Code)
+
+- 한 일: 카드 `spec-history-layout-c-2026-12-10` · `quote-helper-layout-b-2026-12-10` 처리(둘 다 「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 각 카드 「결과」
+- 결과/산출물: `erp/spec_history_html.py`(수주별 = 왼쪽 목록 + 오른쪽 상세 · 형상 칸 · 「지난번 ○○」 글자 · ↑ · ↓ · 좁은 화면 「← 목록」) → `erp/snapshot/spec_history.html`(`--snap`) · `scripts/build_quote_helper.py`(줄마다 카드 · 「코팅 확인」 카드 강조 · 요약 한 줄) → `outputs/quote_helper_20261210c/` · 시범배포 두 폴더 · zip html 교체
+- 미완·블로커: 없음 — ERP 다시 조회 0 · 엔진 · 고르기 코드 0 변경
+- 다음 단계 제안: Cowork 검산 → 시범 사용자 의견(C안 목록 폭 · B안 카드 길이)
+- 검토: R4 주 · R5 — 통과 10(사양: 1,004 · 5,127 DOM · 검색 3종 = 지금 판 · 776 · 형상 「—」 0 · ↑ · ↓ · 375 px / 견적: 검수 4,371건 불일치 0 · 엔진 바이트 같음 · 답장 글 지금 판과 같음 · 375 px · 콘솔 0) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-10 (#4) 핸드오프 — 코드 카드: 재연마 사양 찾기 수주별 화면 (Code)
 
 - 한 일: 카드 `spec-history-order-view-2026-12-10` 처리(「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 카드 「결과」
