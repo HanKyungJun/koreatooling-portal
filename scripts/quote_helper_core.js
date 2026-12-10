@@ -7,6 +7,10 @@
  * 붙여넣기 나눔(화면 전용 · parsePaste): 줄마다 「규격 / 수량」 — quote_price 와 같은 「 / 」(띄어쓰기 + / + 띄어쓰기) 또는 탭.
  *   「2날/볼/10mm/…」처럼 띄어쓰기 없는 / 는 규격의 일부로 둔다. 수량 뒤 「개 · ea · pcs · 자루 · 본」은 떼고 읽는다.
  *   규격에 SKD 가 있으면 재질 SKD → 대상 아님(quote_price 의 재질 칸 「SKD」와 같은 판정).
+ * 2026-12-10 고르기(코드 카드 quote-helper-choose-2026-12-10): 「코팅 확인」 줄의 후보끼리 다른 항목(날수 · 코팅 등)을
+ *   pickGroups 로 묶고, 사용자가 다 고르면 choose 가 그 후보 하나로 줄을 정한다(엔진 값 그대로 — 새 계산 없음).
+ *   「확인 필요」 · 「정보 부족」 · 「대상 아님」 줄은 고르기 없음(정가 판단은 사용자가 고르면 안 됨).
+ *   상태 이름 「코팅 확인」은 그대로(명세 · quote_price.py · 현황판과 같게) — 화면 이유 글만 missingText 로.
  */
 (function(root){
 var PL = root.PriceLookup;
@@ -25,7 +29,7 @@ function qty(s){
 function priceLine(spec, q, material){
   material = material || '';
   var mat = (material === '초경' || material === 'HSS') ? material : '';
-  var out = {spec: spec, qty: q, status: '', name: '', price: null, subtotal: null, options: [], note: ''};
+  var out = {spec: spec, qty: q, status: '', name: '', price: null, subtotal: null, options: [], note: '', assumed: []};
   if (material === 'SKD' || material === '기타') {
     out.status = '대상 아님'; out.note = '재질 ' + material + ' — 정가표 없음, 담당자 확인'; return out;
   }
@@ -38,6 +42,7 @@ function priceLine(spec, q, material){
   var rows = res.rows;
   var assumed = res.q.assumed.filter(function(a){ return a.indexOf('모두 표시') < 0; });
   if (assumed.length) out.note = assumed.join(' · ');
+  out.assumed = assumed.slice();   // 화면 메모 첫 줄(가정한 것)용 — note 는 quote_price 와 같은 모양 그대로
   if (rows.length === 1) {
     var r = rows[0];
     out.name = r.name; out.price = r.status === 'OK' ? r.price : null;   // OK 아닌 줄은 금액 없음(명세 §3)
@@ -51,7 +56,7 @@ function priceLine(spec, q, material){
     }
     return out;
   }
-  out.options = rows.map(function(r){ return {name: r.name, price: r.status === 'OK' ? r.price : null, status: r.status}; });
+  out.options = rows.map(function(r){ return {name: r.name, price: r.status === 'OK' ? r.price : null, status: r.status, src: r.src}; });
   if (!rows.some(function(r){ return r.status === 'OK'; })) {
     out.status = '확인 필요';
     out.note = [out.note, '코팅 · 날수와 관계없이 정가표 밖 — 담당자 확인'].filter(Boolean).join(' · ');
@@ -84,6 +89,59 @@ function summarize(lines){
   return {applicable: true, reason: '', lines: lines, total: total, complete: lines.length > 0 && ok.length === lines.length};
 }
 
+/* ── 고르기 ─────────────────────────────────────────────
+ * 후보 이름 = 「2날/볼/10mm/초경/밑날/일반 코팅」(stdName). 칸 번호 → 항목 이름 */
+var FIELD = ['날수', '형상', '직경', '재질', '가공부', '코팅'];
+function nameParts(nm){ return String(nm).split('/').map(function(x){ return x.trim(); }); }
+
+/* 「코팅 확인」 줄 → [{idx, label, values:[…]}] — 후보끼리 값이 다른 칸만, 후보 순서대로. 다른 상태는 [] */
+function pickGroups(line){
+  if (!line || line.status !== '코팅 확인' || line.options.length < 2) return [];
+  var P = line.options.map(function(o){ return nameParts(o.name); }), n = P[0].length, out = [];
+  for (var i = 0; i < n; i++) {
+    var vals = [];
+    P.forEach(function(p){ if (vals.indexOf(p[i]) < 0) vals.push(p[i]); });
+    if (vals.length > 1) out.push({idx: i, label: FIELD[i] || ('항목 ' + (i + 1)), values: vals});
+  }
+  return out;
+}
+
+/* 고른 값(picks = {칸 번호: 값})과 맞는 후보들 */
+function matchOptions(line, picks){
+  return line.options.filter(function(o){
+    var p = nameParts(o.name);
+    return Object.keys(picks || {}).every(function(k){ return p[+k] === picks[k]; });
+  });
+}
+
+/* 실제로 빠진 항목 → 화면 · 답장 이유 글. 「코팅 확인」 줄만, 나머지는 '' */
+function missingText(line){
+  var G = pickGroups(line);
+  if (!G.length) return '';
+  if (G.length === 1 && G[0].label === '코팅') return '코팅 종류 확인 필요';
+  return G.map(function(g){ return g.label; }).join(' · ') + ' 확인 필요';
+}
+
+/* 다 고르면 그 후보 하나로 줄을 정함(값은 엔진 후보 그대로) — priceLine 의 「후보 1개」 판정과 같은 규칙.
+   덜 골랐거나 고르기 대상이 아니면 원래 줄 그대로 */
+function choose(line, picks){
+  var G = pickGroups(line);
+  if (!G.length || !G.every(function(g){ return picks && picks[g.idx] != null; })) return line;
+  var m = matchOptions(line, picks);
+  if (m.length !== 1) return line;
+  var o = m[0], out = {};
+  for (var k in line) out[k] = line[k];
+  out.chosen = true; out.picks = picks; out.before = line;
+  out.name = o.name; out.src = o.src; out.options = []; out.subtotal = null;
+  if (o.status === 'OK') {
+    out.status = 'OK'; out.price = o.price;
+    if (line.qty != null && o.price != null) out.subtotal = o.price * line.qty;
+  } else {
+    out.status = o.status === '확인 필요' ? '확인 필요' : '정보 부족'; out.price = null;
+  }
+  return out;
+}
+
 /* 화면 붙여넣기 → 줄 목록 [{raw, spec, qtyText, mat}] */
 var UNIT = /\s*(개|ea|pcs|pc|자루|본)\s*$/i;
 function parsePaste(text){
@@ -104,12 +162,17 @@ function quotePaste(text){
   var lines = parsePaste(text).map(function(p){
     var q = qty(p.qtyText);
     var ln = priceLine(p.spec, q, p.mat);
-    if (q == null) ln.note = [ln.note, p.qtyText ? '수량 「' + p.qtyText + '」 못 읽음' : '수량 없음'].filter(Boolean).join(' · ');
+    if (q == null) {
+      var qn = p.qtyText ? '수량 「' + p.qtyText + '」 못 읽음' : '수량 없음';
+      ln.note = [ln.note, qn].filter(Boolean).join(' · ');
+      ln.assumed = (ln.assumed || []).concat([qn]);
+    }
     ln.raw = p.raw;
     return ln;
   });
   return summarize(lines);
 }
 
-root.QuoteHelper = {priceLine: priceLine, quoteRow: quoteRow, parsePaste: parsePaste, quotePaste: quotePaste, qty: qty, split: split};
+root.QuoteHelper = {priceLine: priceLine, quoteRow: quoteRow, parsePaste: parsePaste, quotePaste: quotePaste, qty: qty, split: split,
+  summarize: summarize, pickGroups: pickGroups, matchOptions: matchOptions, missingText: missingText, choose: choose, nameParts: nameParts};
 })(typeof window !== 'undefined' ? window : globalThis);

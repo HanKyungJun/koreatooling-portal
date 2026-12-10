@@ -49,14 +49,19 @@ function key(nm){const p=String(nm).split('/').map(s=>s.trim());if(p.length<6)re
  const dm=p[2].match(/^([\d.]+)/);const dia=dm?g(dm[1]):p[2].toLowerCase();const shape=p[1]==='라핑'?'라핑평':p[1];let part=p[4].replace(/ /g,'');
  if(['밑골수리','밑옆날','밑골수리날'].includes(part))part='밑옆날';
  return [p[0].replace(/\s+/g,''),shape,dia,p[3].toLowerCase(),part,p[5].replace(/ /g,'')].join('/').toLowerCase()}
-function band(runs,d){const st=DATA.step;for(const [a,b,v] of runs){if(d>a-st+1e-9&&d<=b+1e-9)return v}
- /* 2026-10-30: 마지막 구간이 내보낸 범위 끝(dmax)까지 이어지면 정가표 「N이상」 칸 — 상한 없음(Python 엔진 · 프로젝트 지식과 같게) */
- const l=runs[runs.length-1];if(DATA.dmax&&l&&l[1]>=DATA.dmax-1e-9&&d>l[1])return l[2];return null}
+var _open=null;function openSet(){if(!_open)_open=new Set(DATA.open||[]);return _open}
+function band(runs,d,k){const st=DATA.step;for(const [a,b,v] of runs){if(d>a-st+1e-9&&d<=b+1e-9)return v}
+ const l=runs[runs.length-1];if(!l||!(d>l[1]))return null;
+ /* 2026-12-10(decisions 2026-12-10 (3)): 데이터 open 목록(정가표 마지막 칸 「N이상」 조합 — price_lookup.py 판정)에 있는 조합만 상한 없음.
+    「N이하」로 끝나는 조합은 마지막 칸 상한에서 끝. open 필드가 없는 옛 데이터는 아래 옛 규칙 */
+ if(Array.isArray(DATA.open))return openSet().has(k)?l[2]:null;
+ /* ~~2026-10-30: 마지막 구간이 내보낸 범위 끝(dmax)까지 이어지면 「N이상」~~ — 「60이하」도 열림으로 읽던 규칙(옛 데이터 하위 호환용으로만 남김) */
+ if(DATA.dmax&&l[1]>=DATA.dmax-1e-9)return l[2];return null}
 function calcPrice(b,s,d,m,p,c){
  let pk=p;if(['밑골수리','밑옆날','밑골수리날'].includes(pk))pk='밑옆날';
  if(s==='드릴'){if(pk!=='밑날'||b!==2)return null;   /* 2026-10-29: 26.10 정가표부터 드릴 고경도 열 있음 — 값 없으면 combos 에 없어 null */
- const r=DATA.combos[[m,'드릴','밑날',c,'2'].join('|')];return r?band(r,d):null}
- if(!BLOCK_SHAPES.includes(s))return null;const r=DATA.combos[[m,s,pk,c,b===2?'2':'4'].join('|')];return r?band(r,d):null}
+ const dk=[m,'드릴','밑날',c,'2'].join('|');const r=DATA.combos[dk];return r?band(r,d,dk):null}
+ if(!BLOCK_SHAPES.includes(s))return null;const k=[m,s,pk,c,b===2?'2':'4'].join('|');const r=DATA.combos[k];return r?band(r,d,k):null}
 
 function nearest(k){const p=k.split('/');if(p.length<6)return '';const d=+p[2];const c=[];
  for(const kk in DATA.registered){const q=kk.split('/');if(q.length>=6&&q[0]===p[0]&&q[1]===p[1]&&q.slice(3).join('/')===p.slice(3).join('/'))c.push([Math.abs(+q[2]-d),+q[2]])}

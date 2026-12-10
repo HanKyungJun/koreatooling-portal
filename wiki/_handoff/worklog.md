@@ -1,3 +1,30 @@
+## 2026-12-10 (#4) 핸드오프 — 코드 카드: 재연마 사양 찾기 수주별 화면 (Code)
+
+- 한 일: 카드 `spec-history-order-view-2026-12-10` 처리(「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 카드 「결과」
+- 결과/산출물: `erp/spec_history.py`(수주 머리 조회 · `build_orders` · 「지난번과 다름」) · `erp/spec_history_html.py`(탭 수주별 · 품목별, 검색 · 기간 · 더 보기 · 펼치기) → `erp/snapshot/spec_history.html` · 시범배포 폴더 · zip html 교체
+- 미완·블로커: 없음 — ERP 조회 1번 → 2번(+4.4초) · 실조회로 `spec_wo_24m.csv` 12:07 판으로 바뀜(숫자 같음)
+- 다음 단계 제안: Cowork 검산 → 작업자 1명 시범(「지난번과 다름」 776줄 표시량 · 1.36 MB 여는 속도 의견)
+- 검토: R4 주 · R3 — 통과 8(수주 · 줄 수 = 저장본 · 작업지시번호 집합 · 기간 2개 · 검색 3종 · 다름 손 대조 · as_tracker 75건 0 · 브라우저 316줄 · 375 px · 콘솔 0 · launch.json 원상) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-10 (#3) 핸드오프 — 코드 카드: 견적 응답 도우미 후보 고르기 버튼 (Code)
+
+- 한 일: 카드 `quote-helper-choose-2026-12-10` 처리(「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 카드 「결과」
+- 결과/산출물: `quote_helper_core.js`(pickGroups · choose · missingText) · `build_quote_helper.py`(「코팅 확인」 줄 아래 큰 버튼 · 「OK(고름)」 · 이유 = 실제로 빠진 항목 · 메모 첫 줄 가정) · `quote_helper_check.py`(고르기 대조) → `outputs/quote_helper_20261210b/` · 시범배포 폴더 · zip html 교체
+- 미완·블로커: 없음
+- 다음 단계 제안: Cowork 검산 → 시범판 영업지원 1명 전달
+- 검토: R4 주 · R5 — 통과 7(검수 대조 4,330건 불일치 0 · 고르기 41건 0 · 브라우저 합계 93,950원 · 확인 필요 줄 버튼 없음 · 초기화 · 고르기 취소 · 375 px 줄바꿈 · 시범 zip 바이트 같음) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
+## 2026-12-10 (#2) 핸드오프 — 코드 카드: 정가 웹 엔진 「N이하」 마지막 칸 고침 (Code)
+
+- 한 일: 카드 `price-engine-open-band-2026-12-10` 처리(「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 카드 「결과」
+- 결과/산출물: `price_lookup.py` 내보내기에 `open`(「N이상」 조합 24 / 279) · `price_lookup_core.js` · `price_app/price_core.py` 는 `open` 조합만 상한 없음(옛 데이터는 옛 규칙) · 다시 만듦 `outputs/quote_helper_20261210` · `price_widget_20261210` · `price_app_20261210`
+- 미완·블로커: 없음 — 견적응답도우미는 같은 날짜 폴더라 10:23 판에 덮어씀(옛 판은 Ø60 문제 있던 것)
+- 다음 단계 제안: Cowork 검산 → 시범판 1명씩 전달(decisions 2026-12-10 (3) ②) · 열린 칸 장비 최대 지름 제한은 따로 판단
+- 검토: R4 주 · R5 — 통과 7(검수 대조 4,330건 불일치 0 · 8문장 × 3엔진 · 전후 19,614칸 = 7조합 60 초과뿐 · 60 초과 표본 2,232칸 창 · 웹 ↔ 파이썬 0 · 하위 호환 56칸 · 산출물 3곳 grep · py_compile) · 확인 필요 0 · 통과 뒤 지적 0
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-10 (#1) 핸드오프 — 코드 카드 2장: 지난번 재연마 사양 찾기 · 견적 응답 도우미 시범판 (Code)
 
 - 한 일: 카드 `spec-history-trial-2026-12-09` · `quote-helper-2026-12-10` 처리(둘 다 「마침」 — Cowork 검산 차례) · 결과 표는 `ai-handoff-current.md` 각 카드 「결과」

@@ -62,6 +62,7 @@ class PriceCore:
         with open(path, encoding='utf-8') as f:
             self.data = json.load(f)
         self.conflict = set(self.data.get('conflict', []))
+        self._open = None   # 2026-12-10 「N이상」 조합 집합(_band 에서 처음 쓸 때 만듦)
         self.path = path
 
     # ── 해석 ─────────────────────────────────────────
@@ -126,14 +127,23 @@ class PriceCore:
         return q
 
     # ── 조회 ─────────────────────────────────────────
-    def _band(self, runs, d):
+    def _band(self, runs, d, k=None):
         st = self.data['step']
         for a, b, v in runs:
             if a - st + 1e-9 < d <= b + 1e-9:
                 return v
-        # 2026-10-30: 마지막 구간이 내보낸 범위 끝(dmax)까지 이어지면 정가표 「N이상」 칸 — 상한 없음(Python 엔진 · 프로젝트 지식과 같게)
+        if not runs or not d > runs[-1][1]:
+            return None
+        # 2026-12-10(decisions 2026-12-10 (3)): 데이터 open 목록(정가표 마지막 칸 「N이상」 조합 — price_lookup.py 판정)에 있는 조합만 상한 없음.
+        #   「N이하」로 끝나는 조합은 마지막 칸 상한에서 끝. open 필드가 없는 옛 데이터는 아래 옛 규칙
+        op = self.data.get('open')
+        if isinstance(op, list):
+            if self._open is None:
+                self._open = set(op)
+            return runs[-1][2] if k in self._open else None
+        # ~~2026-10-30: 마지막 구간이 내보낸 범위 끝(dmax)까지 이어지면 「N이상」~~ — 「60이하」도 열림으로 읽던 규칙(옛 데이터 하위 호환용으로만 남김)
         dm = self.data.get('dmax')
-        if dm and runs and runs[-1][1] >= dm - 1e-9 and d > runs[-1][1]:
+        if dm and runs[-1][1] >= dm - 1e-9:
             return runs[-1][2]
         return None
 
@@ -143,12 +153,14 @@ class PriceCore:
         if s == '드릴':
             if pk != '밑날' or b != 2:
                 return None
-            r = combos.get('|'.join([m, '드릴', '밑날', c, '2']))
-            return self._band(r, d) if r else None
+            k = '|'.join([m, '드릴', '밑날', c, '2'])
+            r = combos.get(k)
+            return self._band(r, d, k) if r else None
         if s not in BLOCK_SHAPES:
             return None
-        r = combos.get('|'.join([m, s, pk, c, '2' if b == 2 else '4']))
-        return self._band(r, d) if r else None
+        k = '|'.join([m, s, pk, c, '2' if b == 2 else '4'])
+        r = combos.get(k)
+        return self._band(r, d, k) if r else None
 
     def nearest(self, k):
         p = k.split('/')

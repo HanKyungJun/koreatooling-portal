@@ -424,8 +424,37 @@ TESTS = ['10파이 2날 볼 고경도', 'D6 4날 평 초경 밑옆날 일반코�
          'ø8 코너 R0.5 2F 비코팅', '하이스 라핑 볼 16mm 두날 코팅', '3날 평 10mm', '드릴 6.8 HSS 비코팅 2날', '볼 엔드밀 얼마?']
 
 
+def _combo_value(lk, mat, shape, part, coat, blade, d):
+    """구간표 한 칸 값 — export_json 과 같은 계산(드릴은 drill_price, 나머지는 정가표 블록)."""
+    if shape == '드릴':
+        return lk.drill_price(d, coat, mat)
+    try:
+        return lk.blocks.expect(mat=mat, shape=shape, part=part, coat=coat, blade=blade, dia=d)
+    except Exception:
+        return None
+
+
+def open_combos(lk, combos, step, dmax, far=1000.0):
+    """마지막 칸이 정가표 「N이상」(상한 없음)인 조합 키 목록 — 2026-12-10 (decisions 2026-12-10 (3), 코드 카드 price-engine-open-band).
+    판정 = 파이썬 엔진 값 그대로: 범위 끝 바로 위(dmax + step)와 아주 큰 지름(far)에서도 마지막 구간 값이 나오면 「이상」.
+    둘 다 값이 없으면 「N이하」(닫힘) — 웹 · 창 프로그램은 마지막 칸 상한에서 끝낸다. 섞이면(값이 다름) 멈춘다(조용한 성공 방지)."""
+    out = []
+    for k, runs in combos.items():
+        mat, shape, part, coat, blade = k.split('|')
+        last = runs[-1][2]
+        v = [_combo_value(lk, mat, shape, part, coat, int(blade), d) for d in (round(dmax + step, 3), far)]
+        if all(x is None for x in v):
+            continue
+        if all(x == last for x in v) and runs[-1][1] >= dmax - 1e-9:
+            out.append(k)
+            continue
+        raise ValueError(f'구간표 {k}: 범위 끝({dmax:g} mm) 위 값 {v} 가 마지막 구간 값 {last} 와 다름 — dmax 를 넓히거나 정가표 확인')
+    return sorted(out)
+
+
 def export_json(lk, path, step=0.05, dmax=60.0):
-    """시연 화면용 데이터 — 정가만. ① 정가표 계산 구간표 ② 블록 없는 형상의 등록 품목 정가 ③ 확인 필요 키."""
+    """시연 화면용 데이터 — 정가만. ① 정가표 계산 구간표 ② 블록 없는 형상의 등록 품목 정가 ③ 확인 필요 키.
+    ④ open = 마지막 칸이 「N이상」인 조합(2026-12-10~) — 여기 없는 조합은 마지막 칸 상한에서 끝난다."""
     combos, n = {}, int(round(dmax / step))
     for mat in ('초경', 'HSS'):
         for shape in ('평', '볼', '코너', '라핑평', '라핑볼', '라핑코너', '리머'):
@@ -474,7 +503,7 @@ def export_json(lk, path, step=0.05, dmax=60.0):
                 if lk.price_one(b, sh, d, mat, p[4], p[5])['status'] == '확인 필요':
                     mismatch.append(k)
     out = dict(made=pa.now_kst().strftime('%Y-%m-%d %H:%M KST'), pricelist=os.path.basename(lk.pl_path), sheet=lk.pl.name, master_src=lk.master_src,
-               step=step, dmax=dmax, length_rule=LEN_RULE, combos=combos, registered=reg, conflict=sorted(lk.conflict), mismatch=sorted(mismatch),
+               step=step, dmax=dmax, length_rule=LEN_RULE, combos=combos, open=open_combos(lk, combos, step, dmax), registered=reg, conflict=sorted(lk.conflict), mismatch=sorted(mismatch),
                extra_shapes=EXTRA_SHAPES,
                note='정가만 · 할인율/사업장 단가 없음 · 실제 견적은 담당자 확인')
     with open(path, 'w', encoding='utf-8') as f:

@@ -11,6 +11,9 @@ r"""견적 응답 도우미 — 사내 화면 HTML 한 장 만들기 (2026-12-10
 실행: python scripts\build_quote_helper.py [출력 폴더]
 대조: python scripts\quote_helper_check.py   (검수 문항 전부를 이 HTML 의 엔진(node) ↔ quote_price.py 로)
 하지 않는 것: 공개 웹 게시 · 사내 공유폴더 · 현황판 폴더 복사(시범 판정 뒤) · 정가표 원본 수정
+2026-12-10 고르기(코드 카드 quote-helper-choose-2026-12-10 · 한경준님 시범 의견 11:52): 「코팅 확인」 줄은 후보끼리 다른 항목마다
+  버튼 묶음(판정 칸 아래 줄) → 다 고르면 「OK(고름)」 · 금액 · 합계 · 답장 다시 계산. 이유 글은 실제로 빠진 항목(날수 · 코팅 …).
+  「확인 필요」 · 「정보 부족」 · 「대상 아님」은 버튼 없음. 메모 첫 줄 = 가정한 것. 문의를 고치거나 「판정하기」 → 고른 것 초기화.
 """
 import datetime
 import json
@@ -55,22 +58,32 @@ th{background:var(--lav);font-size:12px;white-space:nowrap}td.r{text-align:right
 td.note{font-size:12px;color:var(--sub);max-width:320px}.opt{font-size:12px;line-height:1.6}
 tfoot td{font-weight:bold;background:var(--bg)}.part{color:var(--org)}
 #copied{font-size:12px;color:var(--org);margin-left:6px}
+.why{display:block;font-size:12px;margin-top:4px;color:var(--ink)}.asm{font-size:12px;color:var(--ink);margin-bottom:3px}.asm b{font-weight:normal;color:var(--sub)}
+tr.pick td{background:#fbfaff;border-top:0}tr.pick td.pad{border-right:0}
+.grp{margin:2px 0 8px}.grp .q{font-size:13px;font-weight:bold;margin-bottom:5px}.grp .bs{display:flex;flex-wrap:wrap;gap:8px}
+button.pk{font-size:15px;padding:10px 16px;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:#fff;line-height:1.3;text-align:left}
+button.pk small{display:block;font-size:12px;color:var(--sub)}button.pk.on{background:var(--ink);color:#fff}button.pk.on small{color:#e9e6ef}
+button.pk.no{border-style:dashed}button.undo{font-size:12px;padding:5px 10px}
+.full{font-size:11px;color:var(--sub);line-height:1.6;margin-top:4px}.full b{color:var(--ink);font-weight:normal;text-decoration:underline}
+.stale{font-size:12px;color:var(--org);margin-left:6px}
 footer{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.7}
 @media (max-width:720px){main{padding:12px 10px 32px}header{padding:12px 14px}header h1{font-size:18px}
  table thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border-bottom:1px solid var(--line);padding:4px 8px}
  td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px;text-align:right}td::before{content:attr(data-l);color:var(--sub);font-size:12px;text-align:left;flex:none}
- tfoot td::before{content:""}td.note{max-width:none}}
+ tfoot td::before{content:""}td.note{max-width:none}
+ tr.pick td.pad{display:none}tr.pick td{display:block;text-align:left}tr.pick td::before{content:none}button.pk{flex:1 1 140px}}
 </style></head><body>
 <header><h1><b>▶</b>견적 응답 도우미 <span style="font-weight:normal;font-size:14px">— 시범판 · 사내 전용</span></h1>
 <div class="meta" id="meta"></div></header>
 <main>
-<div class="warn"><b>공표 정가만 씁니다</b>(할인 적용 전 · 부가세 별도 · 개당 — 마이다스몰 재연마 신청 화면과 같은 판). 할인율 · 거래처 단가는 없습니다. 판정이 <b>OK</b> 인 줄만 금액이 나가고, 나머지는 답장에 「확인 후 따로 안내」로 들어갑니다. 아래 표의 후보 금액은 사내 참고용이며 답장에는 넣지 않습니다.</div>
+<div class="warn"><b>공표 정가만 씁니다</b>(할인 적용 전 · 부가세 별도 · 개당 — 마이다스몰 재연마 신청 화면과 같은 판). 할인율 · 거래처 단가는 없습니다. 판정이 <b>OK</b> 인 줄만 금액이 나가고, 나머지는 답장에 「확인 후 따로 안내」로 들어갑니다. 「코팅 확인」 줄은 고객에게 확인한 날수 · 코팅을 버튼으로 고르면 그 줄도 금액이 나갑니다. 고르기 전 후보 금액은 사내 참고용이며 답장에는 넣지 않습니다.</div>
 <h2>1. 고객 문의 붙여넣기</h2>
 <textarea id="q" placeholder="줄마다 「규격 / 수량」 — 예)&#10;Ø10 2날 볼 고경도 / 5&#10;6 4날 평 / 3&#10;초경 드릴 22mm 2날 비코팅 / 1"></textarea>
 <div class="btns"><button class="main" id="go">판정하기</button><button id="ex">예시 넣기</button><button id="clr">지우기</button>
 <span class="hint">규격과 수량 사이는 「 / 」(띄어쓰기 + / + 띄어쓰기) 또는 탭(엑셀에서 두 칸 복사). 「2날/볼/10mm/…」처럼 붙은 / 는 규격으로 읽습니다. 수량 뒤 「개」는 빼고 읽습니다.</span></div>
 <h2>2. 줄별 판정</h2>
-<table><thead><tr><th>#</th><th>문의 줄</th><th>판정</th><th>품목명</th><th>정가(개당)</th><th>수량</th><th>소계</th><th>메모 · 후보(사내 참고)</th></tr></thead>
+<div class="hint" style="margin-bottom:6px">「코팅 확인」 줄은 아래 버튼으로 날수 · 코팅을 고르면 그 줄 금액이 정해집니다(고객에게 확인한 값을 고르세요).<span class="stale" id="stale"></span></div>
+<table><thead><tr><th>#</th><th>문의 줄</th><th>판정</th><th>품목명</th><th>정가(개당)</th><th>수량</th><th>소계</th><th>메모(사내 참고)</th></tr></thead>
 <tbody id="rows"><tr><td colspan="8" class="hint">문의를 붙여 넣고 「판정하기」를 누르세요.</td></tr></tbody><tfoot id="tot"></tfoot></table>
 <h2>3. 답장 문구 <button id="copy" style="margin-left:8px">답장 복사</button><span id="copied"></span></h2>
 <textarea id="reply" readonly></textarea>
@@ -90,23 +103,70 @@ $('meta').innerHTML = `정가표 기준 판 <b>${esc(M.pricelist)}</b> 「${esc(
   + `<br>등록 정가(정가표 블록 없는 형상): ${esc(M.master)} · 정가 데이터 만든 시각 ${esc(D.made)} · 화면 만든 시각 ${esc(M.built)}`
   + (M.missing.length ? `<br><b>⚠️ 정가표에서 못 찾은 블록 ${M.missing.length}개</b> — 그 규격은 「확인 필요」 · 「정보 부족」: ${esc(M.missing.join(' · '))}` : '');
 const EX = 'Ø10 2날 볼 고경도 / 5\n6 4날 평 / 3\n초경 드릴 22mm 2날 비코팅 / 1';
-const WHY = {'코팅 확인': '코팅 종류 확인 필요', '정보 부족': '형상 · 직경 확인 필요', '대상 아님': '정가표 대상이 아닌 공구', '확인 필요': ''};
-let last = null;
+const WHY = {'정보 부족': '형상 · 직경 확인 필요', '대상 아님': '정가표 대상이 아닌 공구', '확인 필요': ''};
+/* 2026-12-10 ~~'코팅 확인': '코팅 종류 확인 필요'(고정)~~ → 실제로 빠진 항목(QuoteHelper.missingText — 날수 · 코팅 …) */
+const why = x => x.status === '코팅 확인' ? QuoteHelper.missingText(x) : (WHY[x.status] || '');
+let last = null, picks = [];
 function run(){
-  const R = QuoteHelper.quotePaste($('q').value);
-  last = R;
-  const L = R.lines;
-  $('rows').innerHTML = L.map((x, i) => `<tr><td class="num" data-l="#">${i + 1}</td><td data-l="문의 줄">${esc(x.raw.trim())}</td>
-    <td data-l="판정"><span class="chip s-${x.status.replace(/ /g, '')}">${x.status}</span></td><td data-l="품목명">${esc(x.name)}</td>
+  last = QuoteHelper.quotePaste($('q').value);
+  picks = last.lines.map(() => ({}));   // 판정하기 → 고른 것 초기화
+  $('stale').textContent = '';
+  render();
+}
+function eff(){ return last.lines.map((x, i) => QuoteHelper.choose(x, picks[i])); }
+function btnLabel(x, i, g, v){
+  const p = Object.assign({}, picks[i], {[g.idx]: v});
+  const m = QuoteHelper.matchOptions(x, p), ok = m.filter(o => o.status === 'OK').map(o => o.price);
+  if (m.length === 1) return m[0].status === 'OK' ? won(m[0].price) : '정가표 밖';
+  if (!ok.length) return '정가표 밖';
+  const lo = Math.min(...ok), hi = Math.max(...ok);
+  return lo === hi ? won(lo) : `${won(lo)} ~ ${won(hi)}`;
+}
+function pickRow(x, i){
+  const G = QuoteHelper.pickGroups(x);
+  if (!G.length) return '';
+  const P = picks[i], m = QuoteHelper.matchOptions(x, P), done = G.every(g => P[g.idx] != null);
+  const grp = G.map(g => `<div class="grp"><div class="q">${esc(g.label)}${g.label === '코팅' ? ' 종류' : ''}를 골라 주세요</div><div class="bs">`
+    + g.values.map(v => { const lab = btnLabel(x, i, g, v);
+        return `<button class="pk${P[g.idx] === v ? ' on' : ''}${lab === '정가표 밖' ? ' no' : ''}" data-i="${i}" data-k="${g.idx}" data-v="${esc(v)}">${esc(v)}<small class="num">${esc(lab)}</small></button>`; }).join('')
+    + `</div></div>`).join('');
+  const full = '<div class="full">후보 품목명: ' + x.options.map(o => { const hit = Object.keys(P).length && m.indexOf(o) >= 0;
+      return (hit ? '<b>' : '') + esc(o.name) + ' — ' + (o.status === 'OK' ? won(o.price) : esc(o.status)) + (hit ? '</b>' : ''); }).join(' · ') + '</div>';
+  const undo = Object.keys(P).length ? `<button class="undo" data-undo="${i}">고르기 취소</button>` : '';
+  return `<tr class="pick"><td class="pad" colspan="2"></td><td colspan="6">${grp}${undo}${full}</td></tr>`;
+}
+function memo(x){
+  const A = x.assumed || [];
+  const rest = String(x.note || '').split(' · ').filter(t => t && A.indexOf(t) < 0 && !/^(날수|코팅) 입력 없음$/.test(t));   // 빠진 항목은 판정 칸 이유 글로
+  if (x.chosen) rest.unshift('고른 것: ' + Object.keys(x.picks).map(k => x.picks[k]).join(' · '));
+  if (x.status === 'OK' && x.src) rest.push(x.src);
+  const opt = x.status === '확인 필요' && x.options.length ? '<div class="opt">' + x.options.map(o => `${esc(o.name)} — ${esc(o.status)}`).join('<br>') + '</div>' : '';
+  return (A.length ? `<div class="asm"><b>가정:</b> ${esc(A.join(' · '))}</div>` : '') + esc(rest.join(' · ')) + opt;
+}
+function render(){
+  const L = eff(), R = QuoteHelper.summarize(L);
+  $('rows').innerHTML = L.map((x, i) => {
+    const chip = x.chosen ? `${x.status}(고름)` : x.status, w = why(x);
+    return `<tr><td class="num" data-l="#">${i + 1}</td><td data-l="문의 줄">${esc(x.raw.trim())}</td>
+    <td data-l="판정"><span class="chip s-${x.status.replace(/ /g, '')}">${esc(chip)}</span>${w && !x.chosen && x.status !== 'OK' ? `<span class="why">${esc(w)}</span>` : ''}</td><td data-l="품목명">${esc(x.name)}</td>
     <td class="r num" data-l="정가(개당)">${x.status === 'OK' ? won(x.price) : ''}</td><td class="r num" data-l="수량">${nq(x.qty)}</td>
     <td class="r num" data-l="소계">${won(x.subtotal)}</td>
-    <td class="note" data-l="메모 · 후보">${esc(x.note)}${x.status === 'OK' && x.src ? (x.note ? ' · ' : '') + esc(x.src) : ''}${x.options.length ? '<div class="opt">' + x.options.map(o => `${esc(o.name)} — ${o.status === 'OK' ? won(o.price) : esc(o.status)}`).join('<br>') + '</div>' : ''}</td></tr>`).join('')
+    <td class="note" data-l="메모">${memo(x)}</td></tr>` + pickRow(last.lines[i], i); }).join('')
     || '<tr><td colspan="8" class="hint">읽은 줄이 없습니다.</td></tr>';
   const nOK = L.filter(x => x.status === 'OK' && x.subtotal != null).length;
   $('tot').innerHTML = L.length ? `<tr><td colspan="6" data-l="">${R.complete ? '합계' : `<span class="part">일부 합계</span> — OK ${nOK}줄만(전체 ${L.length}줄)`}</td><td class="r num" data-l="합계">${won(R.total) || '—'}</td><td></td></tr>` : '';
   $('reply').value = reply(R);
   $('copied').textContent = '';
 }
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !last) return;
+  if (b.dataset.undo != null) { picks[+b.dataset.undo] = {}; render(); return; }
+  if (b.dataset.i == null) return;
+  const P = picks[+b.dataset.i], k = b.dataset.k;
+  if (P[k] === b.dataset.v) delete P[k]; else P[k] = b.dataset.v;   // 같은 버튼 다시 누르면 그 항목만 풀림
+  render();
+});
 function reply(R){
   const L = R.lines;
   if (!L.length) return '';
@@ -120,7 +180,8 @@ function reply(R){
       if (/할증/.test(x.src || '')) { len = true; }
     } else {
       out.push(head);
-      out.push(`   확인 후 따로 안내드리겠습니다.${WHY[x.status] ? ` (${WHY[x.status]})` : ''}`);
+      const w = why(x);
+      out.push(`   확인 후 따로 안내드리겠습니다.${w ? ` (${w})` : ''}`);
     }
   });
   out.push('');
@@ -141,8 +202,12 @@ async function copy(){
 $('go').onclick = run; $('ex').onclick = () => { $('q').value = EX; run(); }; $('clr').onclick = () => { $('q').value = ''; run(); };
 $('copy').onclick = copy;
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); });
+$('q').addEventListener('input', () => {   // 문의를 고치면 고른 것 초기화
+  if (last && picks.some(p => Object.keys(p).length)) { picks = last.lines.map(() => ({})); render(); }
+  if (last) $('stale').textContent = '문의가 바뀌었습니다 — 「판정하기」를 다시 누르세요';
+});
 $('foot').innerHTML = `· 판정 규칙: ${esc(M.rule)} — 엔진은 정가 조회 · 쇼핑몰 위젯과 같은 것(price_lookup_core.js) + 여러 줄 판정(quote_price.py 를 옮긴 quote_helper_core.js).`
-  + `<br>· 판정: OK = 금액 하나로 정해짐 · 코팅 확인 = 코팅(또는 날수)을 안 적어 후보 여럿 · 확인 필요 = 정가표 계산값 ≠ 등록 정가 · 사업장끼리 다름 · 드릴 표 밖 등 · 정보 부족 = 형상 · 직경을 못 읽음 · 대상 아님 = SKD 등 정가표 없음.`
+  + `<br>· 판정: OK = 금액 하나로 정해짐 · 코팅 확인 = 코팅(또는 날수)을 안 적어 후보 여럿 — 버튼으로 고르면 「OK(고름)」 · 확인 필요 = 정가표 계산값 ≠ 등록 정가 · 사업장끼리 다름 · 드릴 표 밖 등 · 정보 부족 = 형상 · 직경을 못 읽음 · 대상 아님 = SKD 등 정가표 없음.`
   + `<br>· 합계 = OK 줄 소계의 합. OK 아닌 줄이 있으면 「일부 합계」. 정가표 · ERP 등록 정가가 바뀌면 다시 만든다: python scripts\\build_quote_helper.py`;
 </script></body></html>'''
 

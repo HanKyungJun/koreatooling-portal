@@ -9,6 +9,8 @@ r"""견적 응답 도우미 대조 — 검수 문항 전부를 「HTML 안의 �
    구간 경계   : JS PriceLookup.priceOne ↔ 검수 JSON 기대값(price_lookup.price_one)
    여러 줄 견적: JS QuoteHelper.quoteRow ↔ quote_price.quote_row(지금 계산) ↔ 검수 JSON 「여러 줄 견적」(시트와 같은 값)
    붙여넣기    : 여러 줄 견적 중 규격 · 수량 줄 수가 같은 것을 「규격 / 수량」 줄로 바꿔 quotePaste ↔ quote_row
+   고르기      : (2026-12-10 코드 카드 quote-helper-choose) 대표 문항 · 여러 줄 견적 줄 · 덧붙인 문장 중 「코팅 확인」 줄마다 후보 하나씩
+                 QuoteHelper.choose(줄, 그 후보의 다른 항목 값) ↔ 그 값을 문장에 붙여 다시 쓴 문장의 quote_price.price_line(그리고 JS priceLine)
    비교 항목: 상태 · 품목명(띄어쓰기 무시) · 정가(OK 줄만) · 소계 · 후보(이름 · 상태 · OK 정가) · 합계 · 완결 · 대상 여부. 메모 문구는 엔진마다 달라 비교 안 함
 실행: python scripts\quote_helper_check.py [견적응답도우미.html]
 """
@@ -49,11 +51,16 @@ def main():
     for k, v in parts.items():
         open(os.path.join(tmp, k + '.js'), 'w', encoding='utf-8').write(v)
     QTY = 3
+    EXTRA_PICK = ['D10 볼 밑날 일반코팅', '6 평', 'Ø10 볼 고경도', '6 4날 평', 'HSS 8 볼', '12 코너 옆날']   # 카드 예 + 날수만 · 코팅만 · HSS · 옆날
+    pick_src = [(c['input'], '') for c in J['cases']] + [(x, '') for x in EXTRA_PICK]
+    for q in J['quotes']:
+        if q['applicable'] and q['material'] not in ('SKD', '기타'):
+            pick_src += [(sp, q['material']) for sp in q['spec'].split(' / ') if sp.strip()]
     PASTE = [q for q in J['quotes'] if q['applicable'] and len(q['spec'].split(' / ')) == len(str(q['qty']).split(' / '))]
     inp = dict(cases=[c['input'] for c in J['cases']], edges=[[e['key'], e['dia']] for e in J['edges']],
                quotes=[dict(cat=q['category'], mat=q['material'], spec=q['spec'], qty=q['qty']) for q in J['quotes']],
                pastes=['\n'.join(f'{s} / {n}' for s, n in zip(q['spec'].split(' / '), str(q['qty']).split(' / '))) for q in PASTE],
-               qty=QTY)
+               picks=[list(x) for x in pick_src], qty=QTY)
     json.dump(inp, open(os.path.join(tmp, 'in.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     runner = r'''
 global.window = global; const fs = require('fs'), d = process.argv[2];
@@ -65,7 +72,19 @@ const R = r => ({applicable: r.applicable, total: r.total, complete: r.complete,
 const o = {cases: I.cases.map(q => L(QuoteHelper.priceLine(q, I.qty, ''))),
   edges: I.edges.map(([k, dia]) => { const [m, s, p, c, b] = k.split('|'); const r = PriceLookup.priceOne(b === '2' ? 2 : 4, s, dia, m, p, c);
     return {name: r.name, status: r.status, price: r.status === 'OK' ? r.price : null}; }),
-  quotes: I.quotes.map(q => R(QuoteHelper.quoteRow(q))), pastes: I.pastes.map(t => R(QuoteHelper.quotePaste(t)))};
+  quotes: I.quotes.map(q => R(QuoteHelper.quoteRow(q))), pastes: I.pastes.map(t => R(QuoteHelper.quotePaste(t))), picks: []};
+for (const [sp, mat] of I.picks) {
+  const ln = QuoteHelper.priceLine(sp, I.qty, mat);
+  if (ln.status !== '코팅 확인') continue;
+  const G = QuoteHelper.pickGroups(ln);
+  ln.options.forEach((op, oi) => {
+    const parts = QuoteHelper.nameParts(op.name), pk = {};
+    G.forEach(g => { pk[g.idx] = parts[g.idx]; });
+    const ch = QuoteHelper.choose(ln, pk), re = (sp + ' ' + G.map(g => parts[g.idx]).join(' ')).trim();
+    o.picks.push({spec: sp, mat, groups: G.map(g => g.label), why: QuoteHelper.missingText(ln), option: op.name, rewritten: re,
+      chosen: ch.chosen === true, got: L(ch), js_re: L(QuoteHelper.priceLine(re, I.qty, mat))});
+  });
+}
 process.stdout.write(JSON.stringify(o));
 '''
     open(os.path.join(tmp, 'run.js'), 'w', encoding='utf-8').write(runner)
@@ -134,13 +153,27 @@ process.stdout.write(JSON.stringify(o));
             n += 1; bad.append(('붙여넣기', q['spec'], q['qty'], py, j))
     res['붙여넣기(「규격 / 수량」 줄)'] = (len([q for q in PASTE if q['material'] not in ('SKD', '기타')]), n)
 
+    # 고르기 — 고른 결과 ↔ 다시 쓴 문장(파이썬 · JS)
+    n, groups = 0, {}
+    for k in JS['picks']:
+        py = pyline(qp.price_line(lk, k['rewritten'], QTY, k['mat']))
+        g = ' · '.join(k['groups']); groups[g] = groups.get(g, 0) + 1
+        if not (k['chosen'] and same_line(py, k['got']) and same_line(py, k['js_re'])):
+            n += 1; bad.append(('고르기', k['spec'], k['option'], k['rewritten'], py, k['got']))
+    res['고르기(후보 → 다시 쓴 문장)'] = (len(JS['picks']), n)
+    pick_info = dict(줄=len({(k['spec'], k['mat']) for k in JS['picks']}), 묶음=groups,
+                     이유=sorted({k['why'] for k in JS['picks']}),
+                     표본=[dict(문장=k['spec'], 후보=k['option'], 다시쓴문장=k['rewritten'], 상태=k['got']['status'], 정가=k['got']['price'])
+                          for k in JS['picks'] if k['spec'] in EXTRA_PICK])
+
     print(f"[quote_helper_check] {datetime.datetime.now(KST):%Y-%m-%d %H:%M} KST · {os.path.relpath(html, ROOT)}")
     print(f"  검수 문항 기준: {J['meta']['pricelist']} 「{J['meta']['sheet']}」 · {J['meta']['js_check']}")
     for k, (t, b) in res.items():
         print(f'  {k}: {t}건 · 불일치 {b}')
+    print(f"  고르기 대상 「코팅 확인」 줄 {pick_info['줄']}개 · 후보 묶음 {pick_info['묶음']} · 이유 글 {pick_info['이유']}")
     for b in bad[:20]:
         print('  ✗', json.dumps(b, ensure_ascii=False, default=str)[:400])
-    json.dump(dict(result={k: dict(건수=t, 불일치=b) for k, (t, b) in res.items()}, mismatches=bad),
+    json.dump(dict(result={k: dict(건수=t, 불일치=b) for k, (t, b) in res.items()}, picks=pick_info, mismatches=bad),
               open(os.path.join(out, '대조결과.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
     return sum(b for _, b in res.values())
 
