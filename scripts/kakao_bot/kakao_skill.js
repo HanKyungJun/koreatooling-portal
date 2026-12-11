@@ -3,6 +3,7 @@
  * 견적 판정은 견적 응답 도우미와 같은 엔진(QuoteHelper.quotePaste) — 새 계산 없음. 정가만(할인율 · 거래처 단가 없음).
  * 입력: 오픈빌더 스킬 요청 JSON(userRequest.utterance · userRequest.user.id) → 출력: 스킬 응답 JSON(version 2.0).
  * 한도(카카오 스킬 가이드): 출력 1 ~ 3개 · simpleText 1,000자(500자 넘으면 접힘) · quickReplies 10개 이하 · 5초 안 응답.
+ * 2026-12-11 B안(decisions 2026-12-11 (6)): 한 줄 입력은 빠진 형상 · 직경을 버튼으로, 날수 · 코팅 후보는 가격과 함께 펼쳐 번호 버튼으로 — single()
  * 직원 명단: env.ALLOWED_USERS(쉼표로 나눈 user.id). 비어 있으면 아무에게도 견적을 답하지 않고 등록 안내만.
  * 2026-12-11 사람별 권한(decisions 2026-12-11 (5)): 직원 = 견적 + 출하 전체(수주번호 · 거래처 코드) /
  *   승인 거래처 = env.CUSTOMERS(「user.id=코드1|코드2;user.id=코드」) — 견적 + 자기 거래처 코드 수주만 / 그 밖 = 등록 안내만.
@@ -32,7 +33,7 @@ const USAGE = [
 function reply(texts, quick = true) {
   const outputs = texts.filter(Boolean).slice(0, 3).map(t => ({simpleText: {text: t.length > MAX ? t.slice(0, MAX - 1) + '…' : t}}));
   const template = {outputs};
-  if (quick) template.quickReplies = QR;
+  if (quick) template.quickReplies = Array.isArray(quick) ? quick : QR;
   return {version: '2.0', template};
 }
 
@@ -43,8 +44,11 @@ function lineText(ln, i) {
   if (ln.status === 'OK') {
     body = ln.subtotal != null ? `${ln.name} · 개당 ${won(ln.price)} = ${won(ln.subtotal)}` : `${ln.name} · 개당 ${won(ln.price)} (수량 확인 필요)`;
   } else if (ln.status === '코팅 확인') {
-    const why = (globalThis.QuoteHelper.missingText(ln) || '코팅 종류 확인 필요');
-    body = `${why} — 후보 ${ln.options.length}개`;
+    const QH = globalThis.QuoteHelper, why = (QH.missingText(ln) || '코팅 종류 확인 필요');
+    const op = ln.options.filter(o => o.status === 'OK' && o.price != null), P = op.map(o => QH.nameParts(o.name));
+    const dk = [0, 5].filter(i => new Set(P.map(x => x[i])).size > 1);
+    body = op.length ? `${why} — ` + op.map((o, i) => `${dk.map(k => k === 5 ? (COAT_SHORT[P[i][5]] || P[i][5]) : P[i][k]).join(' ')} ${won(o.price)}`).join(' · ')
+      : `${why} — 후보 ${ln.options.length}개`;   // 2026-12-11 후보 가격을 줄에 바로(B안)
   } else {
     body = `${ln.status} — ${ln.note || '담당자 확인'}`;
   }
@@ -64,9 +68,100 @@ function pack(parts, nBubbles) {
   return {bubbles: out, left: parts.length - used};
 }
 
-function quote(text) {
+/* ── 2026-12-11 B안 「후보 펼치기」(decisions 2026-12-11 (6)) ───────────────────
+ * 한 줄 입력이면: 형상 · 직경이 빠졌으면 그것을 버튼으로 묻고, 날수 · 코팅이 빠졌으면 정가표에 있는 후보를 가격과 함께 쭉 보여 주고 번호 버튼으로 고른다.
+ * 버튼은 고른 값을 붙인 규격 전체를 다시 보낸다 — 서버에 대화 상태를 두지 않음(오픈빌더 컨텍스트 설정 없음). 금액은 엔진 값 그대로(새 계산 없음).
+ * 후보 목록에는 정가표 OK 후보만(「확인 필요」 · 「없음」은 고르지 않음 — 2026-12-10 고르기 규칙). 드릴 4날처럼 값 없는 후보는 빠진다. */
+const SHAPE_BTN = [['평', '평'], ['볼', '볼'], ['코너R', '코너'], ['드릴', '드릴'], ['리머', '리머'], ['라핑평', '라핑평'], ['라핑볼', '라핑볼'], ['라핑코너', '라핑코너'], ['챔퍼', '챔퍼']];
+const DIAS = [3, 4, 5, 6, 8, 10, 12, 16, 20];
+const QTYS = [1, 2, 3, 5, 10, 20];
+const COAT_SHORT = {'비코팅': '비코팅', '일반 코팅': '일반', '고경도 코팅': '고경도'};
+const COAT_WORD = {'비코팅': '비코팅', '일반코팅': '일반코팅', '고경도코팅': '고경도코팅', '일반 코팅': '일반코팅', '고경도 코팅': '고경도코팅'};
+const btn = (label, text) => ({label, action: 'message', messageText: text});
+const START = '견적할 공구 형상을 골라 주세요.\n여러 개면 줄마다 「규격 / 수량」으로 한꺼번에 붙여 넣어도 됩니다.';
+function startMenu(head) { return reply([(head ? head + '\n\n' : '') + START], SHAPE_BTN.map(([l, s]) => btn(l, s))); }
+
+/* 「/」 없이 쓴 수량 — 「5개」 「4 ea」 「3자루」 → 「… / 5」(날수 · 직경과 헷갈리지 않게 단위가 붙은 숫자만) */
+const UNIT_RE = /(^|\s)(\d{1,5})\s*(개|ea|pcs|pc|자루|본)(?=\s|$)/i;
+function normQty(text) {
+  return String(text).split(/\r?\n/).map(ln => {
+    if (ln.indexOf(' / ') >= 0 || ln.indexOf('\t') >= 0) return ln;
+    const m = ln.match(UNIT_RE); if (!m) return ln;
+    const rest = (ln.slice(0, m.index) + m[1] + ln.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
+    return rest ? `${rest} / ${m[2]}` : ln;
+  }).join('\n');
+}
+
+/* 해석 결과 → 다시 읽히는 짧은 규격 글(직경을 맨 앞 — 「역r」 뒤 숫자를 R 로 읽는 일 방지). 재질 초경 · 가공부 밑날은 기본값이라 생략 */
+function canon(q) {
+  const PL = globalThis.PriceLookup, g = PL.g, LR = (PL.data().length_rule) || {long_gt: 100, exlong_gt: 150};
+  const a = [];
+  if (q.dia != null) a.push(`${g(q.dia)}파이`);
+  if (q.shape) a.push(q.shape);
+  if (q.blade) a.push(`${q.blade}날`);
+  if (q.r != null) a.push(`R${g(q.r)}`);
+  if (q.mat === 'HSS') a.push('HSS');
+  if (q.part && q.part !== '밑날') a.push(q.part);
+  if (q.coat) a.push(COAT_WORD[q.coat] || q.coat);
+  if (q.L != null) a.push(`L${g(q.L)}` + ((q.lclass === 'long' && q.L <= LR.long_gt) || (q.lclass === 'exlong' && q.L <= LR.exlong_gt) ? ' 초과' : ''));
+  return a.join(' ');
+}
+function summary(q, qn) {
+  const PL = globalThis.PriceLookup;
+  return [q.blade && `${q.blade}날`, q.shape, q.dia != null && `Ø${PL.g(q.dia)} mm`, q.r != null && `R${PL.g(q.r)}`, q.mat, q.part !== '밑날' && q.part,
+    q.coat && (PL.COAT_LABEL[q.coat] || q.coat), q.L != null && `전장 ${PL.g(q.L)}`, qn != null && `${qn}개`].filter(Boolean).join(' · ');
+}
+
+/* 한 줄 입력 → 고르기 답. 고르기가 필요 없으면 null(원래 견적 답) */
+function single(line, depth) {
+  const QH = globalThis.QuoteHelper, PL = globalThis.PriceLookup;
+  const p = QH.parsePaste(line)[0];
+  if (!p || p.mat) return null;                                   // SKD 등 — 원래 답(대상 아님)
+  const q = QH.qty(p.qtyText);
+  if (p.qtyText && q == null) return null;                         // 수량을 못 읽음 — 원래 답이 이유를 보여 줌
+  const tail = q != null ? ` / ${q}` : '';
+  const pq = PL.parseQuery(p.spec);
+  if (pq.missing.length) {
+    if (pq.dia == null && !pq.shape && !pq.blade && !pq.coat && pq.r == null && pq.L == null)
+      return startMenu(`「${p.spec.slice(0, 30)}」에서 공구 규격을 못 읽었습니다.`);
+    const sum = summary(pq, q);
+    if (!pq.shape) return reply([`${sum}\n형상을 골라 주세요.`], SHAPE_BTN.map(([l, s]) => btn(l, canon(Object.assign({}, pq, {shape: s})) + tail)));
+    return reply([`${sum}\n직경을 골라 주세요. 다른 크기는 「${canon(Object.assign({}, pq, {dia: 7}))}」처럼 보내 주세요.`],
+      DIAS.map(d => btn(`Ø${d}`, canon(Object.assign({}, pq, {dia: d})) + tail)));
+  }
+  const ln = QH.priceLine(p.spec, q, '');
+  if (ln.status === 'OK' && q == null && ln.price != null) {
+    const note = /할증/.test(ln.src || '') ? `\n${ln.src}` : '';
+    return reply([`✔ ${ln.name}\n개당 ${won(ln.price)}${note}\n수량을 골라 주세요. 다른 수량은 「${canon(pq)} / 7」처럼 보내 주세요.\n\n${FOOT}`],
+      QTYS.map(n => btn(`${n}개`, `${canon(pq)} / ${n}`)));
+  }
+  if (ln.status !== '코팅 확인') return null;
+  const G = QH.pickGroups(ln);
+  if (!G.length || G.some(gr => gr.label !== '날수' && gr.label !== '코팅')) return null;
+  const opts = ln.options.filter(o => o.status === 'OK' && o.price != null);
+  if (!opts.length) return null;
+  const pick = o => { const n = QH.nameParts(o.name), add = {};
+    G.forEach(gr => { if (gr.idx === 0) add.blade = parseInt(n[0], 10); if (gr.idx === 5) add.coat = n[5].replace(/\s/g, ''); });
+    return canon(Object.assign({}, pq, add)) + tail; };
+  if (opts.length === 1 && !depth) return quote(pick(opts[0]), 1);  // 값 있는 후보가 하나뿐(예: 드릴은 2날만) — 바로 확정
+  const P = opts.map(o => QH.nameParts(o.name));
+  const diff = [0, 5].filter(i => new Set(P.map(x => x[i])).size > 1);
+  const fixed = {};
+  if (diff.indexOf(0) < 0) fixed.blade = parseInt(P[0][0], 10);
+  if (diff.indexOf(5) < 0) fixed.coat = P[0][5].replace(/\s/g, '');
+  const head = summary(Object.assign({}, pq, fixed), q);
+  const rows = opts.map((o, i) => `${num(i)} ${diff.map(k => P[i][k]).join(' ')} ${won(o.price)}`);
+  const miss = ln.options.length - opts.length;
+  const txt = `${head} — ${opts.length}가지\n${rows.join('\n')}` + (miss ? `\n(그 밖 ${miss}가지는 정가표에 없음 — 담당자 확인)` : '')
+    + `\n\n번호를 누르면 정해집니다.\n${FOOT}`;
+  return reply([txt], opts.slice(0, 10).map((o, i) => btn(`${num(i)} ${diff.map(k => k === 5 ? (COAT_SHORT[P[i][5]] || P[i][5]) : P[i][k]).join(' ')}`, pick(o))));
+}
+
+function quote(text, depth) {
   const QH = globalThis.QuoteHelper;
+  text = normQty(text);
   const all = String(text).split(/\r?\n/).filter(s => s.trim());
+  if (all.length === 1) { const s1 = single(all[0], depth); if (s1) return s1; }
   const cut = all.length > MAX_READ ? all.length - MAX_READ : 0;   // CPU 한도(Workers 무료 10 ms) — 앞 40줄만 읽음
   const r = QH.quotePaste(cut ? all.slice(0, MAX_READ).join('\n') : text);
   const L = r.lines;
@@ -76,7 +171,8 @@ function quote(text) {
   const order = ['OK', '코팅 확인', '확인 필요', '정보 부족', '대상 아님'];
   const tally = order.filter(s => cnt[s]).map(s => `${s} ${cnt[s]}`).join(' · ');
   const total = r.total == null ? '합계 없음 — OK 줄이 없습니다' : `합계 ${won(r.total)}${r.complete ? '' : ' (일부 합계 — OK 줄만)'}`;
-  let first = `견적 ${L.length}줄 — ${tally}\n${total}\n\n${FOOT}`;
+  const hint = L.length > 1 && cnt['코팅 확인'] ? '\n⚠ 줄은 그 줄만 따로 보내면 버튼으로 고를 수 있습니다.' : '';
+  let first = `견적 ${L.length}줄 — ${tally}\n${total}${hint}\n\n${FOOT}`;
   if (first.length > FOLD) first = first.slice(0, FOLD);
   const parts = L.slice(0, MAX_LINES).map(lineText);
   const {bubbles, left} = pack(parts, 2);
@@ -126,7 +222,7 @@ function handle(body, env = {}, ship = null) {
     return reply(['등록되지 않은 사용자입니다(사내 시험판).\n아래 번호를 관리자에게 보내 주세요.', uid || '(번호 없음)'], false);
   }
   if (!text || /^(사용법|도움말|help|\?)$/i.test(text)) return reply([USAGE]);
-  if (/^견적$/.test(text)) return reply(['문의 내용을 줄마다 「규격 / 수량」으로 붙여 넣어 주세요.\n예) 평 4날 10파이 초경 코팅 / 5']);
+  if (/^견적$/.test(text)) return startMenu('');   // 2026-12-11 B안 — 예시 대신 형상 버튼
   const isShip = /^(출하예상일|출하)$/.test(text) || /^\d{10}$/.test(text) || /^출하\s+\S+/.test(text);
   if (isShip) {
     if (!ship || !Array.isArray(ship.orders)) return reply([NOT_READY]);
@@ -150,4 +246,4 @@ function handle(body, env = {}, ship = null) {
   return quote(text);
 }
 
-export { handle, USAGE, FOOT, customers };
+export { handle, USAGE, FOOT, customers, canon };

@@ -6,7 +6,7 @@ const OUT = path.join(ROOT, 'outputs', 'kakao_bot');
 const t0 = performance.now();
 await import(pathToFileURL(path.join(OUT, 'engine.js')).href);
 const tLoad = performance.now() - t0;
-const { handle, FOOT } = await import(pathToFileURL(path.join(OUT, 'kakao_skill.js')).href);
+const { handle, FOOT, canon } = await import(pathToFileURL(path.join(OUT, 'kakao_skill.js')).href);
 const QH = globalThis.QuoteHelper;
 const env = { ALLOWED_USERS: 'u-staff-1,u-staff-2' };
 const req = (u, id = 'u-staff-1') => ({ userRequest: { utterance: u, user: { id, type: 'botUserKey' } } });
@@ -24,7 +24,6 @@ const cases = [
   '10파이 2날 볼 고경도 / 3',
   '코너 4날 12파이 R1 초경 비코팅 / 7ea',
   'SKD 엔드밀 10 / 2',
-  '엔드밀 아무거나 / 1',
   'HSS 4날 평 61파이 비코팅 / 1',
 ];
 for (const c of cases) {
@@ -42,7 +41,7 @@ let tt = performance.now(); const tl = texts(handle(req(long), env)); const tLon
 ok(tl.length <= 3 && tl.every(x => x.length <= 1000), '긴 붙여넣기 한도'); ok(tl[tl.length - 1].includes('나머지'), '긴 붙여넣기 = 나머지 안내');
 // 4) 메뉴 · 출하
 ok(texts(handle(req('사용법'), env))[0].includes('규격 / 수량'), '사용법'); ok(texts(handle(req('2612080075'), env))[0].includes('2027년 1월'), '수주번호 = 준비 중 안내');
-ok(texts(handle(req('출하예상일'), env))[0].includes('2027년 1월'), '출하 버튼 = 준비 중'); ok(handle(req('견적'), env).template.quickReplies.length === 3, '바로가기 3개');
+ok(texts(handle(req('출하예상일'), env))[0].includes('2027년 1월'), '출하 버튼 = 준비 중'); ok(handle(req('견적'), env).template.quickReplies.length === 9, '「견적」 = 형상 버튼 9개(B안)');
 // 6) 사람별 권한 · 출하(2026-12-11, decisions 2026-12-11 (5)) — ship.json(build_ship_json.py) 이 있을 때
 const fs = await import('node:fs');
 const SP = path.join(OUT, 'ship.json');
@@ -72,6 +71,56 @@ if (fs.existsSync(SP)) {
   ok(!forbidden.length, `ship.json 에 이름 · 수량 칸 없음 ${forbidden}`);
   console.log('--- 거래처 A 출하예상일(코드만)'); console.log(texts(handle(req('출하예상일', 'u-cust-A'), envR, ship)).join('\n'));
 } else console.log('(ship.json 없음 — 출하 시험 건너뜀)');
+// 7) B안 고르기(2026-12-11, decisions 2026-12-11 (6)) — 버튼이 보인 값 그대로 확정되는지 · 한도
+{
+  const PL = globalThis.PriceLookup;
+  const qr = r => r.template.quickReplies || [];
+  const W = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  // 7-1 공구 아닌 말 → 형상 버튼, 금액 없음
+  for (const u of ['안녕', '강민툴링', 'https://pf.kakao.com/_bxhFxmX', '엔드밀 아무거나 / 1']) {
+    const r = handle(req(u), env); ok(texts(r)[0].includes('형상을 골라') && qr(r).length === 9 && !texts(r)[0].includes('원\n'), `공구 아닌 말 = 형상 버튼: ${u}`);
+  }
+  // 7-2 「/」 없는 수량
+  ok(texts(handle(req('평 4날 10파이 초경 코팅 5개'), env)).join('\n').includes('36,000원'), '「5개」 수량 읽음');
+  ok(texts(handle(req('드릴 9.5 2날 4개 코팅'), env)).join('\n').includes('44,800원'), '「4개」 수량 읽음(드릴)');
+  // 7-3 후보 펼치기: 모든 버튼 → OK · 같은 품목 · 같은 개당 가격(엔진 후보와 대조)
+  const shapes = ['평', '볼', '코너', '라핑평', '라핑볼', '라핑코너', '드릴', '리머'], dias = [3, 4, 6, 8, 9.5, 10, 12, 16, 20];
+  let nList = 0, nBtn = 0, nEnd = 0;
+  const corpus = [];
+  for (const sh of shapes) for (const d of dias) { corpus.push(`${sh} ${d}파이`, `${sh} ${d}파이 4날`, `${sh} ${d}파이 일반코팅 / 3`, `${sh} ${d}파이 L120`, `${sh} ${d}파이 R1 옆날 / 2`, `HSS ${sh} ${d}파이`); }
+  for (const u of corpus) {
+    const r = handle(req(u), env), t = texts(r)[0], B = qr(r);
+    ok(B.length <= 10 && texts(r).every(x => x.length <= 1000) && B.every(b => b.label.length <= 14), `한도: ${u}`);
+    if (!/번호를 누르면/.test(t)) continue;
+    nList++;
+    const ln = QH.quotePaste(u.replace(/ (\d+)$/, '')).lines[0];
+    const opts = ln.options.filter(o => o.status === 'OK' && o.price != null);
+    ok(B.length === opts.length, `버튼 수 = OK 후보 수: ${u}`);
+    B.forEach((b, i) => {
+      nBtn++;
+      ok(t.includes(W(opts[i].price)), `목록에 가격: ${u} ${i}`);
+      const e = QH.quotePaste(b.messageText).lines[0];
+      ok(e.status === 'OK' && e.name === opts[i].name && e.price === opts[i].price, `버튼 확정 = 후보: ${u} → ${b.messageText} (${e.status} ${e.name} ${e.price} / ${opts[i].name} ${opts[i].price})`);
+      const r2 = handle(req(b.messageText), env), t2 = texts(r2).join('\n');
+      ok(t2.includes(W(opts[i].price)) && !/번호를 누르면/.test(t2), `버튼 누른 뒤 = 확정 답: ${b.messageText}`);
+      if (e.qty != null) { nEnd++; ok(t2.includes(W(opts[i].price * e.qty)), `확정 답 소계: ${b.messageText}`); }
+    });
+  }
+  ok(nList > 50, `후보 펼치기 사례 ${nList}건`);
+  // 7-4 형상 · 직경 버튼: 고른 값 들어가고 나머지 그대로
+  let r = handle(req('4날 10파이 초경 코팅 / 5'), env);
+  qr(r).forEach(b => { const q = PL.parseQuery(b.messageText.split(' / ')[0]); ok(q.blade === 4 && q.dia === 10 && q.coat === '일반코팅' && b.messageText.endsWith(' / 5'), `형상 버튼 값 유지: ${b.messageText}`); });
+  r = handle(req('볼 R2 2날 고경도 3개'), env);
+  qr(r).forEach(b => { const q = PL.parseQuery(b.messageText.split(' / ')[0]); ok(q.shape === '볼' && q.blade === 2 && q.r === 2 && q.coat === '고경도코팅' && q.dia != null && b.messageText.endsWith(' / 3'), `직경 버튼 값 유지: ${b.messageText}`); });
+  // 7-5 canon 왕복 — 다시 읽어도 같은 해석
+  const F = ['shape', 'blade', 'dia', 'r', 'mat', 'part', 'coat', 'lclass'];
+  const rt = ['평 4날 10파이 초경 코팅', '코너 2날 12파이 r1 hss 옆날 고경도', '라핑볼 6파이 l160', '볼 8파이 전장 100 초과 밑옆날', '역r 4날 10파이', '날붙이초경 20파이 비코팅', '드릴 8.5 골수리', '테이퍼평 6파이'];
+  for (const u of rt) { const a = PL.parseQuery(u), b = PL.parseQuery(canon(a)); ok(F.every(k => (a[k] ?? null) === (b[k] ?? null)), `canon 왕복: ${u} → ${canon(a)} ${JSON.stringify(F.map(k => [a[k], b[k]]))}`); }
+  // 7-6 여러 줄: 코팅 확인 줄에 후보 가격 · 안내
+  const m = texts(handle(req('평 6파이 / 2\n볼 10파이 4날 / 1'), env)).join('\n');
+  ok(m.includes('4,600원') && m.includes('따로 보내면 버튼'), '여러 줄 = 후보 가격 · 고르기 안내');
+  console.log(`B안: 후보 펼치기 ${nList}건 · 버튼 ${nBtn}개 확정 대조 · 소계 ${nEnd}건`);
+}
 // 5) 시간 — 한 줄 견적 100번 평균
 tt = performance.now(); for (let i = 0; i < 100; i++) handle(req(cases[1]), env); const tAvg = (performance.now() - tt) / 100;
 console.log(`\n엔진 읽기 ${tLoad.toFixed(1)} ms · 3줄 견적 평균 ${tAvg.toFixed(2)} ms · 45줄 ${tLong.toFixed(1)} ms`);
