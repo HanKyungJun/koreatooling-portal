@@ -63,8 +63,10 @@ function calcPrice(b,s,d,m,p,c){
  const dk=[m,'드릴','밑날',c,'2'].join('|');const r=DATA.combos[dk];return r?band(r,d,dk):null}
  if(!BLOCK_SHAPES.includes(s))return null;const k=[m,s,pk,c,b===2?'2':'4'].join('|');const r=DATA.combos[k];return r?band(r,d,k):null}
 
+/* 2026-12-11 속도: 등록 품목을 「날수/형상/재질/가공부/코팅」별 직경 목록으로 한 번만 묶어 둔다(결과 같음 — 카톡 봇 CPU 10 ms 한도, 옛 판 .bak_20261211near) */
+var _reg=null;function regIdx(){if(!_reg){_reg=new Map();for(const kk in DATA.registered){const q=kk.split('/');if(q.length<6)continue;const gk=q[0]+'\u0001'+q[1]+'\u0001'+q.slice(3).join('/');let a=_reg.get(gk);if(!a)_reg.set(gk,a=[]);a.push(+q[2])}}return _reg}
 function nearest(k){const p=k.split('/');if(p.length<6)return '';const d=+p[2];const c=[];
- for(const kk in DATA.registered){const q=kk.split('/');if(q.length>=6&&q[0]===p[0]&&q[1]===p[1]&&q.slice(3).join('/')===p.slice(3).join('/'))c.push([Math.abs(+q[2]-d),+q[2]])}
+ for(const v of (regIdx().get(p[0]+'\u0001'+p[1]+'\u0001'+p.slice(3).join('/'))||[]))c.push([Math.abs(v-d),v]);
  return c.sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>'Ø'+g(x[1])).join(' · ')}
 function priceOne(b,s,d,m,p,c){const name=stdName(b,s,d,m,p,c),k=key(name);const calc=calcPrice(b,s,d,m,p,c);const reg=DATA.registered[k];
  if(s==='리머'&&String(c).indexOf('고경도')>=0)return{name,status:'확인 필요',price:null,src:'리머 고경도 코팅은 정가표에 가격 칸 없음 — 담당자 확인'};// 2026-10-30
