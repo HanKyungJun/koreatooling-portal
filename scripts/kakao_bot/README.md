@@ -8,6 +8,7 @@
 | `worker_entry.js` | Cloudflare Workers 입구 — `POST /<SKILL_PATH>` 만 받음 |
 | `build_kakao_worker.py` | 시범판 견적 응답 도우미 html 의 정가 데이터 + 엔진 + 스킬을 `outputs/kakao_bot/` 로 묶음(git 제외) |
 | `test_kakao_skill.mjs` | 엔진 결과와 대조 · 말풍선 한도 · 명단 · 사람별 권한 · 출하 · 걸린 시간 |
+| `sync_users.py` | 엑셀 명단 `private_local/kakao_bot_명단.xlsx`(git 제외) → `ALLOWED_USERS` · `CUSTOMERS` 를 통째로 다시 올림(확인 화면 → y · `--dry-run` 확인만) |
 | `build_ship_json.py` | `erp/snapshot/as_tracker.json` → `outputs/kakao_bot/ship.json`(수주번호 · 거래처 코드 · 단계 · 예상일만) |
 
 ## 시험
@@ -23,7 +24,7 @@ node scripts/kakao_bot/test_kakao_skill.mjs
 2. `npx wrangler secret put SKILL_PATH` — 아무도 모를 긴 영문 · 숫자(예: 32자). `npx wrangler secret put ALLOWED_USERS` — 처음엔 `x`(아무도 아님)
 3. `npx wrangler deploy` → 나온 주소 `https://regrind-quote-bot.<계정>.workers.dev`
 4. 챗봇 관리자센터 → 스킬 → 스킬 URL = `https://…workers.dev/<SKILL_PATH>` → 폴백 블록에 스킬 연결 · 응답 「스킬데이터 사용」 → 저장
-5. 개발 채널에서 아무 말 → 「등록되지 않은 사용자」 + 번호 → 그 번호를 `ALLOWED_USERS` 에(쉼표로 여러 명) 다시 `secret put`
+5. 개발 채널에서 아무 말 → 「등록되지 않은 사용자」 + 번호 → 엑셀 명단에 한 줄 추가 → `python scripts\kakao_bot\sync_users.py`(2026-12-11~ — 손으로 `secret put` 하지 않음)
 6. 정가표가 바뀌면: 견적 응답 도우미를 다시 만든 뒤 1번 빌드 · 시험 → `npx wrangler deploy`
 
 ⚠️ 주의: `SKILL_PATH` · `ALLOWED_USERS` 는 위키 · git 에 적지 않는다(Cloudflare 비밀 값에만).
