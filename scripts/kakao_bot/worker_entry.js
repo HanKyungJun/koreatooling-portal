@@ -8,7 +8,9 @@ export default {
     let body;
     try { body = await request.json(); } catch (e) { return new Response('bad json', {status: 400}); }
     let out;
-    try { out = handle(body, env); }
+    let ship = null;                              // 출하 자료(KV 「SHIP」 키 orders) — 묶여 있지 않으면 null
+    try { if (env.SHIP) ship = await env.SHIP.get('orders', 'json'); } catch (e) { ship = null; }
+    try { out = handle(body, env, ship); }
     catch (e) { out = {version: '2.0', template: {outputs: [{simpleText: {text: '처리 중 오류가 났습니다. 잠시 뒤 다시 보내 주세요.'}}]}}; }
     return new Response(JSON.stringify(out), {headers: {'content-type': 'application/json; charset=utf-8'}});
   }

@@ -43,6 +43,35 @@ ok(tl.length <= 3 && tl.every(x => x.length <= 1000), '긴 붙여넣기 한도')
 // 4) 메뉴 · 출하
 ok(texts(handle(req('사용법'), env))[0].includes('규격 / 수량'), '사용법'); ok(texts(handle(req('2612080075'), env))[0].includes('2027년 1월'), '수주번호 = 준비 중 안내');
 ok(texts(handle(req('출하예상일'), env))[0].includes('2027년 1월'), '출하 버튼 = 준비 중'); ok(handle(req('견적'), env).template.quickReplies.length === 3, '바로가기 3개');
+// 6) 사람별 권한 · 출하(2026-12-11, decisions 2026-12-11 (5)) — ship.json(build_ship_json.py) 이 있을 때
+const fs = await import('node:fs');
+const SP = path.join(OUT, 'ship.json');
+if (fs.existsSync(SP)) {
+  const ship = JSON.parse(fs.readFileSync(SP, 'utf8'));
+  const byCode = {}; ship.orders.forEach(o => (byCode[o.code] = byCode[o.code] || []).push(o));
+  const codes = Object.keys(byCode).sort((a, b) => byCode[b].length - byCode[a].length);
+  const A = codes[0], B = codes[1];                      // 수주 많은 거래처 2곳(코드만)
+  const envR = { ALLOWED_USERS: 'u-staff-1', CUSTOMERS: `u-cust-A=${A};u-cust-AB=${A}|${B}` };
+  const t2 = (u, id, s = ship) => texts(handle(req(u, id), envR, s)).join('\n');
+  const soA = byCode[A][0].so, soB = byCode[B][0].so;
+  let x = t2('출하예상일', 'u-cust-A');
+  ok(byCode[A].filter(o => o.stage !== '출고').every(o => x.includes(o.so)) || x.includes('나머지'), '거래처 A = 자기 출고 전 수주 모두 보임');
+  ok((x.match(/   출고 /g) || []).length <= 5, '최근 출고는 5건까지');
+  ok(!byCode[B].some(o => x.includes(o.so)), '거래처 A = B 수주 안 보임');
+  ok(t2(soB, 'u-cust-A').includes('찾을 수 없습니다'), '거래처 A 가 B 수주번호 = 못 찾음');
+  ok(t2(soA, 'u-cust-A').includes(soA), '거래처 A 가 자기 수주번호 = 보임');
+  ok(!t2(`출하 ${B}`, 'u-cust-A').includes(soB), '거래처 A 가 「출하 B코드」 = 자기 것만');
+  x = t2('출하예상일', 'u-cust-AB'); ok([A, B].every(c => byCode[c].filter(o => o.stage !== '출고').every(o => x.includes(o.so))) || x.includes('나머지'), '코드 2개 거래처 = 둘 다');
+  ok(t2(soB, 'u-staff-1').includes(soB), '직원 = 아무 수주번호');
+  ok(t2(`출하 ${B}`, 'u-staff-1').includes(soB), '직원 = 거래처 코드 목록');
+  ok(t2('평 4날 10파이 초경 코팅 / 5', 'u-cust-A').includes('36,000원'), '승인 거래처 = 견적 됨');
+  ok(t2('출하예상일', 'stranger').startsWith('등록되지 않은'), '미등록 = 안내만');
+  ok(t2('출하예상일', 'u-cust-A', null).includes('2027년 1월'), '출하 자료 없음 = 준비 중');
+  ok(texts(handle(req('출하예상일', 'u-cust-A'), envR, ship)).every(s => s.length <= 1000), '출하 답 길이 한도');
+  const forbidden = ['거래처', '수량', '품명'].filter(k => JSON.stringify(ship).includes(`"${k}"`));
+  ok(!forbidden.length, `ship.json 에 이름 · 수량 칸 없음 ${forbidden}`);
+  console.log('--- 거래처 A 출하예상일(코드만)'); console.log(texts(handle(req('출하예상일', 'u-cust-A'), envR, ship)).join('\n'));
+} else console.log('(ship.json 없음 — 출하 시험 건너뜀)');
 // 5) 시간 — 한 줄 견적 100번 평균
 tt = performance.now(); for (let i = 0; i < 100; i++) handle(req(cases[1]), env); const tAvg = (performance.now() - tt) / 100;
 console.log(`\n엔진 읽기 ${tLoad.toFixed(1)} ms · 3줄 견적 평균 ${tAvg.toFixed(2)} ms · 45줄 ${tLong.toFixed(1)} ms`);

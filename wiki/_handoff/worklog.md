@@ -10,6 +10,7 @@
 - 추가(10:2x): 시범판 전달 중 · 아직 사용 없음(경준님) · 카톡 1단계 = 개인 계정 일반 채널을 봇 「개발 채널」로(카카오 봇 설정 문서 확인) — 명세 §2 · §8 고침 · 순서 앞당김(시범 의견 기다리지 않고 견적 봇 시작) 승인 대기
 - 추가(11:xx): 카톡 견적 봇 코드 `scripts/kakao_bot/` · 시험 모두 통과 · 엔진 `price_lookup_core.js` nearest 묶음(옛 · 새 8,640문장 다름 0 · 33 ms → 0.2 ms, 백업 `.bak_20261211near`) · decisions 2026-12-11 (4) · 명세 §2 · §9
 - 추가(11:5x): 카톡 견적 봇 1단계 가동 — Cloudflare `regrind-quote-bot`(개인 계정) · 챗봇 관리자센터 스킬 → 폴백 블록 · 개발 채널 연결 · 봇테스트 3줄 견적 PC 시험과 같음 · 비밀 값(SKILL_PATH · ALLOWED_USERS)은 Cloudflare 에만 · Cloudflare 측정 CPU P90 3 ms · 오류 0
+- 추가(14:xx): 카톡 봇 출하예상일 사람별 권한(decisions 2026-12-11 (5)) — `kakao_skill.js` · `worker_entry.js`(백업 `.bak_20261211role`) · 새 `build_ship_json.py`(as_tracker.json 109건 → 코드 · 단계 · 예상일만) · 시험 모두 통과 · README · 명세 §6
 - 캘린더: 어드바이저 시범 마무리 · 카톡 견적 봇 시험 가동 · 사양 찾기 출고예상일 칸
 - 챗으로 가져갈 질문: 없음
 

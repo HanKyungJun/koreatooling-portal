@@ -7,7 +7,8 @@
 | `kakao_skill.js` | 스킬 요청 → 응답(직원 명단 · 메뉴 · 견적 말풍선). 견적 판정은 `quote_helper_core.js` 그대로 |
 | `worker_entry.js` | Cloudflare Workers 입구 — `POST /<SKILL_PATH>` 만 받음 |
 | `build_kakao_worker.py` | 시범판 견적 응답 도우미 html 의 정가 데이터 + 엔진 + 스킬을 `outputs/kakao_bot/` 로 묶음(git 제외) |
-| `test_kakao_skill.mjs` | 엔진 결과와 대조 · 말풍선 한도 · 명단 · 걸린 시간 |
+| `test_kakao_skill.mjs` | 엔진 결과와 대조 · 말풍선 한도 · 명단 · 사람별 권한 · 출하 · 걸린 시간 |
+| `build_ship_json.py` | `erp/snapshot/as_tracker.json` → `outputs/kakao_bot/ship.json`(수주번호 · 거래처 코드 · 단계 · 예상일만) |
 
 ## 시험
 
@@ -26,3 +27,10 @@ node scripts/kakao_bot/test_kakao_skill.mjs
 6. 정가표가 바뀌면: 견적 응답 도우미를 다시 만든 뒤 1번 빌드 · 시험 → `npx wrangler deploy`
 
 ⚠️ 주의: `SKILL_PATH` · `ALLOWED_USERS` 는 위키 · git 에 적지 않는다(Cloudflare 비밀 값에만).
+
+## 사람별 권한 · 출하(2026-12-11 — decisions 2026-12-11 (5), 2027-01 사용 시작 때)
+
+- 직원: `ALLOWED_USERS`(쉼표) — 견적 + 출하 전체(수주번호 10자리 · 「출하 거래처코드」)
+- 승인 거래처: `npx.cmd wrangler secret put CUSTOMERS` — 값 `번호=거래처코드;번호=코드1|코드2` · **영업이 실제 그 거래처 사람인지 확인한 뒤에만 등록**. 「출하예상일」을 누르면 그 코드 수주만(남의 수주번호를 넣어도 「찾을 수 없습니다」)
+- 출하 자료: 회사 계정으로 옮긴 뒤 KV 만들기 `npx.cmd wrangler kv namespace create SHIP` → 나온 id 를 `wrangler.toml` 에 `[[kv_namespaces]] binding = "SHIP" id = "…"` → `python scripts/kakao_bot/build_ship_json.py` → `npx.cmd wrangler kv key put --binding SHIP orders --path ship.json --remote`(as_tracker 정기 실행 뒤마다)
+- 거래처 이름은 서버에 올리지 않는다 — 화면에도 거래처 코드 · 수주번호만
