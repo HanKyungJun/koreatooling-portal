@@ -1,3 +1,10 @@
+## [2026-12-11] 신규 — 3기 카톡 봇 명세 초안(견적 · 출하예상일)
+
+카카오 i 오픈빌더 채널 챗봇 + 서버리스 함수 구조, C안 대화 흐름(여러 줄 붙여넣기 + 버튼), 출하 자료 최소 칸, 직원 명단(botUserKey), 카카오 · Cloudflare 공식 한도를 정리(decisions 2026-12-11 (2)).
+
+영향받은 페이지: [[projects/Claude-3기/카톡봇-견적-출하예상-명세]]
+출처 추가: [VEN-KAKAO-SKILL-GUIDE], [VEN-KAKAO-CHATBOT-FREE-2022], [VEN-KAKAO-DEVTALK-CONSULT], [VEN-CLOUDFLARE-WORKERS-PRICING], [IND-SSDNODES-KAKAO-SKILL]
+
 ## [2026-12-09] 업데이트 — 3기 방향 토론 §9 다른 과제 후보 · §10 순차 시범 계획 · D안 승인
 
 다른 과제 후보 8개를 ERP 작업실적 저장본(10 ~ 11월 497줄)으로 따져 「지난번 재연마 사양 찾기」를 등록 대장 추가 1건으로 추천. D안 · 검토표 측정 종료 승인 반영(decisions 2026-12-09 (3) · (4)).

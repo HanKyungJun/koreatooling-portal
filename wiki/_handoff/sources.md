@@ -934,6 +934,14 @@
 - **[STD-NIST-CSWP28]** NIST CSWP 28 (2023-04-06). *Security Segmentation in a Small Manufacturing Environment*. https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.28.pdf — 소규모 제조 현장 망 분리 방법. 신뢰도: 제조사 기준(공공 표준기관 1차 자료)
 - **[STD-KISA-OT-ZT2025]** KISA 운영 기술(OT) 제로트러스트 안내서(2025-12 발표 보도) — 뉴스1 경유 https://www.fnnews.com/news/202512221202186156 — 퍼듀 모델 · OT 장비 독립성 · 실시간성 · 가용성 원칙. 신뢰도: 추정값(기사 경유, 원문 KISA 홈페이지 확인 필요)
 
+### 3기 카톡 봇 — 카카오 챗봇 · 서버 (2026-12-11 등재)
+
+- **[VEN-KAKAO-SKILL-GUIDE]** 카카오비즈니스 가이드 *챗봇 관리자센터 — 스킬 개발 가이드*: 스킬 만들기 https://kakaobusiness.gitbook.io/main/tool/chatbot/skill_guide/make_skill · 응답 타입별 JSON 포맷 https://kakaobusiness.gitbook.io/main/tool/chatbot/skill_guide/answer_json_format · AI 챗봇 콜백 가이드 https://kakaobusiness.gitbook.io/main/tool/chatbot/skill_guide/ai_chatbot_callback_guide — 스킬 타임아웃 5초 고정 · 공인 IP · 공중망 도메인만 · outputs 1 ~ 3개 · simpleText 1,000자(500자 넘으면 「전체 보기」) · quickReplies 10개 이하 · user.id(botUserKey)는 봇마다 다름. 신뢰도: 제조사 기준. [[projects/Claude-3기/카톡봇-견적-출하예상-명세]]
+- **[VEN-KAKAO-CHATBOT-FREE-2022]** 카카오 보도자료(2022-08-02) *카카오톡 채널 「챗봇」 서비스 이용요금 무료 전환* https://www.kakaocorp.com/page/detail/9756 — 일반 상품 2022-09-01 부터 무료. 신뢰도: 제조사 기준
+- **[VEN-KAKAO-DEVTALK-CONSULT]** 카카오 데브톡 *상담톡 해지 후 오픈빌더 「상담 연결」 플러그인 버튼* https://devtalk.kakao.com/t/1-1/151279 — 챗봇 연결 채널에서 「상담 연결」로 1:1 대화 전환(채팅 설정 켬). 신뢰도: 추정값(포럼 운영자 답변 — 공식 문서 아님)
+- **[VEN-CLOUDFLARE-WORKERS-PRICING]** Cloudflare *Workers — Pricing* https://developers.cloudflare.com/workers/platform/pricing/ — Free: 요청 100,000/일 · 호출당 CPU 10 ms · KV 읽기 100,000/일 · 쓰기 1,000/일 · 저장 1 GB · 00:00 UTC 초기화(2026-12-11 확인). 신뢰도: 제조사 기준
+- **[IND-SSDNODES-KAKAO-SKILL]** SSD Nodes *카카오톡 AI 챗봇 만들기: 오픈빌더 스킬 서버와 5초 콜백* https://www.ssdnodes.com/learn/lang/ko/kakaotalk-ai-chatbot-skill-server-and-callback — 카톡 봇 종류(채널 챗봇 · 단톡방 봇 API 제휴 · 비공식 안드로이드 앱) 정리. 신뢰도: 추정값(호스팅 업체 해설 — 보조, 단독 인용 금지)
+
 ## 8. 용어집 (Glossary) — 핵심 약어
 
 - **CNC** — Computer Numerical Control
