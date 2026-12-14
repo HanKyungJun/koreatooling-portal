@@ -143,6 +143,17 @@
 - **[VEN-MAPAL-HSR]** Mapal — *HSR Reamers* (2020). 정밀 리머 dc/D 0.75~0.85.
 - **[VEN-VARGUS-VARDEX]** Vargus — *VARDEX Thread Milling* (2021). 스레드 밀 코어 규격.
 
+### 심후(코어 지름) 날 수별 기준 (2026-12-14 등재, 확인일 2026-12-14)
+
+> [[tools/엔드밀-심후-코어지름-계산]] 에서 사용. 모두 원문을 열어 수치 확인함.
+
+- **[STD-JIS-B0172]** JIS B 0172:1993 — *フライス用語* (Glossary of terms for milling cutters). 日本規格協会. §5114 溝の深さ 「切れ刃から溝底までの深さ」 · §5116 心厚 「シャンクタイプフライスのボディで，溝底を連ねた円の直径」 · §5121 心残し幅. ⚠️ 정의 문구는 개정안 공개본(JIS B 0172:202X 案, 1993년판 대체 예정) https://webdesk.jsa.or.jp/pdf/jisnintei/jisgenan_voice/JIS_B0172_フライス用語_加工後_.pdf 에서 확인 — 1993년판 원문은 미대조. 신뢰도: 제조사 기준(규격)
+- **[VEN-MMC-WEBTHICKNESS]** Mitsubishi Materials — *Web thickness* (온라인 교육 코스). https://www.mmc-carbide.com/permanent/courses/70/web-thickness.html — 「솔리드 엔드밀 심후는 보통 외경의 약 60%」 · 표준 4날(심후 60%) vs 심후를 키운 고강성 6날 비교 · 심후 ↑ = 강성 ↑ · 칩 포켓 ↓. 날 수별 수치는 없음. 신뢰도: 제조사 기준
+- **[VEN-MMC-C010J-Q025]** 三菱マテリアル — *総合カタログ C010J 技術資料* Q025 「エンドミルの各部の名称・刃数」. https://data.mmc-carbide.com/6416/6372/3619/catalog_c010j_technical_data.pdf — チップポケットの断面積比 2枚刃 50 · 3枚刃 45 · 4枚刃 40 · 6枚刃 20%. **면적비**라 심후 지름비로 바꿔 쓰지 않음. Q025 에 심후 수치 없음. 신뢰도: 제조사 기준
+- **[VEN-KYOCERA-SOLIDEM]** KYOCERA — *Solid End Mill* 카탈로그(아시아판). https://asia.kyocera.com/products/cuttingtools/wp-content/uploads/2016/11/L.Solid-Endmill-cmp.pdf — 심후비(%) = 심후 ÷ 외경 × 100(L5) · PGS(4 · 5 · 6날) 날 끝 1D 구간 60%, 그 뒤 80%(L16 ~ 17) · 4YFSM / 6YFSM 60%(L25). 신뢰도: 제조사 기준
+- **[IND-PAT-US10722956]** Kyocera Corp — 미국 특허 US 10,722,956 B2 (2020-07-28). *End mill and method of manufacturing machined product*. https://patents.google.com/patent/US10722956B2/en — 상세 설명: 단면 심후 d / 몸체 지름 D = 0.5 ~ 0.8(청구항에는 없음) · d = 회전축 ~ 외주 플루트 가장 깊은 점 거리의 2배. 신뢰도: 참고(특허)
+- **[IND-PAT-US6719501]** Nachi-Fujikoshi Corp · Sumitomo Electric Industries — 미국 특허 US 6,719,501 B2 (2004-04-13). *Cemented carbide end mill*. https://patents.google.com/patent/US6719501B2/en — 기존 3날 엔드밀 심후 약 60 ~ 70% · 기존 4날 비교 예 65%. ⚠️ 컴퓨터2 메모에는 「미쓰비시 특허」로 적혀 있었음 → 정정. 신뢰도: 참고(특허)
+
 ## 0-H. 공구 설계·R&D 변종 분석 (2026-05-14 등재)
 
 > [[공구사양-실험-이력]] 페이지에서 활용.
