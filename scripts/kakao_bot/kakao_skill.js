@@ -192,10 +192,11 @@ function customers(env) {
 }
 
 const md = d => (d ? String(d).slice(5) : '');   // 2026-12-17 → 12-17
+const kd = d => (d ? `${+String(d).slice(5, 7)}월 ${+String(d).slice(8, 10)}일` : '');   // 2026-12-17 → 12월 17일 (2026-12-14 「~경」 → 「~일」)
 function shipLine(o) {
   let st;
   if (o.stage === '출고') st = `출고 ${md(o.out)}`;
-  else if (o.eta) st = `${o.stage} · 예상 ${md(o.eta)}경` + (o.late ? ` (늦으면 ${md(o.late)})` : '');
+  else if (o.eta) st = `${o.stage} · 예상 ${kd(o.eta)}` + (o.late ? ` (늦으면 ${kd(o.late)})` : '');
   else st = `${o.stage} · 예상 어려움 — 생산팀 확인`;
   return `· ${o.so} (접수 ${md(o.date)})\n   ${st}`;
 }
