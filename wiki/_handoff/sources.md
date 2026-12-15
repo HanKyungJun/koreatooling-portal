@@ -953,6 +953,19 @@
 - **[VEN-CLOUDFLARE-WORKERS-PRICING]** Cloudflare *Workers — Pricing* https://developers.cloudflare.com/workers/platform/pricing/ — Free: 요청 100,000/일 · 호출당 CPU 10 ms · KV 읽기 100,000/일 · 쓰기 1,000/일 · 저장 1 GB · 00:00 UTC 초기화(2026-12-11 확인). 신뢰도: 제조사 기준
 - **[IND-SSDNODES-KAKAO-SKILL]** SSD Nodes *카카오톡 AI 챗봇 만들기: 오픈빌더 스킬 서버와 5초 콜백* https://www.ssdnodes.com/learn/lang/ko/kakaotalk-ai-chatbot-skill-server-and-callback — 카톡 봇 종류(채널 챗봇 · 단톡방 봇 API 제휴 · 비공식 안드로이드 앱) 정리. 신뢰도: 추정값(호스팅 업체 해설 — 보조, 단독 인용 금지)
 
+### F · G 장비망 — ANCA OPC UA · SMB1 (2026-12-15 등재, 컴퓨터2 2026-12-11 조사)
+
+- **[VEN-ANCA-RN321-OPCUA-FILES]** ANCA ToolRoom RN32.1-1(패치 60.15) 설치 파일 — 컴퓨터2 `E:\Program Files (x86)\ANCA\RN32.1-1\` `TG7\BIN\OpcUaServer.exe` · `OpcUaDataHarvester.exe`(2017-12-01 빌드) · `TG7\BIN\tg7_start.bat`(「Start OPC UA Server, machines only」) · `TG7\DB\CONFIG\opcua\OpcUaServerConfig.xml`(opc.tcp 4841 · 보안 None · 익명) · `OpcUaDataSettings.xml`(스키마 32.1.2.0 — MachineStatus · 알람 · ToolFile · ToolCycleTime · PartCount · SpindleLoad, 이력 최대 1년 · 10 GB). 신뢰도: 제조사 기준(설치 파일 원문, 2026-12-11 컴퓨터2 직접 열람) · 라이선스 문자열 없음은 실측 검증(정적 분석). 사용: [[_private/FG-장비망-설정절차]] · decisions 2026-12-11 (7)
+- **[VEN-ANCA-SITEPREP-11]** ANCA — *RX7/GX7 Site Preparation Manual* · *FastGrind Site Preparation Manual* 11장 Anti Virus Recommendations(2001년판, 설치 폴더 `MANUALS\RX7\rx7gx7_site_en.pdf` · `MANUALS\FASTGRIND\fastgrind_site_en.pdf`) — 권고 a(USB 사용 규칙) · b(USB 막고 백신 · 접근 권한 갖춘 보안 이더넷 망) · c(백신 + 인터넷 갱신). 신뢰도: 제조사 기준(2026-12-11 컴퓨터2 직접 열람)
+- **[VEN-ANCA-FASTGRIND-USER]** ANCA — *FastGrind User Manual* 3.1(설치 폴더 `MANUALS\FASTGRIND\Fastgrind_user_en.pdf`) — ANCA 5DX · Core 2 Duo · Windows XP · USB 6. GX7 쪽은 [VEN-ANCA-RX7GX7-MANUAL](Pentium 4 · OS 표기 없음). 신뢰도: 제조사 기준(2026-12-11 직접 열람) — 실제 F · G 장비 PC 버전은 확인 필요
+- **[VEN-ANCA-ESHARP-2024-07-REDAX]** ANCA e-Sharp News 2024-07 *ANCA Redax for machine monitoring* — https://machines.anca.com/E-Sharp-News/July-2024/ANCA-Redax-for-machine-monitoring — 장비 상태 · 가공 수량 · 스핀들 부하 · 알람 이력 · CSV 보고서. 신뢰도: 제조사 기준(2026-12-11 열람)
+- **[VEN-ANCA-ESHARP-2019-05-WIFI]** ANCA e-Sharp News 2019-05 *Transfer and share wheel and grinding files* — https://machines.anca.com/E-Sharp-News/May-2019/Transfer-and-share-wheel-and-grinding-files-to-and — USB Wi-Fi 동글, 대상 CPX · FX · MX · TX, PMK8(XP) · PMK9(Win 8). 신뢰도: 제조사 기준(2026-12-11 열람) — F · G 대상 여부는 ANCA 문의 6)
+- **[VEN-ANCA-AIMS-CONNECT]** ANCA *AIMS Connect* — https://machines.anca.com/aims-connect — 2024-10 출시, 작업 지시 · 파일 중앙 관리 · ERP/MES 연결 · AutoComp, 페이지에는 ULTRA 계열만 표시. 신뢰도: 제조사 기준(2026-12-11 열람)
+- **[VEN-ANCA-SHOP-OPCUA-LICENSE]** ANCA 온라인 상점 *Management Suite — OPC-UA License for Redax* — https://shop.anca.com/products/management-suite-opc-ua-license-for-redax — 장비 1대당 OPC-UA 라이선스. ⚠️ 페이지 직접 열람 실패 · 검색 요약만 → 신뢰도: 추정값(검색 요약 경유). ANCA 문의 5)로 확인
+- **[STD-OPC40504-1]** OPC Foundation — *OPC 40504-1 Cutting Tools – Manufacturing* — https://reference.opcfoundation.org/specs/OPC-40504-1/1 — 공구연삭기 · 측정기용 OPC UA 정보 모델. 신뢰도: 표준(요약 열람, 2026-12-11)
+- **[VEN-MS-SMB1-DEFAULT]** Microsoft Learn — *SMBv1 is not installed by default in Windows 10 version 1709 and later* — https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows — 1709 부터 기본 미설치, 1809 부터 Pro 도 클라이언트 미포함 · XP 는 SMB1 만. 신뢰도: 제조사 기준(Microsoft, 요약 열람 2026-12-11)
+- **[IND-VDW-UMATI-EMO2019]** VDW *umati EMO 2019* 안내지 — https://vdw.de/wp-content/uploads/2019/09/umati_Folder-EMO2019_final.pdf — ANCA MX7 umati 시연 참여. 신뢰도: 추정값(검색 요약 경유)
+
 ## 8. 용어집 (Glossary) — 핵심 약어
 
 - **CNC** — Computer Numerical Control
