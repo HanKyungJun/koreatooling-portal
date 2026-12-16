@@ -1,3 +1,10 @@
+## [2026-12-16] 신규 — 엔드밀 Hook(반경 경사각) · 편심 여유면
+
+컴퓨터2 인계(12-14) 남은 일 「Hook · 편심 여유면 요약」을 출처 조사부터 진행. ANCA iGrind 매뉴얼 사본 원문(OD Finish §64 · Legacy §81.5.4 · Hook §42.4.3) · Machinery's Handbook 31판 p.901 ~ 905(인디케이터 강하표 · 편심 연삭 원리) · OSG · MMC · WIDIA 정리. D6 T 시리즈 페이지 확인 필요 2 · 3 해소(§81.5.4 = 2014년판 p.723 · 핸드북 p.902 Table 1). 소재별 반경 경사각 제조사 수치는 찾지 못함(확인 범위 기록).
+
+영향받은 페이지: [[tools/엔드밀-훅-편심여유면]], [[projects/D6-평엔드밀-T시리즈-시뮬레이션]]
+출처 추가: [VEN-OSG-ENDMILL-TECHDATA], [VEN-MMC-RADIAL-RAKE], [VEN-WIDIA-RELIEF-DESIGN], [VEN-GORILLAMILL-GEOMETRIES], [IND-MOLDMAKING-SUMITOMO-AL], [IND-PAT-DE8809699U1], [IND-PAT-US8286536] (기존 [ACA-MACHINERYS31] · [VEN-ANCA-IGRIND-CYCLES] 쪽 추가)
+
 ## [2026-12-15] 신규 — D6 평 엔드밀 T 시리즈 시뮬레이션 · ToolRoom 연동 v0.5.2
 
 컴퓨터2 챗 인계 2건(구글 드라이브 「cnc-wiki 인계 › 컴퓨터2」 `위키반영_인계_2026-12-14_T시리즈_CIM3D.md` · `위키반영_인계_2026-12-15_T6_연동v052_갱신1445.md`) 반영. 같은 날 `_이전본` 은 갱신본으로 대체돼 제외. T1 ~ T6 시험 파일 · T5b ↔ T6 시뮬레이션 시간 · CIM3D 단면 비교 · 2F T6 A/B 시험 연삭 확인표 · 연동 v0.3.2 ~ v0.5.2 와 보안 정정. 옮기며 갭 4,000 RPM(Ø121.586 → 25.47 m/s)이 사내 운용 상한 25 m/s 를 넘는 것을 병기(decisions 2026-12-14 (5) · (6) · 2026-12-15 (1) ~ (3)).
