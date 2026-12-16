@@ -1,3 +1,13 @@
+## 2026-12-16 (#2) 핸드오프 — 3기: 답 문장 공통 파일 · 붙여넣기 칸 B안 (Cowork)
+
+- 한 일: 12-14 보류 3건 승인(09:03) — ② 공통 파일 → ① B안 붙여넣기 칸 · ③ 영업팀 견적 톡과 따로(decisions 2026-12-16 (1))
+- 결과/산출물: `scripts/regrind_answer.py`(+ 시험 2 · 시험 자료) · 카톡 봇 `build_ship_json.py` · `kakao_skill.js` · `test_kakao_skill.mjs` · README · `erp/as_tracker_html.py` 붙여넣기 칸 · `erp/erp_gui.py` v2.2 「재연마 진행 문의」 탭 · `build_exe.bat` · `TricoERP.spec`(erp/ git 제외) · 시험판 `outputs/as_tracker_ask_test.html` · 코드 카드 `regrind-ask-tab-build-2026-12-16`
+- 미완·블로커: TricoERP exe 빌드 · 창 확인(코드 탭) · 사용설명서 v4 에 붙여넣기 칸 · 스냅숏이 12-09 판(as_tracker 정기 실행 ⏸)
+- 다음 단계 제안: 코드 탭 「코드 카드 진행해」 → Cowork 검산 → 설명서 v4 → 12-22 전 측정 집계
+- 검토: R4 주 · R5 — 통과 7(파이썬 시험 18 · JS ↔ 파이썬 160입력 차이 0 · 화면 jsdom 8 · 카톡 봇 시험 모두 · 뷰어 자료 읽기 · 찾기 함수 · py_compile · 실명 검사 0) · 확인 필요 1(뷰어 창 화면 — 코드 탭) · 통과 뒤 지적 0
+- 캘린더: 공구 날 각도 자료 정리 · 재연마 문의 답 문장 한곳으로 · 붙여넣기 칸
+- 챗으로 가져갈 질문: 없음
+
 ## 2026-12-16 (#1) 핸드오프 — Hook · 편심 여유면 출처 조사 (Cowork)
 
 - 한 일: 가볍게 시작 핸드오프 · 컴퓨터2 인계 남은 일 「Hook(반경 경사각) · 편심 여유면 요약」 출처 조사(ANCA iGrind 매뉴얼 사본 원문 · Machinery's Handbook 31판 화면 · OSG · MMC · WIDIA · 특허 — 영 · 일 · 독 · 한 검색)

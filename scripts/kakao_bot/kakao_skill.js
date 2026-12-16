@@ -8,7 +8,8 @@
  * 2026-12-11 사람별 권한(decisions 2026-12-11 (5)): 직원 = 견적 + 출하 전체(수주번호 · 거래처 코드) /
  *   승인 거래처 = env.CUSTOMERS(「user.id=코드1|코드2;user.id=코드」) — 견적 + 자기 거래처 코드 수주만 / 그 밖 = 등록 안내만.
  *   출하 자료(ship) = worker_entry 가 KV(SHIP, 키 orders)에서 읽어 넘김 — build_ship_json.py 가 만든 최소 칸
- *   {made, orders:[{so, code, date, stage, eta, late, out}]}(거래처 이름 · 품목 · 수량 · 금액 없음). 없으면 「2027년 1월부터」 안내.
+ *   {made, orders:[{so, code, date, stage, eta, late, out, ans, chk}]}(거래처 이름 · 품목 · 수량 · 금액 없음). 없으면 「2027년 1월부터」 안내.
+ *   2026-12-16: 출고 전 건은 ans(공통 답 문장 — scripts/regrind_answer.py)를 그대로 보여 줌. ans 가 없는 옛 자료는 예전 방식(decisions 2026-12-16 (1)).
  */
 const FOOT = '※ 공표 정가 기준 예상 금액(할인 적용 전 · 부가세 별도)이며 실제 견적은 담당자 확인 뒤 안내드립니다.';  // decisions 2026-12-10 (2)
 const MAX = 1000, FOLD = 500, MAX_LINES = 30, MAX_READ = 40;
@@ -196,6 +197,7 @@ const kd = d => (d ? `${+String(d).slice(5, 7)}월 ${+String(d).slice(8, 10)}일
 function shipLine(o) {
   let st;
   if (o.stage === '출고') st = `출고 ${md(o.out)}`;
+  else if (o.ans) st = `${o.stage} · ${o.ans}`;   // 2026-12-16 공통 답 문장(scripts/regrind_answer.py → build_ship_json.py) — 생산팀 확인 건은 「확인 뒤 안내드리겠습니다.」
   else if (o.eta) st = `${o.stage} · 예상 ${kd(o.eta)}` + (o.late ? ` (늦으면 ${kd(o.late)})` : '');
   else st = `${o.stage} · 예상 어려움 — 생산팀 확인`;
   return `· ${o.so} (접수 ${md(o.date)})\n   ${st}`;

@@ -9,7 +9,7 @@
 | `build_kakao_worker.py` | 시범판 견적 응답 도우미 html 의 정가 데이터 + 엔진 + 스킬을 `outputs/kakao_bot/` 로 묶음(git 제외) |
 | `test_kakao_skill.mjs` | 엔진 결과와 대조 · 말풍선 한도 · 명단 · 사람별 권한 · 출하 · 걸린 시간 |
 | `sync_users.py` | 엑셀 명단 `private_local/kakao_bot_명단.xlsx`(git 제외) → `ALLOWED_USERS` · `CUSTOMERS` 를 통째로 다시 올림(확인 화면 → y · `--dry-run` 확인만) |
-| `build_ship_json.py` | `erp/snapshot/as_tracker.json` → `outputs/kakao_bot/ship.json`(수주번호 · 거래처 코드 · 단계 · 예상일만) |
+| `build_ship_json.py` | `erp/snapshot/as_tracker.json` → `outputs/kakao_bot/ship.json`(수주번호 · 거래처 코드 · 단계 · 예상일 · 답 문장 `ans` · 생산팀 확인 `chk`만). 답 문장은 공통 파일 `scripts/regrind_answer.py`(2026-12-16, decisions 2026-12-16 (1)) — 진행 조회 화면 · TricoERP 뷰어와 같은 문장 |
 
 ## 시험
 

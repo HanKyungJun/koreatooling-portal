@@ -69,6 +69,11 @@ if (fs.existsSync(SP)) {
   ok(texts(handle(req('출하예상일', 'u-cust-A'), envR, ship)).every(s => s.length <= 1000), '출하 답 길이 한도');
   const forbidden = ['거래처', '수량', '품명'].filter(k => JSON.stringify(ship).includes(`"${k}"`));
   ok(!forbidden.length, `ship.json 에 이름 · 수량 칸 없음 ${forbidden}`);
+  // 2026-12-16 공통 답 문장(scripts/regrind_answer.py) — decisions 2026-12-16 (1)
+  const opn = ship.orders.filter(o => o.stage !== '출고');
+  ok(opn.every(o => typeof o.ans === 'string' && o.ans.endsWith('.')), 'ship.json 출고 전 건마다 공통 답 문장(ans)');
+  const ck = opn.find(o => o.chk); if (ck) ok(t2(ck.so, 'u-staff-1').includes('확인 뒤 안내드리겠습니다') && !t2(ck.so, 'u-staff-1').includes(' · 예상 '), '생산팀 확인 건 = 「확인 뒤 안내」(날짜 안 냄)');
+  const dt = opn.find(o => !o.chk && o.eta); if (dt) ok(t2(dt.so, 'u-staff-1').includes(dt.ans), '날짜 건 = 공통 문장 그대로');
   console.log('--- 거래처 A 출하예상일(코드만)'); console.log(texts(handle(req('출하예상일', 'u-cust-A'), envR, ship)).join('\n'));
 } else console.log('(ship.json 없음 — 출하 시험 건너뜀)');
 // 7) B안 고르기(2026-12-11, decisions 2026-12-11 (6)) — 버튼이 보인 값 그대로 확정되는지 · 한도

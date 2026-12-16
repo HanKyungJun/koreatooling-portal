@@ -540,3 +540,17 @@
   - 3번 「고르기 취소」 → 강조 1 · 일부 합계 80,150원 / 3줄로 고침 → 「판정하기를 다시 누르세요」 → 판정 · 같은 고르기 → 요약 「합계 93,950원」 · 답장 「예상 합계: 93,950원」
   - 375 px: 가로 스크롤 없음(375) · 카드 안 요소 화면 밖 0 · 버튼 2개씩 줄바꿈 · 콘솔 오류 0
 - 하지 말 것 지킴: 엔진 · `quote_helper_core.js` · 고르기 규칙 · 상태 이름 · 명세 · 답장 끝 문구 0 · 할인율 · 거래처 단가 0 · 몰 · 공개 웹 0 · 공유폴더 0 · 예약 작업 0 · git add / commit 0
+
+## 작업 카드 — regrind-ask-tab-build-2026-12-16
+
+- 담당: Claude Code
+- 상태: 대기
+- 목적: TricoERP 뷰어 v2.2(영업팀 「재연마 진행 문의」 탭)을 빌드해 창에서 동작을 확인하고, 재연마 진행 조회 화면의 붙여넣기 칸을 브라우저에서 확인한다(decisions 2026-12-16 (1))
+- 읽을 파일: `erp/erp_gui.py`(RegrindAskTab · load_as_tracker) · `scripts/regrind_answer.py` · `erp/build_exe.bat`(`--paths "..\scripts"` 추가됨)
+- 할 일:
+  1. PowerShell `cd D:\cnc-wiki\erp` → `.\build_exe.bat` → `dist\TricoERP.exe` 빌드(창 제목 v2.2). 공통 파일을 못 묶으면 탭 위에 「공통 규칙 파일을 못 찾음」이 뜬다
+  2. exe 실행 → 영업팀 「재연마 진행 문의」 탭: ① 자료 줄(as_tracker.json 경로 · 건수) ② 접수번호 10자리 붙여넣기 → 오른쪽 답 문장 ③ 거래처 코드 6자리 → 가운데 후보 → 고르기 → 답 문장 · 생산팀 확인 건은 빨간 사유 ④ 「9999999999」 → 「확인 뒤 안내드리겠습니다.」 + 화면에 없는 건 ⑤ 「답 문장 복사」 → 메모장에 붙여넣기 ⑥ 1280 × 760 창에서 배치 깨짐 없음. ERP 연결이 안 되는 곳에서도 이 탭은 열려야 함
+  3. `outputs\as_tracker_ask_test.html`(12-09 스냅숏으로 만든 시험판)을 브라우저로 열어 같은 ②~⑤ · 375 px 폭 · 콘솔 오류 0. 고칠 것이 있으면 화면 코드(erp_gui.py 탭 · as_tracker_html.py 화면)만 고침
+- 끝 기준: exe 빌드 성공 · 탭 ①~⑥ · html ②~⑤ + 375 px + 콘솔 0 — 결과를 이 카드 상태와 worklog 블록에
+- 결과 위치: 이 카드 상태 「마침」(또는 「막힘 — 이유」) · worklog.md 블록
+- 하지 말 것: `scripts/regrind_answer.py` 규칙 · 문장 바꾸기(바꿀 일이면 「막힘」으로 남김) · `as_tracker.py` · 예약 작업 · ERP 쓰기 · exe 를 공유 폴더 · 다른 PC 에 배포 · git add / commit
