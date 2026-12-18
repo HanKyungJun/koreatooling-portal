@@ -1718,7 +1718,9 @@ def upload_to_github():
     #   올라가 있던 것은 사람이 세션에서 함께 커밋했기 때문이며 자동 경로가 아니었다.
     #   ★ 폴더 통째로 add 하지 않고 xlsx 패턴으로 한정한다(pathspec 은 git 이 직접 해석).
     #     로그(run.log·generate.log)와 `_구버전_*` 는 .gitignore 대상임을 확인했다.
-    for _wiki_spec in ('wiki/reports/daily/*.xlsx', 'wiki/overview.md'):
+    # 2026-12-18: 일일보고 xlsx 는 공개 저장소에 올리지 않는다(생산량 · 작업지시 = 사내 자료, 포털에서 링크 안 함 —
+    #   decisions 2026-12-18 (4)). .gitignore 에도 넣음. 백업은 16:30 Drive 동기화(본인 드라이브 · 비공개).
+    for _wiki_spec in ('wiki/overview.md',):
         _c, _o, _e = run([git, 'add', '--', _wiki_spec])
         if _c != 0:
             _add_fail.append(_e)

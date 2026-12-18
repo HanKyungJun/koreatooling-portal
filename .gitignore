@@ -163,6 +163,10 @@ wiki/_private/
 # 사유: 원본과 동일한 xlsx가 저장소에 중복 적재되는 것을 막는다. 로컬에는 그대로 보존.
 wiki/reports/daily/_구버전_*/
 
+# 일일보고 xlsx — 공개 저장소에 올리지 않음 (2026-12-18, decisions 2026-12-18 (4))
+# 사유: 생산 수량 · 작업지시 번호 등 사내 자료. 포털 화면이 링크하지 않음. 백업은 16:30 Drive 동기화(비공개)
+wiki/reports/daily/*.xlsx
+
 # Claude Code worktree 잔재 (2026-09-01, .git/info/exclude 에서 이관)
 .claude/worktrees/
 

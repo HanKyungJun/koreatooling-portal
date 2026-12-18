@@ -3,7 +3,8 @@
 - 한 일: tasks 3기 줄 — Netlify · GitHub 요청 지움(D안 = 가이드라인 제4조 「본인 PC 실행」) · 부 담당 공석 지정(경준님) · 카톡 봇 회사 Netlify 이전 줄 추가 / 외부 올리기 승인 규칙(CLAUDE.md §15-1 · decisions 2026-12-18 (3)) / 올라가는 곳 목록
 - 결과/산출물: `wiki/_private/외부-업로드-목록.md`(git 제외 — 공개 GitHub · 사내 NAS · 본인 Drive 3폴더 · 개인 Cloudflare)
 - 미완·블로커: Drive 16:30 동기화를 부르는 예약 이름 · cnc-wiki-erp · cnc-wiki-auto 공유 상태 · Cloudflare KV 유무 — 확인 필요(목록에 표시)
-- 다음 단계 제안: 2027 휴무 공지 나오면 holidays.md 등재
+- 추가(11:5x): 일일보고 xlsx 공개 GitHub 올리기 멈춤 — `generate.py` add 대상에서 뺌 · `.gitignore` · decisions 2026-12-18 (4) · 추적 해제 175개는 경준님 PowerShell `git rm --cached`
+- 다음 단계 제안: 다음 16:00 실행 뒤 generate.log 에 xlsx add 없음 · 커밋에 xlsx 없음 확인 · 2027 휴무 공지 나오면 holidays.md 등재
 - 검토: R4 주 · R5 — 통과 3(실명원본 5개 PRIVATE · 자동 push 대상 = generate.py add 줄 · 목록 · 대응표 git 제외) · 확인 필요 3(위 미완) · 통과 뒤 지적 0
 - 캘린더: 재연마 문의 기록 중간 집계 · 카톡 견적 직원 할인가 · 외부 업로드 목록
 - 챗으로 가져갈 질문: 없음
