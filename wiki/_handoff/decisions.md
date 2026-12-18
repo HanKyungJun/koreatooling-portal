@@ -3,6 +3,29 @@
 > 무엇을(What), 왜(Why), 출처(Where)를 **시간 역순(최신이 맨 위)** 으로 기록합니다.
 > 챗에서 결정된 내용도 반드시 여기로 옮겨야 Code/Cowork가 따라옵니다.
 
+## 2026-12-18 (1): 코고툴 디자인 시스템 v4 — unslop 화면 점검 규칙 흡수 (스킬은 설치 안 함)
+
+- 결정: Claude 디자인 시스템 「COGO TOOL」에 unslop(heydamir) 규칙을 흡수한다. README 에 「화면 점검 목록」(금지 60개 중 59개 — 각진 그림 1개 제외) · 「화면 점검 순서」(방향 표 · 9단계 · 움직임 값) 절을 넣고 글쓰기 · 글꼴 · 아이콘 · 그 밖의 색 절을 보강, tokens.json v4(카탈로그 실측값은 그대로, 화면 사용 설명만 추가). 함께 정한 것: ① 느낌표는 새 화면 · 대외 문구에 쓰지 않음(카탈로그 재현만 원문) ② 조작 아이콘에 한해 lucide 16px · 선 1.5 ③ 화면에서 굵기 300 이상 · 국문 줄간격 1.5 이상(인쇄물은 원본) ④ 의미색은 미정 — 지연 · 이상은 굵은 글자로 구분, 색 값은 ERP 화면 만들 때. unslop 스킬 자체는 설치하지 않고 영상 · 이미지 생성 기능은 쓰지 않는다.
+- 근거: unslop 원본이 프로젝트에 좋은 체계가 있으면 값은 두고 쓰는 방식만 고치라고 하고(references/tokens.md), 한국어 규칙(references/cjk.md)이 9단계보다 우선 — 코고툴 = 값, unslop = 점검 순서 · 금지 목록으로 나누면 충돌이 적다. 시안 4장(제품 목록 · 재연마 대시보드 × 기존판 / 새판)으로 비교 후 승인. 검토한 대안: unslop 설치 + 지시로 덮어쓰기 — 기본값(둥근 모서리 · 그림자 · 강조색 규칙)과 매번 부딪히고, 영상에 제작자 크레딧이 들어가 「대외 자료 AI 표기 안 함」 방침과 어긋나 제외.
+  - 출처: heydamir/unslop — skills/unslop/SKILL.md · references/signs.md · tokens.md · cjk.md (GitHub, CC BY 4.0 — 디자인 시스템 README 에 출처 표시 1줄, 만든 화면 · 자료에는 표시 안 함)
+- 출처: 챗(Cowork) — 한경준님 승인 2026-12-18 09:03
+- 영향: 디자인 시스템 COGO TOOL README · tokens.json(v4) · design-system.json lastChange · 시안 캔버스 「코고툴 기존판 vs 새판 시안」 · 앞으로의 코고툴 화면(쇼핑몰 · ERP · 대시보드) 작업. 사내 보고서 · 발표(docx · pptx)는 영향 없음(「사내 보고·발표 문서」 절 그대로)
+
+## 2026-12-16 (3): ToolRoom 연동 v0.5.4 — CIM3D Window 화면 전환 · Cycle Time 버튼 허용, 옛 버전 파일 정리
+
+- 결정: CIM3D Window 메뉴 중 화면 전환 6개(3D · Measurement · Cross-Section · 3D Projections · 2D · Status)와 Cycle Time 창 「Calculate air time」 버튼을 허용한다. Network Information · License · Reset Window Layout, Cycle Time 창의 다른 버튼 · 숫자 입력은 막는다. ToolRoom연동 폴더의 v0.3.0 ~ v0.5.1 묶음 · 소스 · 서버 백업 16개는 지우지 않고 `_이전버전` 폴더로 옮긴다.
+- 근거: 단면 · 측정 화면이 Window 메뉴에 있어 단면 비교 때마다 경준님이 화면을 바꿔야 했음. Cycle Time 의 접촉 · 공중 시간 분리는 「Calculate air time」을 눌러야 나옴 [VEN-ANCA-CIM3D-UM2014] 11.4.3(제조사 기준 — 컴퓨터2 열람). 연삭 시간 단축 검토용. 컴퓨터2 실제 실행 확인 11:00(v0.5.4 표시 · Cycle Time 열기 · 「Calculate air time」 · Window/3D ↔ Cross-Section 정상)
+- 출처: 챗(컴퓨터2) → Cowork 반영 — 경준님 승인 2026-12-16 10:37
+- 영향: 컴퓨터2 `Claude outputs\ToolRoom연동\server\index.js` v0.5.4(이전본 index_v0.5.3_백업.js) · 안내 문서 14절 · `이전버전_정리.bat`(경준님 실행 — 옮기기만, 삭제 없음) · [[cadcam/ToolRoom-Claude-연동]] §3 · §3-1 · §6 · [[projects/D6-평엔드밀-T시리즈-시뮬레이션]] §3-1
+
+## 2026-12-16 (2): ToolRoom 연동 v0.5.3 — CIM3D 메뉴를 메뉴 번호로 실행 (허용 범위 그대로)
+
+- 결정: CIM3D 메뉴 실행을 「메뉴를 펼쳐 이름 찾기」에서 「Cimulator3D.exe 메뉴 표에서 읽은 번호를 창에 보내기(WM_COMMAND)」로 바꾼다. 허용은 2026-12-15 (1) 승인대로 Display · Analyse 만, File · Grind · Machine · Window · Help 는 막는다(Window 는 2026-12-16 (3) 에서 화면 전환 6개만 열림).
+- 근거: CIM3D 메뉴 줄은 프로그램이 직접 그리는 방식이라 v0.5.1 ~ v0.5.2 는 하위 항목을 못 읽어 메뉴 실행이 동작하지 않았음(12-16 「Analyse/Cycle Time」 시험 실패, 12-15 단면 화면도 경준님이 직접 엶). 메뉴 표(MENU 130) 135개 항목 번호를 프로그램 파일에서 읽음(실측 검증 · 정적 분석 — 컴퓨터2). MFC 프로그램이라 회색(비활성) 항목은 보내도 실행 안 됨.
+- 정정: 단면 화면 Cross-Section 은 Analyse 가 아니라 Window 메뉴 — 안내 문서 11절 고침 [VEN-ANCA-CIM3D-UM2014] 11.1.6(제조사 기준 — 컴퓨터2 열람)
+- 출처: 챗(컴퓨터2) → Cowork 반영
+- 영향: 컴퓨터2 `Claude outputs\ToolRoom연동\server\index.js`(v0.5.3), 이전본 index_v0.5.2_백업.js, 안내 문서 1 · 3 · 11 · 13절 · [[cadcam/ToolRoom-Claude-연동]] §3 · §6 · §7(「CIM3D 메뉴 펼친 항목 읽기」 해소)
+
 ## 2026-12-16 (1): 재연마 진행 문의 — 답 문장 공통 파일 · 사내 화면 붙여넣기 칸(B안) · 영업팀 견적 톡과 따로
 
 - 결정: ① 답 문장 · 생산팀 확인 판정 규칙을 `scripts/regrind_answer.py` 한 곳에 두고, 카톡 봇(`build_ship_json.py` → ship.json `ans` · `chk`) · 재연마 진행 조회 화면 · TricoERP 뷰어가 모두 불러 쓴다 ② 진행 조회 화면과 TricoERP 뷰어 v2.2 영업팀 「재연마 진행 문의」 탭에 붙여넣기 칸(B안 — 왼쪽 붙여넣기 · 오른쪽 답 문장 · 복사). 찾는 순서 = 접수번호 10자리 → A/S 요청번호 → 거래처 코드 6자리 → 거래처 이름 ③ 재연마 카톡 봇은 영업팀 견적 톡(「코리아툴링 자동견적」)과 **합치지 않고 따로** 운영 ④ 화면 자료로 알 수 있는 생산팀 확인 = 외주 단계 · 외주 품목 있음 · 지연 3일 넘음 · 출하 보류 · 정리 필요 · 예상 날짜 없음 · 화면에 없는 건 → 고객 문장은 「확인 뒤 안내드리겠습니다.」, 사유는 직원 화면에만
