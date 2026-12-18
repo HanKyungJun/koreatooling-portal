@@ -126,6 +126,33 @@ if (fs.existsSync(SP)) {
   ok(m.includes('4,600원') && m.includes('따로 보내면 버튼'), '여러 줄 = 후보 가격 · 고르기 안내');
   console.log(`B안: 후보 펼치기 ${nList}건 · 버튼 ${nBtn}개 확정 대조 · 소계 ${nEnd}건`);
 }
+// 8) 2026-12-18 직원 할인가 한 줄 — env.DISCOUNT_RATE(시험 값 0.6 · 0.85 — 실제 값과 무관, 실제 값은 Cloudflare 비밀 값에만)
+{
+  const { rateOf } = await import(pathToFileURL(path.join(OUT, 'kakao_skill.js')).href);
+  const W = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  ok(rateOf({DISCOUNT_RATE: '0.85'}) === 0.85 && rateOf({DISCOUNT_RATE: '.6'}) === 0.6, '율 읽기');
+  ['', 'x', '1', '0', '1.2', '85', '0.85a', '-0.5'].forEach(s => ok(rateOf({DISCOUNT_RATE: s}) === null, `잘못된 율 = 꺼짐: ${JSON.stringify(s)}`));
+  const exp = (p, r) => { const v = Math.round(p * r * 1000) / 1000; return Math.ceil(v / 10 - 1e-9) * 10; };   // 엑셀 ROUNDUP(p×r, -1) 를 다른 방법으로
+  for (const rate of ['0.6', '0.85']) {
+    const envD = { ALLOWED_USERS: 'u-staff-1', CUSTOMERS: 'u-cust=104275', DISCOUNT_RATE: rate }, R = Number(rate);
+    let nLine = 0;
+    for (const c of cases) {
+      const e = QH.quotePaste(c), t = texts(handle(req(c), envD)), all = t.join('\n');
+      ok(t[0].includes(FOOT) && t.length <= 3 && t.every(x => x.length <= 1000) && t[0].length <= 500, `할인 켬 — 고정 문구 · 길이: ${c}`);
+      const okL = e.lines.filter(l => l.status === 'OK' && l.price != null && l.qty != null && l.subtotal != null);
+      okL.forEach(l => { ok(l.subtotal === l.price * l.qty, `정가 소계 = 개당 × 수량: ${l.spec}`); ok(all.includes(`할인 ×${R} · 개당 ${W(exp(l.price, R))} = ${W(exp(l.price, R) * l.qty)}`), `할인 줄(×${R}): ${l.spec}`); nLine++; });
+      if (okL.length) ok(t[0].includes(`할인 ×${R} 합계 ${W(okL.reduce((s, l) => s + exp(l.price, R) * l.qty, 0))}`), `할인 합계(×${R}): ${c}`);
+      else ok(!t[0].includes('할인 ×'), `OK 줄 없으면 할인 합계 없음: ${c}`);
+      const tc = texts(handle(req(c, 'u-cust'), envD)).join('\n');   // 승인 거래처 — 할인가 없음
+      ok(!tc.includes('할인 ×') && !tc.includes(String(R)), `거래처에는 할인 안 보임: ${c}`);
+    }
+    const s = texts(handle(req('평 4날 10파이 초경 코팅'), envD))[0], ln = QH.priceLine('평 4날 10파이 초경 코팅', null, '');
+    ok(s.includes(`개당 ${W(ln.price)}\n할인 ×${R} 개당 ${W(exp(ln.price, R))}`), `한 줄 수량 고르기 = 할인 개당(×${R})`);
+    ok(!texts(handle(req('평 4날 10파이 초경 코팅'), envD) && handle(req('평 4날 10파이 초경 코팅', 'stranger'), envD)).join('').includes('할인'), '명단 밖 = 할인 없음');
+    console.log(`할인 ×${R}: 줄 ${nLine}개 대조`); if (rate === '0.85') { console.log('--- 직원 · 할인 켬 예'); console.log(texts(handle(req(cases[1]), envD)).join('\n')); console.log(s); }
+  }
+  ok(!texts(handle(req(cases[1]), env)).join('').includes('할인 ×'), '율 없음 = 할인 줄 없음(지금과 같음)');
+}
 // 5) 시간 — 한 줄 견적 100번 평균
 tt = performance.now(); for (let i = 0; i < 100; i++) handle(req(cases[1]), env); const tAvg = (performance.now() - tt) / 100;
 console.log(`\n엔진 읽기 ${tLoad.toFixed(1)} ms · 3줄 견적 평균 ${tAvg.toFixed(2)} ms · 45줄 ${tLong.toFixed(1)} ms`);

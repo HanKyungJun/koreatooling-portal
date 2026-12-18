@@ -1,6 +1,6 @@
 /* 카톡 봇 스킬 응답 — 견적(공표 정가) · 출하예상일(준비 중) (2026-12-11 Cowork)
  * 명세: wiki/projects/Claude-3기/카톡봇-견적-출하예상-명세.md · decisions 2026-12-11 (2)
- * 견적 판정은 견적 응답 도우미와 같은 엔진(QuoteHelper.quotePaste) — 새 계산 없음. 정가만(할인율 · 거래처 단가 없음).
+ * 견적 판정은 견적 응답 도우미와 같은 엔진(QuoteHelper.quotePaste) — 새 계산 없음. 정가 기준 — 직원에게만 고정 할인율 한 줄(2026-12-18, 아래), 거래처별 단가 없음.
  * 입력: 오픈빌더 스킬 요청 JSON(userRequest.utterance · userRequest.user.id) → 출력: 스킬 응답 JSON(version 2.0).
  * 한도(카카오 스킬 가이드): 출력 1 ~ 3개 · simpleText 1,000자(500자 넘으면 접힘) · quickReplies 10개 이하 · 5초 안 응답.
  * 2026-12-11 B안(decisions 2026-12-11 (6)): 한 줄 입력은 빠진 형상 · 직경을 버튼으로, 날수 · 코팅 후보는 가격과 함께 펼쳐 번호 버튼으로 — single()
@@ -10,6 +10,9 @@
  *   출하 자료(ship) = worker_entry 가 KV(SHIP, 키 orders)에서 읽어 넘김 — build_ship_json.py 가 만든 최소 칸
  *   {made, orders:[{so, code, date, stage, eta, late, out, ans, chk}]}(거래처 이름 · 품목 · 수량 · 금액 없음). 없으면 「2027년 1월부터」 안내.
  *   2026-12-16: 출고 전 건은 ans(공통 답 문장 — scripts/regrind_answer.py)를 그대로 보여 줌. ans 가 없는 옛 자료는 예전 방식(decisions 2026-12-16 (1)).
+ * 2026-12-18 할인가 한 줄(한경준님 요청): 직원에게만 「할인 ×율 개당 …」 한 줄을 더 보여 줌. 율은 env.DISCOUNT_RATE(Cloudflare 비밀 값 —
+ *   대외비라 코드 · 위키 · git 에 적지 않음). 0 초과 1 미만 숫자일 때만 켜짐. 개당 = 정가 × 율 10원 올림(ROUNDUP(정가×할인율, -1), CLAUDE.md §4-1),
+ *   소계 = 할인 개당 × 수량. 승인 거래처 · 명단 밖 사람에게는 절대 안 보임.
  */
 const FOOT = '※ 공표 정가 기준 예상 금액(할인 적용 전 · 부가세 별도)이며 실제 견적은 담당자 확인 뒤 안내드립니다.';  // decisions 2026-12-10 (2)
 const MAX = 1000, FOLD = 500, MAX_LINES = 30, MAX_READ = 40;
@@ -18,6 +21,12 @@ const QR = [['견적', '견적'], ['출하예상일', '출하예상일'], ['사�
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 const won = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
 const num = (i) => i < CIRC.length ? CIRC[i] : `(${i + 1})`;
+/* 2026-12-18 직원 할인가 — handle() 이 요청마다 정함(직원 + 율 있음일 때만, 그 밖 null). 동기 처리라 요청끼리 섞이지 않음 */
+let DR = null;
+function rateOf(env) { const s = String((env && env.DISCOUNT_RATE) || '').trim(); if (!/^0?\.\d{1,4}$/.test(s)) return null; const r = Number(s); return r > 0 && r < 1 ? r : null; }
+const dUnit = p => Math.ceil(p * Math.round(DR * 10000) / 100000) * 10;   // 정수 계산 — 부동소수 오차로 10원 더 올라가는 일 방지
+const dTag = () => `할인 ×${DR}`;
+const DFOOT = () => (DR ? `\n※ 할인가 = 사내 고정 할인율(×${DR}) · 10원 올림 — 직원 참고용` : '');
 
 const USAGE = [
   '재연마 견적 · 출하예상일 조회 (사내 시험판)',
@@ -44,6 +53,7 @@ function lineText(ln, i) {
   let body;
   if (ln.status === 'OK') {
     body = ln.subtotal != null ? `${ln.name} · 개당 ${won(ln.price)} = ${won(ln.subtotal)}` : `${ln.name} · 개당 ${won(ln.price)} (수량 확인 필요)`;
+    if (DR && ln.price != null) body += `\n   ${dTag()} · 개당 ${won(dUnit(ln.price))}` + (ln.qty != null && ln.subtotal != null ? ` = ${won(dUnit(ln.price) * ln.qty)}` : '');
   } else if (ln.status === '코팅 확인') {
     const QH = globalThis.QuoteHelper, why = (QH.missingText(ln) || '코팅 종류 확인 필요');
     const op = ln.options.filter(o => o.status === 'OK' && o.price != null), P = op.map(o => QH.nameParts(o.name));
@@ -133,7 +143,8 @@ function single(line, depth) {
   const ln = QH.priceLine(p.spec, q, '');
   if (ln.status === 'OK' && q == null && ln.price != null) {
     const note = /할증/.test(ln.src || '') ? `\n${ln.src}` : '';
-    return reply([`✔ ${ln.name}\n개당 ${won(ln.price)}${note}\n수량을 골라 주세요. 다른 수량은 「${canon(pq)} / 7」처럼 보내 주세요.\n\n${FOOT}`],
+    const dl = DR ? `\n${dTag()} 개당 ${won(dUnit(ln.price))}` : '';
+    return reply([`✔ ${ln.name}\n개당 ${won(ln.price)}${dl}${note}\n수량을 골라 주세요. 다른 수량은 「${canon(pq)} / 7」처럼 보내 주세요.\n\n${FOOT}${DFOOT()}`],
       QTYS.map(n => btn(`${n}개`, `${canon(pq)} / ${n}`)));
   }
   if (ln.status !== '코팅 확인') return null;
@@ -173,7 +184,9 @@ function quote(text, depth) {
   const tally = order.filter(s => cnt[s]).map(s => `${s} ${cnt[s]}`).join(' · ');
   const total = r.total == null ? '합계 없음 — OK 줄이 없습니다' : `합계 ${won(r.total)}${r.complete ? '' : ' (일부 합계 — OK 줄만)'}`;
   const hint = L.length > 1 && cnt['코팅 확인'] ? '\n⚠ 줄은 그 줄만 따로 보내면 버튼으로 고를 수 있습니다.' : '';
-  let first = `견적 ${L.length}줄 — ${tally}\n${total}${hint}\n\n${FOOT}`;
+  const okL = L.filter(l => l.status === 'OK' && l.price != null && l.qty != null && l.subtotal != null);
+  const dTotal = DR && r.total != null && okL.length ? `\n${dTag()} 합계 ${won(okL.reduce((s, l) => s + dUnit(l.price) * l.qty, 0))}${r.complete ? '' : ' (OK 줄만)'}` : '';
+  let first = `견적 ${L.length}줄 — ${tally}\n${total}${dTotal}${hint}\n\n${FOOT}${DFOOT()}`;
   if (first.length > FOLD) first = first.slice(0, FOLD);
   const parts = L.slice(0, MAX_LINES).map(lineText);
   const {bubbles, left} = pack(parts, 2);
@@ -221,6 +234,7 @@ function handle(body, env = {}, ship = null) {
   const allowed = String(env.ALLOWED_USERS || '').split(',').map(s => s.trim()).filter(Boolean);
   const staff = !!uid && allowed.indexOf(uid) >= 0;
   const codes = staff ? null : (customers(env)[uid] || null);
+  DR = staff ? rateOf(env) : null;   // 2026-12-18 할인가 — 직원만
   if (!staff && !codes) {
     return reply(['등록되지 않은 사용자입니다(사내 시험판).\n아래 번호를 관리자에게 보내 주세요.', uid || '(번호 없음)'], false);
   }
@@ -249,4 +263,4 @@ function handle(body, env = {}, ship = null) {
   return quote(text);
 }
 
-export { handle, USAGE, FOOT, customers, canon };
+export { handle, USAGE, FOOT, customers, canon, rateOf };

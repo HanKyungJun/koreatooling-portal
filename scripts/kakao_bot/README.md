@@ -27,7 +27,13 @@ node scripts/kakao_bot/test_kakao_skill.mjs
 5. 개발 채널에서 아무 말 → 「등록되지 않은 사용자」 + 번호 → 엑셀 명단에 한 줄 추가 → `python scripts\kakao_bot\sync_users.py`(2026-12-11~ — 손으로 `secret put` 하지 않음)
 6. 정가표가 바뀌면: 견적 응답 도우미를 다시 만든 뒤 1번 빌드 · 시험 → `npx wrangler deploy`
 
-⚠️ 주의: `SKILL_PATH` · `ALLOWED_USERS` 는 위키 · git 에 적지 않는다(Cloudflare 비밀 값에만).
+⚠️ 주의: `SKILL_PATH` · `ALLOWED_USERS` · `DISCOUNT_RATE` 는 위키 · git 에 적지 않는다(Cloudflare 비밀 값에만).
+
+## 직원 할인가 한 줄 (2026-12-18 — decisions 2026-12-18 (2))
+
+- `npx.cmd wrangler secret put DISCOUNT_RATE` — 값은 `0.xx` 꼴 0 과 1 사이 소수(대외비 — 실제 값은 여기 적지 않음). 넣으면 **직원에게만** 견적 줄 · 합계 · 수량 고르기 화면에 「할인 ×율 개당 … = …」 한 줄이 더 나온다
+- 개당 = 정가 × 율 **10원 올림**(ROUNDUP(정가×할인율, -1)) · 소계 = 할인 개당 × 수량. 승인 거래처 · 명단 밖에는 안 보임. 값이 없거나 잘못되면 지금처럼 정가만
+- 끄기: `npx.cmd wrangler secret delete DISCOUNT_RATE`
 
 ## 사람별 권한 · 출하(2026-12-11 — decisions 2026-12-11 (5), 2027-01 사용 시작 때)
 
