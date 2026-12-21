@@ -382,6 +382,7 @@
 - **[STD-ISO7200]** ISO 7200:2004 — *TPD — Data fields in title blocks and document headers*. 견본 https://cdn.standards.iteh.ai/samples/35446/ada1fb53a4c24991b955ed8061f2d394/ISO-7200-2004.pdf — 필수 칸: 소유자 · 식별번호(16자) · 발행일(10자) · 시트 번호(4자) / 선택: 개정 인덱스(2자) · 시트 수 · 언어.
 - **[VEN-ANCA-TOOLDRAFT]** American Machinist (2020-11-25). *ToolDraft — the ultimate drafting package for cutting tools*. https://www.americanmachinist.com/cad-and-cam/article/21148865/ · ANCA 팁 54 https://machines.anca.com/news/ancatooltiptuesday/april-2019/tip-54-create-tool-views — ToolRoom(2016 이후) · CIM3D(8.1 이후) 공구를 바로 2D 도면으로, GD&T · ISO 기호, 헬릭스 · 훅 · 여유각 치수, 단면 · 상세도, PDF · DXF 내보내기.
 - **[VEN-ANCA-CIM3D-V9]** ANCA e-Sharp (2025-02). *CIM3D V9 — comparison of Basic and Advanced versions*. https://machines.anca.com/e-sharp-news/february-2025/cim3d-v9-comparison-of-basic-and-advanced-versions — 비교표에서 Advanced 쪽에만 있는 것: 비 ANCA 3D 형식 저장 · 불러오기 · Send to ToolDraft · 다단 단면 · 측정 도구(Basic 쪽은 「간소화 화면」 외 설명 없음).
+- **[VEN-ANCA-CIM3D-UM2014]** ANCA Pty Ltd — *CIMulator3D 2014 User Manual* (`cim3d_en.pdf`, 영문, 120쪽, 2018-11-15). 컴퓨터2 설치본 `C:\Program Files (x86)\ANCA\CIMulator3D\Documentation\UserManual\cim3d_en.pdf`. 7.2 · 11.4.3 Cycle Time(접촉 · 공중 = Rapid + Gap 분리, 「Calculate air time」) · 7.3 · 11.4.4 Collisions · 11.1.6 Cross-Section(Window 메뉴) · 11.3.3 측정 프로브(Alt + 표면 이동, 클릭 · 끌기) · 사이클 타임은 예상값(실제와 약간 차이). ⚠️ 2026-12-16 컴퓨터2 세션 열람 전달 — 컴퓨터1 사본 없음 · 원문 미대조. 신뢰도: **제조사 기준**. → [[cadcam/ToolRoom-Claude-연동]] §3-1 · [[projects/D6-평엔드밀-T시리즈-시뮬레이션]] §3-1 (2026-12-16 등재)
 - **[VEN-SIEMENS-GTC2015]** Keinan, M. (2015-04-13). *Digital Cutting Tool Catalogs: ISO 13399 and GTC*. Siemens 블로그 https://blogs.sw.siemens.com/news/?p=266 — ISO 13399/GTC 로 속성 · 3D 모델 · 도면 교환, 3D 모델에 좌표계 · 절삭/비절삭 구역 표시 필요.
 - **[VEN-EZDXF-DIM]** ezdxf 1.4.5 문서. *Tutorial for Linear Dimensions* https://ezdxf.readthedocs.io/en/stable/tutorials/linear_dimension.html (+ radius · diameter 튜토리얼) — `render()` 필수 · `dimlfac` · 공차 `dimtol`/`dimtp`/`dimtm`(`set_tolerance()`) · 한계 치수 `set_limits()`.
 - **[VEN-FREECAD-TECHDRAW]** FreeCAD 문서. *TechDraw API* (미러 https://gitea.suzanne.soy/suzanne.soy/FreeCAD-Doc/src/branch/master/localwiki/TechDraw_API.html) — `findShapeOutline` · `writeDXFView` · `writeDXFPage` · `viewPartAsSvg`. 3D → 2D 투상 도면.
@@ -822,7 +823,7 @@
 ### Blender 3D 시각화 페이지 매핑 (2026-10-22 등재)
 
 - [[cadcam/Blender-3D-시각화-MCP-연동]] → [VEN-BLENDER-LAB-MCP] · [VEN-ANTHROPIC-BLENDER-CONNECTOR]
-- [[cadcam/ToolRoom-Claude-연동]] → [VEN-ANTHROPIC-CONNECTOR-UNLISTED] · [VEN-MCP-LOCAL-SERVERS]
+- [[cadcam/ToolRoom-Claude-연동]] → [VEN-ANTHROPIC-CONNECTOR-UNLISTED] · [VEN-MCP-LOCAL-SERVERS] · [VEN-ANCA-CIM3D-UM2014]
 - [[troubleshoot/장비-전원-갑자기-꺼짐]] → [VEN-MEGATEC-RUPS2000] · [VEN-PULS-UB10]
 
 ### CAD · 3D 프로그램 역할 정의 페이지 매핑 (2026-11-12 등재)
