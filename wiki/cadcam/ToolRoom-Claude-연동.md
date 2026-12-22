@@ -5,7 +5,7 @@ sources:
   - "[VEN-ANTHROPIC-CONNECTOR-UNLISTED]"
   - "[VEN-MCP-LOCAL-SERVERS]"
   - "[VEN-ANCA-CIM3D-UM2014]"
-updated: 2026-12-16
+updated: 2026-12-22
 ---
 
 # ANCA ToolRoom – Claude 연동 (로컬 MCP)
@@ -19,7 +19,7 @@ updated: 2026-12-16
 | 항목 | 값 | 신뢰도 |
 |------|-----|--------|
 | 설치 PC | 컴퓨터2 (ToolRoom 설치 PC, cnc-wiki 없음) | 실측 검증 |
-| 연동 서버 | `Claude outputs\ToolRoom연동\server\node.exe` + `index.js`, 서버 이름 `anca-toolroom`, v0.3.0(11-23) → v0.5.2(12-15) → **v0.5.4(2026-12-16)** | 실측 검증 (컴퓨터2 Cowork · 챗 — v0.5.4 실제 실행 12-16 11:00) |
+| 연동 서버 | `Claude outputs\ToolRoom연동\server\node.exe` + `index.js`, 서버 이름 `anca-toolroom`, v0.3.0(11-23) → v0.5.2(12-15) → v0.5.4(2026-12-16) → **v0.5.5(2026-12-22)** | 실측 검증 (컴퓨터2 Cowork · 챗 — v0.5.4 실제 실행 12-16 11:00 · v0.5.5 실제 실행 12-22 15:30 ~ 15:31) |
 | 설치 위치 | `E:\Program Files (x86)\ANCA\RN32.1-1\Claude outputs\ToolRoom연동\` (안내: `설치_및_사용_안내.md` §10 ~ 12-2) · 시험 공구 `…\RN32.1-1\toolroom\user\tools\_Claude\` (P: 연결 드라이브 기준 `P:\toolroom\…`) | 실측 검증 (2026-12-14 인계) |
 | CIM3D 설치 위치 | `C:\Program Files (x86)\ANCA\CIMulator3D\`(ToolRoom 폴더와 별도) · 설명서 `Documentation\UserManual\cim3d_en.pdf` = *CIMulator3D 2014 User Manual*(120쪽, 2018-11-15) [VEN-ANCA-CIM3D-UM2014] | 실측 검증 (2026-12-16 컴퓨터2) |
 | 등록 방식 | `claude_desktop_config.json`(Windows 기본 위치 `%APPDATA%\Claude\`)의 `mcpServers` 에 등록 | 제조사 기준 [VEN-MCP-LOCAL-SERVERS] |
@@ -33,7 +33,7 @@ updated: 2026-12-16
 - Claude 공식 문서: 조직이 확장을 끄면 설정에 Extensions 가 나타나지 않는다(*When extensions are turned off, Extensions doesn't appear in settings*) [VEN-ANTHROPIC-CONNECTOR-UNLISTED] — 제조사 기준.
 - 그래서 확장(.mcpb) 대신 로컬 MCP 서버를 설정 파일에 직접 등록했다 [VEN-MCP-LOCAL-SERVERS].
 
-## 3. 기능 (v0.3.0 → v0.5.4)
+## 3. 기능 (v0.3.0 → v0.5.5)
 
 | 기능 | 내용 | 비고 |
 |------|------|------|
@@ -45,6 +45,7 @@ updated: 2026-12-16
 | 정해진 화면 동작 (v0.5.x, 12-15) | iGrind: `_Claude` 의 .tom 열기 · 시뮬레이션 완료 대기 · 「CIM 3D」 버튼 / CIM3D: Display · Analyse 메뉴만, 「Sectioning Plane」 숫자 입력 · 버튼(Save/Load steps 제외) | 저장 · 값 수정 · 다른 버튼 · File/Grind/Machine 메뉴 막음 · v0.5.1 ~ v0.5.2 는 하위 메뉴를 못 읽어 메뉴 실행이 실제로는 안 됐음(→ v0.5.3) |
 | CIM3D 메뉴 번호 실행 (v0.5.3, 12-16) | 메뉴를 펼쳐 이름을 찾는 대신 `Cimulator3D.exe` 메뉴 표(MENU 130, 135개 항목)에서 읽은 번호를 창에 보냄(WM_COMMAND) | 허용 범위는 12-15 그대로(Display · Analyse). 회색 항목은 보내도 실행 안 됨 — decisions 2026-12-16 (2) |
 | Window 화면 전환 · Cycle Time (v0.5.4, 12-16) | Window 메뉴 화면 전환 6개(3D · Measurement · Cross-Section · 3D Projections · 2D · Status) · Cycle Time 창 「Calculate air time」 버튼 | Network Information · License · Reset Window Layout, Cycle Time 창 다른 버튼 · 숫자 입력 막음 — decisions 2026-12-16 (3) |
+| 충돌 검사 · 최소 돌출 · 1차 여유각 (v0.5.5, 12-22) | 「Collisions」 창 「Check collisions」 버튼 · 「Minimum Protrusion」 창 「Calculate」 버튼 누르기 · 새 파일의 외경 1차 여유각(`od_pri_fn`) 변경 | 두 창의 숫자 입력(Safety gap 등) · 다른 버튼 막음. 여유각은 단일값을 쓰는 파일만 · 0 초과 30° 이하 — decisions 2026-12-22 (12) |
 
 > 🔴 **보안 정정 (2026-12-15)** — CIM3D 메뉴 줄은 창 안쪽에 그려지는 메뉴라 v0.4.0 의 「메뉴 줄 막음」은 실제로 막지 못했다(사용한 적은 없음). v0.5.1 부터 화면 조작 도구가 메뉴 줄(작업 영역 맨 위 24 px)을 클릭하지 못하게 막았다 — decisions 2026-12-15 (1).
 
@@ -56,6 +57,7 @@ updated: 2026-12-16
 |---|---|---|
 | Analyse → Cycle Time | 오퍼레이션별 접촉 시간(Contact) · 공중 이동(Air = Rapid + Gap) 분리. 「Calculate air time」을 눌러야 Air 가 채워짐 — 연삭 시간 단축 검토용(사례: [[projects/D6-평엔드밀-T시리즈-시뮬레이션]] §3-1) | 제조사 기준 [VEN-ANCA-CIM3D-UM2014] 7.2 · 11.4.3 |
 | Analyse → Collisions | 휠 · 공구 · 장비 충돌 검사 | 제조사 기준 [VEN-ANCA-CIM3D-UM2014] 7.3 · 11.4.4 |
+| Analyse → Minimum Protrusion | 휠과 콜릿이 닿지 않는 최소 돌출 길이 계산(안전 거리 포함). 충돌 검사를 통과해도 틈이 작을 수 있어 함께 본다(사례: [[projects/D6-평엔드밀-T시리즈-시뮬레이션]] §4-7) | 제조사 기준 [VEN-ANCA-CIM3D-UM2014] 7.6 |
 | Window → Cross-Section | 단면 화면. ~~Analyse 메뉴~~ → **Window 메뉴**(2026-12-16 정정) | 제조사 기준 [VEN-ANCA-CIM3D-UM2014] 11.1.6 |
 | Cross-Section 측정 표 | **Alt 키를 누른 채** 표면 위로 프로브를 옮기고, 클릭 · 끌기로 거리 측정 — 12-14 「클릭만으로 측정 표가 안 채워짐」의 이유 | 제조사 기준 [VEN-ANCA-CIM3D-UM2014] 11.3.3 |
 
@@ -99,6 +101,7 @@ updated: 2026-12-16
 ### 5-3. 생성 기능으로 못 바꾸는 값 (2026-11-23 기준)
 
 - 0(ZERO) 저장값 · 함수형 값 · 선택형 값.
+- 예외(v0.5.5, 2026-12-22): 외경 1차 여유각 `od_pri_fn` 은 단일값일 때 변경 가능. `od_sec_fn` 등 다른 복합값은 그대로 막음. 콜릿 돌출 길이는 「1. Digitize EOT」 `overhang_length`(기존 기능으로 변경 가능).
 - 선택형(enum) 값은 .tom 본문 한 줄을 직접 고쳐 바꿨다 — 파일 잠김 없음 · 시뮬레이션 정상(T5b 갭 속도 방식 default → specify, T6 OD Finish Pri - Sec → Pri - Only, 2026-12-14 ~ 15 실측 검증). 기록: [[projects/D6-평엔드밀-T시리즈-시뮬레이션]]
 
 ### 5-4. 첫 생성본 — `4FCO_R05_T1.tom`
@@ -129,6 +132,7 @@ updated: 2026-12-16
 | v0.5.2 | 열기 창 「열기」 버튼 그림 찾아 누름 · CIM3D 메뉴 UI Automation · 입력 연결 뒤 창 전환 · 이전본 v0.5.1 · 0.5.0 · 0.4.0 _백업.js | 2026-12-15 |
 | v0.5.3 | CIM3D 메뉴를 메뉴 번호(WM_COMMAND)로 실행 · 안내 문서 1 · 3 · 11 · 13절(Cross-Section 메뉴 정정 · 측정 프로브 방법 · 쓸 만한 메뉴 표) · 이전본 index_v0.5.2_백업.js | 2026-12-16 |
 | v0.5.4 | Window 화면 전환 6개 · Cycle Time 「Calculate air time」 허용 · 안내 문서 14절 · 이전본 index_v0.5.3_백업.js · `anca-toolroom-0.5.3/0.5.4.mcpb` · 소스 zip | 2026-12-16 |
+| v0.5.5 | 「Check collisions」 · 「Calculate」 버튼 · `od_pri_fn` 변경 · 안내 문서 15절 · 이전본 index_v0.5.4_백업.js · `anca-toolroom-0.5.5.mcpb` · 소스 zip | 2026-12-22 |
 
 - 옛 버전 정리(2026-12-16 결정): ToolRoom연동 폴더의 v0.3.0 ~ v0.5.1 묶음 · 소스 · 서버 백업 16개를 `_이전버전` 폴더로 **옮긴다(삭제 없음)** — `이전버전_정리.bat` 경준님 실행 차례.
 
@@ -138,13 +142,14 @@ updated: 2026-12-16
 - ToolRoom 버전 표기: 컴퓨터2 「9.22 patch 60.15 / Build 682」 ↔ 위키의 장비 iGrind 「RN32.1-1」([[cadcam/원통연삭-넥-시험-AFCY-D3-2026-10-20]]) · 「사내 ToolRoom은 RN35」([[projects/ANCA-장비-투자-생산력강화-검토]]) — 같은 버전을 다르게 적은 것인지, PC마다 다른 것인지 미확인.
 - 생성 공구 `4FCO_R05_T1.tom` 실가공 결과.
 - ~~CIM3D 메뉴 펼친 항목 읽기 — UI Automation 으로 펼침 확인 안 됨(2026-12-15).~~ → 해소(2026-12-16): v0.5.3 메뉴 번호 방식으로 대체.
-- CIMulator3D 2014 User Manual 절 번호(7.2 · 7.3 · 11.1.6 · 11.3.3 · 11.4.3 · 11.4.4) — 컴퓨터2 열람 전달, 컴퓨터1 원문 미대조(사본 없음).
+- CIMulator3D 2014 User Manual 절 번호(7.2 · 7.3 · 7.6 · 11.1.6 · 11.3.3 · 11.4.3 · 11.4.4) — 컴퓨터2 열람 전달, 컴퓨터1 원문 미대조(사본 없음).
 
 ## 8. 변경 이력
 
 | 날짜 | 변경 | 사유 | 양산 적용 |
 |------|------|------|------|
 | 2026-11-23 | 신규 작성 | decisions 2026-11-23 (3) ~ (6) 을 위키 페이지로 | 해당 없음(생성 파일은 시험용) |
+| 2026-12-22 | v0.5.5 — 충돌 검사 · 최소 돌출 버튼 · 1차 여유각 변경 · §3-1 Minimum Protrusion · §5-3 예외 | 컴퓨터2 인계 12-22 2F_돌출37_여유각 — decisions 2026-12-22 (12) | 해당 없음 |
 | 2026-12-16 | v0.5.3 · v0.5.4 · CIM3D 설치 위치 · 설명서 · §3-1 쓸 만한 메뉴(Cross-Section = Window 메뉴 정정) · 옛 버전 정리 · 확인 필요 1건 해소 | 컴퓨터2 인계 12-16 연동v053_v054_최종2 — decisions 2026-12-16 (2) · (3) | 해당 없음 |
 | 2026-12-15 | v0.3.2 ~ v0.5.2 · 설치 위치 · 기능 · 보안 정정 · 선택형 값 직접 수정 추가(기존 v0.3.0 표기 보존) | 컴퓨터2 인계 12-14 · 12-15 — decisions 2026-12-14 (5) · 2026-12-15 (1) | 해당 없음 |
 
