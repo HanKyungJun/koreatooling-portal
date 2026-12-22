@@ -102,7 +102,7 @@ updated: 2026-12-22
 한경준님이 새 휴무일·휴가를 알려주면 아래 순서로 반영합니다.
 
 1. **이 파일(`holidays.md`)의 §1 또는 §2 표에 행 추가** — 날짜, 구분, 근거(공식 발표 vs 사내 공지)를 명시.
-2. **"Weekly Calendar Overview" 아티팩트 갱신** — `weekly-calendar-overview`의 `CO_EVENTS` 객체에
+2. **(2026-12-22~) claude.ai 아티팩트 「위클리 캘린더」 의 `CO_EVENTS`(개인 연차는 `LEAVE_DAYS`) 갱신** + 사본 `private_local/calendar/weekly-calendar-overview.html` 도 같이(decisions 2026-12-22 (3)). 아래는 옛 방식 — "Weekly Calendar Overview" 아티팩트 갱신 — `weekly-calendar-overview`의 `CO_EVENTS` 객체에
    `{t:"holiday", l:"..."}` 항목 추가 후 `update_artifact` 호출. (Google Calendar 커넥터 권한이 초기화되니
    사용자에게 재승인 안내 필요.)
 3. **`wiki/_handoff/decisions.md`에 ADR 기록** (신규 휴무일 지정처럼 결정 성격이 있는 경우) 또는
@@ -133,6 +133,12 @@ updated: 2026-12-22
   제헌절처럼 뒤늦게 재지정되는 사례 있었음). 연 1회 이상 재확인 권장.
 
 ## 6. 아티팩트 대조 기록
+
+### 2026-12-22 (Cowork) — 2027년 공휴일
+
+- 사본 `private_local/calendar/weekly-calendar-overview.html` `CO_EVENTS` 에 §1-A 24일 추가(백업 `.bak_20261222`) [실측 — 24일 · 요일 일치 · JS 문법 통과]
+- 🔴 **앱 화면(아티팩트)에는 아직 안 들어감** — 이 대화에는 앱 아티팩트를 고치는 도구가 없음. 구글 공휴일 캘린더 표시로 24일 중 23일은 보임(없는 날 = 2027-02-06 토). 다만 「보고서 누락」 판정은 `CO_EVENTS` 만 보므로 **2027-01-01 부터 평일 공휴일이 지난 뒤 「⚠️ 보고서 누락」 으로 표시됨**
+- ✅ 09:40 새 아티팩트 「위클리 캘린더」 로 옮기며 24일 넣음 — 시험(2027-02-15 기준) 공휴일 누락 표시 0일 [실측 — 모의 자료]. 위 오표시는 옛 앱 화면에만 남음
 
 ### 2026-10-12 (Cowork) — 첫 전수 대조
 
