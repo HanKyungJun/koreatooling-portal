@@ -509,6 +509,7 @@
 > 스킬과 "Weekly Calendar Overview" 아티팩트가 공통으로 참조.
 
 - **[IND-CASHLOGY-2026HOLIDAY]** 캐시로지 — *2026년 대한민국 공휴일*. https://cashlogy.kr/holidays (조회일: 2026-08-06). 2026년 법정공휴일·대체공휴일 전체 목록. 관공서 공휴일 규정 기반 집계. ⚠️ 2차 집계 사이트 — 정부 공식 발표와 상충 시 정부 발표 우선.
+- **[IND-KASA-2027CALENDAR]** 우주항공청(2026-06-29) — *2027년도 월력요항* 보도자료(대한민국 정책브리핑). https://www.korea.kr/briefing/pressReleaseView.do?newsId=156768474 (조회일: 2026-12-22). 일요일 말고 공휴일 24일 · 실질 72일. 전체 날짜 목록은 월력요항을 옮긴 글(https://wikidocs.net/blog/@mythos/34973/ · 보조)로 확인, 관보 원문은 미확인.
 
 ## 0-Q. 산업안전보건 — 작업환경측정 (2026-08-21 등재)
 
@@ -857,7 +858,7 @@
 
 | 위키 페이지 | 인용하는 출처 ID |
 |------------|----------------|
-| [[_handoff/holidays.md]] | [IND-CASHLOGY-2026HOLIDAY] |
+| [[_handoff/holidays.md]] | [IND-CASHLOGY-2026HOLIDAY], [IND-KASA-2027CALENDAR] |
 
 ### 연삭 휠 / 슈퍼아브레시브 (0-I 섹션) 페이지 매핑 (2026-05-18 등재)
 
