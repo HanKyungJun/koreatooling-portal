@@ -419,6 +419,7 @@
 
 - **[STD-ISO230-7]** ISO 230-7:2015 — *Test code for machine tools — Part 7: Geometric accuracy of axes of rotation*. International Organization for Standardization, Geneva. 회전 축 런아웃·TIR·축 방향 흔들림 측정 표준. [[런아웃-편심]] §3 허용 기준 인용.
 - **[VEN-BIGDAISHOWA-RUNOUT-2026]** BIG DAISHOWA (2026). *Combat Rising Carbide Costs with Better Tool Holders* (기술 블로그, 2026-03-13 갱신본). https://www.bigdaishowa.com/en/node/1652 — 런아웃 0.0005″(≈12.7 μm) TIR 에서 초경 엔드밀 수명 약 50% 감소 · 0.0001″(≈2.5 μm) 줄일 때마다 수명 약 10% 증가 · Ø10 4날 초경 엔드밀 시험에서 15.2 → 2.0 μm 로 줄여 절삭 길이 약 30% 증가(피삭재·홀더 조건 미기재). ⚠️ 홀더 제조사 마케팅 자료 — 경향 참고용. [[치수불량]] 런아웃 점검 항목 인용 (2026-10-12 등재)
+- **[VEN-LYNDEXNIKKEN-LN301]** Lyndex-Nikken — 툴프리셋터 모델 안내 전단(문서 번호 LN301_FL_v3, 제목 · 발행일 표기 없음, 확인일 2026-12-22). https://www.lyndexnikken.com/wp-content/uploads/2025/03/08-07-26_PresetterModelsFlyer_LN301_FL_v3.pdf — E356B X · Z 미세 조정 분해능 40 × 10⁻⁶ in(약 1 μm). 측정 정확도 · 반복 정밀도 · 런아웃 측정 기능은 적혀 있지 않음. [[measurements/D6-평엔드밀-2F-AB-시험연삭-기록표]] · [[런아웃-편심]] 에서 사용
 
 ### 엔드밀 가공면 무늬 · 런아웃 · 재연마 후 점검 (2026-12-01 등재, 확인일 2026-12-01)
 
