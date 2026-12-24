@@ -30,11 +30,12 @@ with open(os.path.join(OUT, 'engine.js'), 'w', encoding='utf-8') as f:
     f.write(pre)
 with open(os.path.join(OUT, 'worker.js'), 'w', encoding='utf-8') as f:
     f.write("import './engine.js';\n" + entry)
-shutil.copy2(os.path.join(HERE, 'kakao_skill.js'), os.path.join(OUT, 'kakao_skill.js'))
-# 2026-12-24: 이미 넣어 둔 KV 연결([[kv_namespaces]])은 다시 묶어도 남긴다 — 지우면 봇이 출하 자료를 못 읽음
+for js in ('kakao_skill.js', 'usage_log.js'):          # usage_log = 직원 사용 기록(2026-12-24 (12))
+    shutil.copy2(os.path.join(HERE, js), os.path.join(OUT, js))
+# 2026-12-24: 이미 넣어 둔 KV 연결([[kv_namespaces]]) · 사용 기록 저장소([[d1_databases]])는 다시 묶어도 남긴다 — 지우면 봇이 출하 자료를 못 읽음
 TOML = os.path.join(OUT, 'wrangler.toml')
 old = open(TOML, encoding='utf-8').read() if os.path.exists(TOML) else ''
-kv = ''.join(re.findall(r'\[\[kv_namespaces\]\][^\[]*', old)).strip()
+kv = '\n'.join(x.strip() for x in re.findall(r'\[\[(?:kv_namespaces|d1_databases)\]\][^\[]*', old))
 with open(TOML, 'w', encoding='utf-8') as f:
     f.write('name = "regrind-quote-bot"\nmain = "worker.js"\ncompatibility_date = "2026-12-01"\n'
             '# 비밀 값은 여기 쓰지 않음: npx wrangler secret put SKILL_PATH / ALLOWED_USERS\n' + (kv + '\n' if kv else ''))
