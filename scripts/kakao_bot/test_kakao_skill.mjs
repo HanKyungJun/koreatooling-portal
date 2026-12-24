@@ -11,7 +11,8 @@ const QH = globalThis.QuoteHelper;
 const env = { ALLOWED_USERS: 'u-staff-1,u-staff-2' };
 const req = (u, id = 'u-staff-1') => ({ userRequest: { utterance: u, user: { id, type: 'botUserKey' } } });
 let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('  ✖', m); } };
-const texts = r => r.template.outputs.map(o => o.simpleText.text);
+const cards = r => r.template.outputs.flatMap(o => o.listCard ? [o.listCard] : o.carousel ? o.carousel.items : []);
+const texts = r => r.template.outputs.map(o => o.simpleText ? o.simpleText.text : cards({ template: { outputs: [o] } }).flatMap(c => c.items.map(i => `[${i.title}] ${i.description}`)).join('\n'));
 
 // 1) 명단
 let r = handle(req('평 4날 10파이 초경 코팅 / 5', 'stranger'), env);
@@ -82,7 +83,7 @@ if (fs.existsSync(SP)) {
   const qr = r => r.template.quickReplies || [];
   const W = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   // 7-1 공구 아닌 말 → 형상 버튼, 금액 없음
-  for (const u of ['안녕', '강민툴링', 'https://pf.kakao.com/_bxhFxmX', '엔드밀 아무거나 / 1']) {
+  for (const u of ['나래툴링', 'https://pf.kakao.com/_bxhFxmX', '엔드밀 아무거나 / 1']) {
     const r = handle(req(u), env); ok(texts(r)[0].includes('형상을 골라') && qr(r).length === 9 && !texts(r)[0].includes('원\n'), `공구 아닌 말 = 형상 버튼: ${u}`);
   }
   // 7-2 「/」 없는 수량
@@ -152,6 +153,75 @@ if (fs.existsSync(SP)) {
     console.log(`할인 ×${R}: 줄 ${nLine}개 대조`); if (rate === '0.85') { console.log('--- 직원 · 할인 켬 예'); console.log(texts(handle(req(cases[1]), envD)).join('\n')); console.log(s); }
   }
   ok(!texts(handle(req(cases[1]), env)).join('').includes('할인 ×'), '율 없음 = 할인 줄 없음(지금과 같음)');
+}
+// 9) 2026-12-24 C안 현황판형 — 현황 · 목록 · 쪽 넘김 · 오래된 자료 · 권한
+{
+  const at = s => new Date(s + '+09:00'), NOW = at('2026-12-24T10:30:00');
+  const O = (so, code, date, stage, out, dl = 0) => ({ so, code, date, stage, out, dl, ans: '확인 뒤 안내드리겠습니다.', chk: true });
+  const S = { made: '2026-12-24 10:09', orders: [
+    O('2612010001', '100001', '2026-12-01', '출고', '2026-12-24'), O('2612010002', '100002', '2026-12-02', '출고', '2026-12-23'),
+    O('2612010003', '100001', '2026-12-03', '출고', '2026-12-21'), O('2612010004', '100002', '2026-12-04', '출고', '2026-12-20'),
+    O('2612240005', '100001', '2026-12-24', '접수', null), O('2612010006', '100002', '2026-12-05', '출고(일부)', '2026-12-24', 2),
+    ...Array.from({ length: 23 }, (_, i) => O(String(2611000100 + i), '100002', '2026-11-10', '작업 중', null, i < 12 ? i + 1 : 0)) ] };
+  const envB = { ALLOWED_USERS: 'u-staff-1', CUSTOMERS: 'u-cust=100001' };
+  const go = (u, id = 'u-staff-1', s = S, n = NOW) => handle(req(u, id), envB, s, n), T = (...a) => texts(go(...a)).join('\n'), Q = (...a) => go(...a).template.quickReplies;
+  let x = T('현황');
+  for (const w of ['오늘 출하 1건', '어제 출하 1건', '이번 주 출하 3건', '오늘 접수 1건', '미출하 25건', '지연 13건', '12-24 10:09 기준']) ok(x.includes(w), `현황: ${w}`);
+  ok(Q('현황').length === 6 && Q('현황').every(b => !texts(handle(req(b.messageText), envB, S, NOW))[0].includes('형상')), '현황 버튼 6개 = 모두 목록으로');
+  for (const [u, w] of [['오늘 출하 몇 건이야?', '오늘 출하 1건'], ['금일 출고', '오늘 출하 1건'], ['이번주 출하', '이번 주 출하 3건'], ['오늘 수주', '오늘 접수 1건'], ['미출고', '미출하 25건'], ['납기 지연', '지연 13건']]) ok(T(u).startsWith(w), `말 바꿔 묻기: ${u}`);
+  ok(T('지연').includes('[거래처 100002] 2611000111 · 12일 · 작업 중') && T('지연').indexOf('12일') < T('지연').indexOf('11일'), '지연 = 오래된 순');
+  const seen = new Set(); let u = '미출하', n = 0;
+  while (u && n++ < 9) { const r = go(u); (texts(r).join('\n').match(/\d{10}/g) || []).forEach(s => seen.add(s)); const b = r.template.quickReplies.find(b => b.label.startsWith('다음')); u = b && b.messageText; }
+  ok(n === 2 && seen.size === 25, `미출하 쪽 넘김 = 빠짐 · 겹침 없음(${n}쪽 ${seen.size}건)`); ok(T('미출하 99').includes('2/2쪽'), '없는 쪽 = 마지막 쪽');
+  x = T('현황', 'u-staff-1', S, at('2026-12-25T08:00:00')); ok(x.includes('오늘 출하 — 자료 없음') && x.includes('어제 출하 1건') && x.includes('아직 올라오지'), '어제 자료 = 오늘은 「자료 없음」');
+  x = T('현황', 'u-staff-1', S, at('2026-12-28T08:00:00')); ok(x.includes('어제 출하 — 자료 없음') && x.includes('이번 주 출하 0건'), '며칠 지난 자료 = 어제도 「자료 없음」');
+  ok(T('현황', 'u-staff-1', S, at('2026-12-24T00:10:00')).includes('오늘 출하 1건'), '자정 직후 한국 날짜');
+  for (const w of ['현황', '지연', '오늘 출하']) { x = T(w, 'u-cust'); ok(!x.includes('100002') && !/26110001|2612010002/.test(x) && !x.includes('재연마 현황'), `승인 거래처 = 자기 수주만: ${w}`); ok(T(w, 'stranger').startsWith('등록되지 않은'), `미등록 = 안내만: ${w}`); }
+  ok(T('현황', 'u-staff-1', null).includes('2027년 1월'), '자료 없음 = 준비 중'); ok(!JSON.stringify(Q('사용법', 'u-cust')).includes('현황') && JSON.stringify(Q('사용법')).includes('현황'), '「현황」 버튼 = 직원만');
+  ok(T('평 4날 10파이 초경 코팅 / 5').includes('36,000원'), '견적은 그대로'); ok(!T('오늘 출하 예정').startsWith('오늘 출하 1건'), '「예정」 질문 = 출하 건수로 답하지 않음(출하 예정 목록)');
+  // 목록 카드(decisions 2026-12-24 (3)) — 카카오 한도 · 누르면 그 수주 답
+  for (const w of ['오늘 출하', '이번 주 출하', '미출하', '미출하 2', '지연', '오늘 접수']) {
+    const r = go(w), c = cards(r), car = r.template.outputs.some(o => o.carousel);
+    ok(r.template.outputs.length <= 3 && c.length >= 1 && c.length <= 5 && c.every(v => v.header.title && v.items.length >= 1 && v.items.length <= (car ? 4 : 5)), `카드 한도: ${w} ${c.length}장`);
+    ok(c.flatMap(v => v.items).every(i => i.title && i.action === 'message' && T(i.messageText).includes(i.messageText) && T(i.messageText).includes(i.title) && T(i.messageText).includes('12-24 10:09 기준')), `누르면 그 수주 답: ${w}`);
+  }
+  x = T('2611000111'); ok(x.includes('단계: 작업 중\n지연: 12일(영업일)\n예상 출고: 생산팀 확인 필요') && x.includes('고객 답변용: 확인 뒤'), '직원 상세 = 지연 일수 · 확인 필요');
+  x = T('2612010001'); ok(x.includes('출고 끝 · 12-24') && !x.includes('고객 답변용') && !x.includes('지연'), '직원 상세 = 출고 끝');
+  x = T('2612010001', 'u-cust'); ok(!x.includes('고객 답변용') && x.startsWith('출하예상일'), '승인 거래처 답은 그대로'); ok(!T('2612240005', 'u-cust').includes('지연:'), '거래처에 지연 일수 안 보임');
+  ok(cards(go('어제 출하', 'u-staff-1', { ...S, orders: [] })).length === 0, '0건 = 카드 없이 글만');
+  // 말 알아듣기(2026-12-24) — 한경준님이 실제로 보낸 말 포함
+  {
+    const N = { made: S.made, orders: [ { ...S.orders[4], nm: '가온기공(안산)', eta: '2027-01-07', late: '2027-01-14', chk: false, ans: '1월 7일 출고 예정입니다.' }, { ...S.orders[0], nm: '가온기공(안산)' }, { ...S.orders[6], nm: '다라정밀' }, { ...S.orders[7], nm: '다라코팅' }, { ...S.orders[1], nm: '평화툴(주)' } ] };
+    const G = (u, id) => T(u, id || 'u-staff-1', N);
+    for (const w of ['취소', '초기화', '처음으로', '처음', '메뉴', '안녕']) ok(G(w).startsWith('무엇을 찾으세요') && !G(w).includes('형상'), `처음 화면: ${w}`);
+    for (const w of ['가온기공 납기 체크', '가온기공', '가온', '가온기공은 언제 나가', '가온기공납기', '가온기공 출하예상', '가온기공 현황']) { const v = G(w); ok(v.startsWith('가온기공(안산)\n출고 전 1건 · 최근 출고 1건') && v.includes('[수주 2612240005] 접수 · 예상 1월 7일'), `이름 찾기: ${w}`); }
+    ok(G('다라').startsWith('거래처 2곳') && G('다라').includes('[다라정밀]'), '이름 여러 곳'); ok(G('평화툴').startsWith('평화툴(주)'), '공구 말로 시작하는 이름');
+    ok(G('없는상사 납기').includes('못 찾았습니다') && !G('없는상사 납기').includes('형상'), '없는 이름 = 못 찾음 안내');
+    for (const w of ['출하예상', '출하 예정', '출하예상일', '납기 체크', '오늘 출하 예정']) ok(G(w).startsWith('출하 예정 1건'), `출하 예정: ${w}`);
+    ok(G('지연').startsWith('지연') && G('현황').startsWith('재연마 현황') && G('오늘 출하').startsWith('오늘 출하'), '목록 말은 이름보다 먼저 그대로');
+    for (const w of ['평 초경 코팅', '드릴']) ok(!G(w).includes('못 찾') && !G(w).includes('다라코팅'), `공구 말은 견적으로: ${w}`);
+    ok(G('평 4날 10파이 초경 코팅 / 5').includes('36,000원') && G('견적').includes('형상'), '견적 그대로');
+    for (const w of ['가온기공 납기 체크', '다라', '가온', '출하예상']) for (const id of ['u-cust', 'stranger']) ok(!/가온기공\(안산\)|다라정밀|다라코팅/.test(G(w, id)), `남에게 이름 안 보임: ${w} ${id}`);
+    ok(Q('사용법').length <= 10 && T('사용법').length <= 500, '사용법 500자 안');
+  }
+  // 거래처 이름 — 자료에 nm 이 있을 때만 · 직원 목록에서만
+  const SN = { ...S, orders: S.orders.map(o => ({ ...o, nm: o.code === '100001' ? '가나공구' : '다라정밀' })) };
+  ok(T('지연', 'u-staff-1', SN).includes('[다라정밀] 2611000111 · 12일 · 작업 중') && !T('지연', 'u-staff-1', SN).includes('100002'), '이름 자료 = 이름 먼저');
+  for (const w of ['현황', '지연', '출하예상일', '2612010002', '출하 100002']) for (const id of ['u-cust', 'stranger']) ok(!/다라정밀|가나공구/.test(T(w, id, SN)), `거래처 · 미등록에게 이름 안 보임: ${w} ${id}`);
+  const NP = path.join(OUT, 'ship_names.json');
+  if (fs.existsSync(NP)) { const s = JSON.parse(fs.readFileSync(NP, 'utf8')), n3 = at(s.made.replace(' ', 'T') + ':00'); for (const w of ['오늘 출하', '이번 주 출하', '미출하', '지연']) { const L = texts(go(w, 'u-staff-1', s, n3))[0]; ok(L.length <= 500, `이름 넣은 실제 목록 500자 안: ${w} ${L.length}자`); } }
+  // 실제 자료 — ship.json 답 = as_tracker.json 을 따로 센 값
+  const AT = path.join(ROOT, 'erp', 'snapshot', 'as_tracker.json');
+  if (fs.existsSync(SP) && fs.existsSync(AT)) {
+    const s = JSON.parse(fs.readFileSync(SP, 'utf8')), a = JSON.parse(fs.readFileSync(AT, 'utf8'));
+    if (s.made === a['만든시각_KST']) {
+      const L = a['수주'].filter(v => !v['보류'] && !v['정리필요']), day = s.made.slice(0, 10), n2 = at(s.made.replace(' ', 'T') + ':00');
+      x = T('현황', 'u-staff-1', s, n2); const E = { '오늘 출하': L.filter(v => v['단계'] === '출고' && v['출고일'] === day).length, '오늘 접수': L.filter(v => v['접수일'] === day).length, '미출하': L.filter(v => v['단계'] !== '출고').length, '지연': L.filter(v => v['지연']).length };
+      for (const k in E) ok(x.includes(`\n${k} ${E[k]}건`), `실제 자료 ${k} ${E[k]}건`);
+      for (const w of ['현황', '이번 주 출하', '미출하', '미출하 4', '지연']) { const r = go(w, 'u-staff-1', s, n2); ok(texts(r)[0].length <= 500 && r.template.quickReplies.length <= 10 && r.template.quickReplies.every(b => b.label.length <= 14), `한도(500자 · 버튼 10개): ${w}`); const c = cards(r); ok(c.length <= 5 && c.every(v => v.items.length <= 5), `실제 자료 카드 한도: ${w}`); }
+      console.log('--- 현황(실제 자료)'); console.log(x); console.log(T('지연', 'u-staff-1', s, n2));
+    } else console.log('(ship.json 과 as_tracker.json 시각이 달라 실제 자료 대조 건너뜀 — build_ship_json.py 다시)');
+  }
 }
 // 5) 시간 — 한 줄 견적 100번 평균
 tt = performance.now(); for (let i = 0; i < 100; i++) handle(req(cases[1]), env); const tAvg = (performance.now() - tt) / 100;

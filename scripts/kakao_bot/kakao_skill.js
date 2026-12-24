@@ -8,7 +8,7 @@
  * 2026-12-11 사람별 권한(decisions 2026-12-11 (5)): 직원 = 견적 + 출하 전체(수주번호 · 거래처 코드) /
  *   승인 거래처 = env.CUSTOMERS(「user.id=코드1|코드2;user.id=코드」) — 견적 + 자기 거래처 코드 수주만 / 그 밖 = 등록 안내만.
  *   출하 자료(ship) = worker_entry 가 KV(SHIP, 키 orders)에서 읽어 넘김 — build_ship_json.py 가 만든 최소 칸
- *   {made, orders:[{so, code, date, stage, eta, late, out, ans, chk}]}(거래처 이름 · 품목 · 수량 · 금액 없음). 없으면 「2027년 1월부터」 안내.
+ *   {made, orders:[{so, code, date, stage, eta, late, out, ans, chk, dl}]}(거래처 이름 · 품목 · 수량 · 금액 없음). 없으면 「2027년 1월부터」 안내.
  *   2026-12-16: 출고 전 건은 ans(공통 답 문장 — scripts/regrind_answer.py)를 그대로 보여 줌. ans 가 없는 옛 자료는 예전 방식(decisions 2026-12-16 (1)).
  * 2026-12-18 할인가 한 줄(한경준님 요청): 직원에게만 「할인 ×율 개당 …」 한 줄을 더 보여 줌. 율은 env.DISCOUNT_RATE(Cloudflare 비밀 값 —
  *   대외비라 코드 · 위키 · git 에 적지 않음). 0 초과 1 미만 숫자일 때만 켜짐. 개당 = 정가 × 율 10원 올림(ROUNDUP(정가×할인율, -1), CLAUDE.md §4-1),
@@ -23,6 +23,7 @@ const won = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '
 const num = (i) => i < CIRC.length ? CIRC[i] : `(${i + 1})`;
 /* 2026-12-18 직원 할인가 — handle() 이 요청마다 정함(직원 + 율 있음일 때만, 그 밖 null). 동기 처리라 요청끼리 섞이지 않음 */
 let DR = null;
+let STAFF = false;   // 2026-12-24 직원이면 아래 바로가기에 「현황」을 더함 — handle() 이 요청마다 정함
 function rateOf(env) { const s = String((env && env.DISCOUNT_RATE) || '').trim(); if (!/^0?\.\d{1,4}$/.test(s)) return null; const r = Number(s); return r > 0 && r < 1 ? r : null; }
 const dUnit = p => Math.ceil(p * Math.round(DR * 10000) / 100000) * 10;   // 정수 계산 — 부동소수 오차로 10원 더 올라가는 일 방지
 const dTag = () => `할인 ×${DR}`;
@@ -40,10 +41,33 @@ const USAGE = [
   '   (승인 거래처는 「출하예상일」만 누르면 보낸 제품 목록 · 2027년 1월 시작 예정)',
 ].join('\n');
 
+const HOME_QR = ['현황', '지연', '미출하', '출하 예정', '견적', '사용법'].map(t => ({label: t, action: 'message', messageText: t}));
+const USAGE_ST = [
+  '이렇게 물어보세요 (직원용)', '',
+  '■ 거래처 — 이름만 보내기', '예) ○○기공 · ○○기공 납기 체크', '',
+  '■ 수주번호 — 10자리', '예) 2612080075', '',
+  '■ 목록', '현황 · 오늘 출하 · 어제 출하 · 이번 주 출하 · 오늘 접수 · 미출하 · 지연 · 출하 예정', '',
+  '■ 견적 — 「규격 / 수량」', '예) 평 4날 10파이 초경 코팅 / 5', '',
+  '■ 처음 화면 — 처음으로 · 취소 · 메뉴'].join('\n');
+const HOME = '무엇을 찾으세요?\n거래처 이름이나 수주번호를 보내거나, 아래 버튼을 눌러 주세요.';
+const HOME_RE = /^(처음|처음으로|처음화면|취소|초기화|메뉴|홈|시작|그만|뒤로|리셋|종료|안녕|안녕하세요)$/;
+/* 2026-12-24 거래처 이름으로 찾기(직원만 · 자료에 nm 이 있을 때) — 숫자가 섞인 글은 규격 · 수주번호로 보고 여기서 안 찾음 */
+const normNm = s => String(s || '').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\s+/g, '').toLowerCase();
+const coreNm = s => normNm(s).replace(/_.*$/, '').replace(/\(.*?\)/g, '');
+const ASKW = /^(납기|출하|출고|예상|예정|체크|확인|조회|언제|진행|상황|상태|현황|지연|미출하|미출고|재연마|수주|접수|거래처|오늘|금일|어제|이번|이번주|금주|주|건|몇|좀|어디까지|됐|됐어|돼|되|나가|나가요|나와|나왔어|해줘|알려줘|보여줘|부탁|해|줘|일|은|는|이|가|요)+$/;
+const TOOLW = /^(평|볼|코너|드릴|리머|라핑|챔퍼|테이퍼|초경|하이스|hss|skd|일반|고경도|비코팅|코팅|일반코팅|고경도코팅|엔드밀|밑날|옆날|견적|단가|가격|아무거나)+$/i;
+function nameWords(text) { return String(text).split(/[\s,·?!.~]+/).map(normNm).filter(w => w.length >= 2 && !ASKW.test(w) && !TOOLW.test(w)); }
+function findNames(text, ship) {
+  const names = [...new Set(ship.orders.map(o => o.nm).filter(Boolean))], t = normNm(text);
+  const full = names.filter(n => coreNm(n).length >= 2 && t.includes(coreNm(n)));
+  if (full.length) { const mx = Math.max(...full.map(n => coreNm(n).length)); return full.filter(n => coreNm(n).length === mx); }
+  const ws = nameWords(text).map(w => [w, w.replace(/(은|는|이|가|꺼|거|납기|출하|현황)$/, '')]).map(a => a.filter(w => w.length >= 2));
+  return ws.length ? names.filter(n => ws.every(a => a.some(w => normNm(n).includes(w)))) : [];
+}
 function reply(texts, quick = true) {
   const outputs = texts.filter(Boolean).slice(0, 3).map(t => ({simpleText: {text: t.length > MAX ? t.slice(0, MAX - 1) + '…' : t}}));
   const template = {outputs};
-  if (quick) template.quickReplies = Array.isArray(quick) ? quick : QR;
+  if (quick) template.quickReplies = Array.isArray(quick) ? quick : (STAFF ? HOME_QR : QR);
   return {version: '2.0', template};
 }
 
@@ -225,21 +249,120 @@ function shipReply(ship, list, title) {
   if (left > 0) bubbles[bubbles.length - 1] += `\n\n… 나머지 ${left}건은 담당자에게 문의해 주세요.`;
   return reply([`${head}\n출고 전 ${open.length}건` + (done.length ? ` · 최근 출고 ${done.length}건` : ''), ...bubbles]);
 }
+/* 2026-12-24 직원용 수주 1건 — 지연 일수와 할 일을 먼저, 고객에게 보낼 문장은 따로. 서버에 올린 칸만 씀(새 칸 없음) */
+function staffDetail(ship, o) {
+  const L = [o.nm || `거래처 ${o.code}`, `수주 ${o.so} · 접수 ${md(o.date)}`, ''];
+  if (o.stage === '출고') L.push(`출고 끝 · ${md(o.out)}`);
+  else {
+    L.push(`단계: ${o.stage}`);
+    if (o.dl > 0) L.push(`지연: ${o.dl}일(영업일)`);
+    if (o.stage === '출고(일부)' && o.out) L.push(`일부 출고: ${md(o.out)}`);
+    L.push(o.chk || !o.eta ? '예상 출고: 생산팀 확인 필요' : `예상 출고: ${kd(o.eta)}` + (o.late && o.late !== o.eta ? ` (늦으면 ${kd(o.late)})` : ''));
+    if (o.ans) L.push('', `고객 답변용: ${o.ans}`);
+  }
+  return reply([`${L.join('\n')}\n\n${String(ship.made || '').replace(/^\d{4}-/, '')} 기준` + (o.stage === '출고' || o.chk || !o.eta ? '' : ' · 예상일은 참고값')]);
+}
+/* 거래처 이름 답 — 출고 전 모두(지연 먼저) + 최근 출고 5건 */
+function nameReply(ship, names) {
+  const mine = ship.orders.filter(o => names.includes(o.nm)), one = names.length === 1;
+  const open = mine.filter(o => o.stage !== '출고').sort((a, b) => (b.dl || 0) - (a.dl || 0) || String(a.date).localeCompare(String(b.date)));
+  const done = mine.filter(o => o.stage === '출고').sort(byText('out', -1)).slice(0, 5);
+  const all = [...open, ...done], show = all.slice(0, PAGE), late = open.filter(o => o.dl > 0).length;
+  const row = o => o.stage === '출고' ? `출고 ${md(o.out)}` : `${o.stage} · ` + (o.dl > 0 ? `지연 ${o.dl}일` : o.chk || !o.eta ? '생산팀 확인' : `예상 ${kd(o.eta)}`);
+  const title = one ? names[0] : `거래처 ${names.length}곳`;
+  const r = reply([`${title}\n출고 전 ${open.length}건` + (late ? ` (지연 ${late}건)` : '') + ` · 최근 출고 ${done.length}건` + (all.length > show.length ? `\n앞 ${show.length}건만 보입니다. 이름을 더 길게 보내 주세요.` : '')
+    + `\n${String(ship.made || '').replace(/^\d{4}-/, '')} 기준`]);
+  if (show.length) r.template.outputs.push(listCards({key: one ? '수주 목록' : '찾은 거래처', row, title: one ? o => `수주 ${o.so}` : null}, show));
+  return r;
+}
 const NOT_READY = '출하예상일 답변은 2027년 1월(재연마 진행 현황 자동 추적 사용 시작)부터 열 예정입니다. 지금은 견적만 됩니다.';
 
-function handle(body, env = {}, ship = null) {
+/* ── 2026-12-24 C안 「현황판형」(decisions 2026-12-24 (1) · (2)) — 직원만 ─────────────────
+ * 「현황」 = 여섯 가지 건수 + 버튼 · 「오늘 출하」 「지연」 등 = 목록 카드 20건씩(「지연 2」 = 다음 쪽). 상태는 서버에 두지 않음.
+ * 자료에 거래처 이름(nm)이 있으면 이름을 먼저, 없으면 코드(2026-12-24). 이름은 이 직원용 목록에서만 쓴다.
+ * 날짜는 한국 시간. 자료가 오늘 것이 아니면 「오늘」 건수는 0 이 아니라 「자료 없음」으로 — 0건과 헷갈리지 않게.
+ * 출하 = 수주 전체가 출고 끝난 건(일부 출고는 미출하) · 지연 일수 = 영업일(as_tracker 규칙). 승인 거래처는 자기 수주 목록만(전체 건수 안 보임). */
+const PAGE = 20;   // 2026-12-24 목록 카드(decisions 2026-12-24 (3)) — 카드 5장 × 4건
+/* 목록 카드 — 거래처(이름 또는 코드)를 제목 칸에. 글자 크기 · 굵기 지정은 카카오 스킬 응답에 없음 [VEN-KAKAO-SKILL-GUIDE].
+ * 한도(같은 문서): 카드 한 장 항목 5개 · 옆으로 넘기는 묶음(carousel) 안에서는 4개 · 묶음은 카드 5장 */
+function listCards(k, rows) {
+  const item = o => ({title: k.title ? k.title(o) : o.nm || `거래처 ${o.code}`, description: k.title ? k.row(o) : `${o.so} · ${k.row(o)}`, action: 'message', messageText: o.so});
+  if (rows.length <= 5) return {listCard: {header: {title: k.key}, items: rows.map(item)}};
+  const n = Math.ceil(rows.length / 4);
+  return {carousel: {type: 'listCard', items: Array.from({length: n}, (_, i) => ({header: {title: `${k.key} (${i + 1}/${n})`}, items: rows.slice(i * 4, i * 4 + 4).map(item)}))}};
+}
+const kstDay = (now, add = 0) => new Date(now.getTime() + (9 + 24 * add) * 3600000).toISOString().slice(0, 10);
+const byText = (k, dir = 1) => (a, b) => dir * String(a[k] || '').localeCompare(String(b[k] || '')) || String(a.so).localeCompare(String(b.so));
+const KINDS = [
+  {key: '오늘 출하', re: /^(오늘|금일)(출하|출고)/, need: 0, pick: (o, d) => o.stage === '출고' && o.out === d.today, sort: byText('date'), row: o => `접수 ${md(o.date)}`},
+  {key: '어제 출하', re: /^(어제|전일)(출하|출고)/, need: 1, pick: (o, d) => o.stage === '출고' && o.out === d.yday, sort: byText('date'), row: o => `접수 ${md(o.date)}`},
+  {key: '이번 주 출하', re: /^(이번주|금주)(출하|출고)/, need: 9, pick: (o, d) => o.stage === '출고' && o.out >= d.mon && o.out <= d.today, sort: byText('out', -1), row: o => `출고 ${md(o.out)}`},
+  {key: '오늘 접수', re: /^(오늘|금일)(접수|수주)/, need: 0, pick: (o, d) => o.date === d.today, sort: byText('so'), row: o => o.stage},
+  {key: '미출하', re: /^(미출하|미출고|출고전|출하전)/, need: 9, note: '접수 오래된 순', pick: o => o.stage !== '출고', sort: byText('date'), row: o => `접수 ${md(o.date)} · ${o.stage}`},
+  {key: '지연', re: /^(납기)?지연/, need: 9, note: '오래된 순 · 영업일', pick: o => o.stage !== '출고' && o.dl > 0, sort: (a, b) => b.dl - a.dl || String(a.so).localeCompare(String(b.so)), row: o => `${o.dl}일 · ${o.stage}`},
+];
+const BOARD = KINDS.slice();
+KINDS.push({key: '출하 예정', re: /^(오늘|금일|이번주|금주)?(출하|출고|납기)?(예상|예정)(일|일자)?|^납기(일|체크|확인|조회)*$/, need: 9, note: '날짜 빠른 순 · 참고값', pick: o => o.stage !== '출고' && !o.chk && o.eta, sort: byText('eta'), row: o => `${kd(o.eta)} · ${o.stage}`});
+/* 질문 글 → {kind, page} 또는 null. 숫자(규격 · 수량)가 섞이거나 「예정 · 가능」을 묻는 글은 여기서 답하지 않음 */
+function askOf(text) {
+  if (/\n/.test(text) || text.length > 30) return null;
+  const m = text.match(/^(.*?)\s+(\d{1,2})$/), body = (m ? m[1] : text).replace(/[\s?!.~]/g, '');
+  if (/\d|가능/.test(body)) return null;
+  if (/예정|예상/.test(body)) { const e = KINDS[KINDS.length - 1]; return e.re.test(body) ? {kind: e, page: m ? Math.max(1, Number(m[2])) : 1} : null; }
+  if (/^(재연마)?(진행)?현황/.test(body)) return {kind: null, page: 1};
+  const kind = KINDS.find(k => k.re.test(body));
+  return kind ? {kind, page: m ? Math.max(1, Number(m[2])) : 1} : null;
+}
+function boardReply(ship, ask, now) {
+  const today = kstDay(now), wd = new Date(today + 'T00:00:00Z').getUTCDay();
+  const d = {today, yday: kstDay(now, -1), mon: kstDay(now, -((wd + 6) % 7))};
+  const made = String(ship.made || ''), mday = made.slice(0, 10);
+  const age = mday === today ? 0 : mday === d.yday ? 1 : 2;      // 0 오늘 자료 · 1 어제 자료 · 2 더 오래됨
+  const listOf = k => (age > k.need ? null : ship.orders.filter(o => k.pick(o, d)).sort(k.sort));
+  const stamp = `${made.replace(/^\d{4}-/, '')} 기준` + (age ? '\n⚠ 오늘 자료가 아직 올라오지 않았습니다.' : '');
+  const btns = skip => BOARD.filter(k => k !== skip).map(k => { const L = listOf(k); return btn(L ? `${k.key} ${L.length}` : k.key, k.key); });
+  if (!ask.kind) {
+    const rows = BOARD.map(k => { const L = listOf(k); return `${k.key} ${L ? L.length + '건' : '— 자료 없음'}`; });
+    return reply([`재연마 현황\n${rows.join('\n')}\n\n${stamp}`], btns(null));
+  }
+  const k = ask.kind, L = listOf(k);
+  if (!L) return reply([`${k.key} — 자료 없음\n\n${stamp}`], [btn('현황', '현황'), ...btns(k)]);
+  const pages = Math.max(1, Math.ceil(L.length / PAGE)), pg = Math.min(ask.page, pages);
+  const rows = L.slice((pg - 1) * PAGE, pg * PAGE);
+  const head = `${k.key} ${L.length}건` + (k.note && L.length ? ` (${k.note})` : '') + (pages > 1 ? ` — ${pg}/${pages}쪽` : '');
+  const left = L.length - pg * PAGE;
+  const more = left > 0 ? [btn(`다음 ${Math.min(PAGE, left)}건`, `${k.key} ${pg + 1}`)] : [];
+  const r = reply([`${head}\n${stamp}` + (rows.length ? '\n항목을 누르면 자세히 나옵니다.' : '')], [...more, btn('현황', '현황'), ...btns(k)]);
+  if (rows.length) r.template.outputs.push(listCards(k, rows));
+  return r;
+}
+
+function handle(body, env = {}, ship = null, now = new Date()) {
   const ur = (body && body.userRequest) || {};
   const text = String(ur.utterance || '').trim();
   const uid = String((ur.user && ur.user.id) || '');
   const allowed = String(env.ALLOWED_USERS || '').split(',').map(s => s.trim()).filter(Boolean);
   const staff = !!uid && allowed.indexOf(uid) >= 0;
   const codes = staff ? null : (customers(env)[uid] || null);
+  STAFF = staff;
   DR = staff ? rateOf(env) : null;   // 2026-12-18 할인가 — 직원만
   if (!staff && !codes) {
     return reply(['등록되지 않은 사용자입니다(사내 시험판).\n아래 번호를 관리자에게 보내 주세요.', uid || '(번호 없음)'], false);
   }
-  if (!text || /^(사용법|도움말|help|\?)$/i.test(text)) return reply([USAGE]);
+  if (!text || /^(사용법|도움말|help|\?)$/i.test(text)) return reply([staff ? USAGE_ST : USAGE]);
   if (/^견적$/.test(text)) return startMenu('');   // 2026-12-11 B안 — 예시 대신 형상 버튼
+  const hasShip = ship && Array.isArray(ship.orders);
+  if (staff && HOME_RE.test(text.replace(/[\s!.~]/g, ''))) return reply([HOME]);
+  if (staff && hasShip && !/[\d\n]/.test(text) && text.length <= 40) {
+    const nms = findNames(text, ship);
+    if (nms.length) return nameReply(ship, nms);
+  }
+  const ask = askOf(text);                       // 2026-12-24 C안 — 현황 · 목록
+  if (ask) {
+    if (!ship || !Array.isArray(ship.orders)) return reply([NOT_READY]);
+    if (staff) return boardReply(ship, ask, now);
+    return shipReply(ship, ship.orders.filter(o => codes.indexOf(String(o.code)) >= 0), '출하예상일 — 보내 주신 제품');
+  }
   const isShip = /^(출하예상일|출하)$/.test(text) || /^\d{10}$/.test(text) || /^출하\s+\S+/.test(text);
   if (isShip) {
     if (!ship || !Array.isArray(ship.orders)) return reply([NOT_READY]);
@@ -254,11 +377,19 @@ function handle(body, env = {}, ship = null) {
     }
     if (/^\d{10}$/.test(text)) {                   // 직원
       const one = O.filter(o => o.so === text);
-      return one.length ? shipReply(ship, one, `출하예상일 — 거래처 코드 ${one[0].code}`) : reply(['그 수주번호는 자료에 없습니다(최근 출고 · 출고 전 수주만 있음).']);
+      return one.length ? staffDetail(ship, one[0]) : reply(['그 수주번호는 자료에 없습니다(최근 출고 · 출고 전 수주만 있음).']);
     }
     const m = text.match(/^출하\s+(\d{6})$/);
     if (m) return shipReply(ship, O.filter(o => String(o.code) === m[1]), `출하예상일 — 거래처 코드 ${m[1]}`);
     return reply(['수주번호 10자리 또는 「출하 거래처코드(6자리)」로 보내 주세요.\n예) 2612080075 · 출하 104275']);
+  }
+  /* 직원이 규격이 하나도 없는 글을 보냄 → 견적으로 끌고 가지 않고 무엇을 할 수 있는지 안내(2026-12-24) */
+  if (staff && hasShip && !/[\d\n]/.test(text)) {
+    const q = globalThis.PriceLookup.parseQuery(text), w = nameWords(text);
+    if (w.length || (!q.shape && !q.coat)) {
+      const named = ship.orders.some(o => o.nm);
+      return reply([w.length && named ? `「${w.join(' ').slice(0, 30)}」 거래처를 못 찾았습니다.\n출고 전 수주와 최근 30일 출고만 찾습니다. 이름 일부만 보내도 됩니다.` : `「${text.slice(0, 30)}」는 모르는 말입니다.\n${HOME}`]);
+    }
   }
   return quote(text);
 }
