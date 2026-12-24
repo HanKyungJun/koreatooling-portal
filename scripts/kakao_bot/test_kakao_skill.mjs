@@ -42,7 +42,7 @@ let tt = performance.now(); const tl = texts(handle(req(long), env)); const tLon
 ok(tl.length <= 3 && tl.every(x => x.length <= 1000), '긴 붙여넣기 한도'); ok(tl[tl.length - 1].includes('나머지'), '긴 붙여넣기 = 나머지 안내');
 // 4) 메뉴 · 출하
 ok(texts(handle(req('사용법'), env))[0].includes('규격 / 수량'), '사용법'); ok(texts(handle(req('2612080075'), env))[0].includes('2027년 1월'), '수주번호 = 준비 중 안내');
-ok(texts(handle(req('출하예상일'), env))[0].includes('2027년 1월'), '출하 버튼 = 준비 중'); ok(handle(req('견적'), env).template.quickReplies.length === 9, '「견적」 = 형상 버튼 9개(B안)');
+ok(texts(handle(req('출하예상일'), env))[0].includes('2027년 1월'), '출하 버튼 = 준비 중'); ok(handle(req('견적'), env).template.quickReplies.filter(b => b.label !== '취소').length === 9, '「견적」 = 형상 버튼 9개(B안)');
 // 6) 사람별 권한 · 출하(2026-12-11, decisions 2026-12-11 (5)) — ship.json(build_ship_json.py) 이 있을 때
 const fs = await import('node:fs');
 const SP = path.join(OUT, 'ship.json');
@@ -80,7 +80,7 @@ if (fs.existsSync(SP)) {
 // 7) B안 고르기(2026-12-11, decisions 2026-12-11 (6)) — 버튼이 보인 값 그대로 확정되는지 · 한도
 {
   const PL = globalThis.PriceLookup;
-  const qr = r => r.template.quickReplies || [];
+  const qr = r => (r.template.quickReplies || []).filter(b => b.label !== '취소');
   const W = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   // 7-1 공구 아닌 말 → 형상 버튼, 금액 없음
   for (const u of ['나래툴링', 'https://pf.kakao.com/_bxhFxmX', '엔드밀 아무거나 / 1']) {
@@ -164,7 +164,7 @@ if (fs.existsSync(SP)) {
     O('2612240005', '100001', '2026-12-24', '접수', null), O('2612010006', '100002', '2026-12-05', '출고(일부)', '2026-12-24', 2),
     ...Array.from({ length: 23 }, (_, i) => O(String(2611000100 + i), '100002', '2026-11-10', '작업 중', null, i < 12 ? i + 1 : 0)) ] };
   const envB = { ALLOWED_USERS: 'u-staff-1', CUSTOMERS: 'u-cust=100001' };
-  const go = (u, id = 'u-staff-1', s = S, n = NOW) => handle(req(u, id), envB, s, n), T = (...a) => texts(go(...a)).join('\n'), Q = (...a) => go(...a).template.quickReplies;
+  const go = (u, id = 'u-staff-1', s = S, n = NOW) => handle(req(u, id), envB, s, n), T = (...a) => texts(go(...a)).join('\n'), Q = (...a) => go(...a).template.quickReplies.filter(b => b.label !== '취소');
   let x = T('현황');
   for (const w of ['오늘 출하 1건', '어제 출하 1건', '이번 주 출하 3건', '오늘 접수 1건', '미출하 25건', '지연 13건', '12-24 10:09 기준']) ok(x.includes(w), `현황: ${w}`);
   ok(Q('현황').length === 6 && Q('현황').every(b => !texts(handle(req(b.messageText), envB, S, NOW))[0].includes('형상')), '현황 버튼 6개 = 모두 목록으로');
@@ -210,6 +210,73 @@ if (fs.existsSync(SP)) {
   for (const w of ['현황', '지연', '출하예상일', '2612010002', '출하 100002']) for (const id of ['u-cust', 'stranger']) ok(!/다라정밀|가나공구/.test(T(w, id, SN)), `거래처 · 미등록에게 이름 안 보임: ${w} ${id}`);
   const NP = path.join(OUT, 'ship_names.json');
   if (fs.existsSync(NP)) { const s = JSON.parse(fs.readFileSync(NP, 'utf8')), n3 = at(s.made.replace(' ', 'T') + ':00'); for (const w of ['오늘 출하', '이번 주 출하', '미출하', '지연']) { const L = texts(go(w, 'u-staff-1', s, n3))[0]; ok(L.length <= 500, `이름 넣은 실제 목록 500자 안: ${w} ${L.length}자`); } }
+  // 영업(decisions 2026-12-24 (5)) — 입구 선택 · 한꺼번에 찾기 · 취소 버튼
+  {
+    const V = (so, nm, date, due, st, q, o, out, rg = 0) => ({ so, code: '9', nm, date, due, st, q, o, out, rg });
+    const R = { made: S.made, orders: [{ ...S.orders[4], nm: '가온기공(주)', eta: null }, { ...S.orders[0], nm: '가온기공(주)' }, { ...S.orders[6], nm: '다라정밀' }] };
+    const SA = { made: '2026-12-24 11:30', orders: [
+      V('2612240077', '가온기공(주)', '2026-12-24', '2026-12-24', '등록', 5, 0, null), V('2612240089', '가온기공(주)', '2026-12-24', '2026-12-24', '완결', 2, 2, '2026-12-28'),
+      V('2612240088', '가온기공(주)', '2026-12-24', '2026-12-24', '완결', 6, 6, '2026-12-24', 1), V('2612100001', '마바상사', '2026-12-10', '2026-12-10', '진행', 10, 4, '2026-12-22'), V('2612230009', '사아 2호점', '2026-12-23', '2026-12-30', '진행', 9, 3, '2026-12-28'),
+      V('2612160010', '마바상사', '2026-12-16', '2026-12-16', '진행', 30, 30, '2026-12-16'), V('2612230002', '마바상사', '2026-12-23', '2026-12-23', '강제완결', 3, 0, null),
+      V('2612230003', '마바상사', '2026-12-23', '2026-12-23', '완결', 3, 3, '2026-12-23') ] };
+    const E = { ALLOWED_USERS: 'me', CUSTOMERS: 'cu=100001' }, H = (u, id = 'me', sa = SA, n = NOW) => handle(req(u, id), E, R, n, sa), X = (...a) => texts(H(...a)).join('\n'), B = (...a) => H(...a).template.quickReplies.map(b => b.label);
+    ok(X('취소').startsWith('무엇을 찾으세요') && B('취소').join() === '영업,재연마,현황,견적,사용법,취소', '처음 화면 = 영업 · 재연마 고르기');
+    let v = X('영업'); for (const w of ['영업 현황', '미출하 3건', '일주일 넘음 1건', '오늘 수주 2건', '오늘 출하 0건', '어제 출하 1건', '납품 예정 2건']) ok(v.includes(w), `영업 현황: ${w}`);
+    ok(B('영업').join() === '수주,출하,취소' && v.indexOf('■ 수주') < v.indexOf('■ 출하'), '영업 = 수주 · 출하 먼저');
+    ok(X('영업 수주').startsWith('영업 수주\n미출하 3건') && B('영업 수주').join() === '미출하 3,일주일 넘음 1,오늘 수주 2,출하,영업,취소' && X('영업 출하').startsWith('영업 출하\n오늘 출하') && !X('영업 출하').includes('미출하'), '수주 · 출하 안 목록');
+    ok(B('영업 미출하').includes('수주') && !B('영업 미출하').some(b => b.startsWith('오늘 출하')) && X('출하').startsWith('영업 출하') && X('수주').startsWith('영업 수주') && X('영업 주문 현황').startsWith('영업 수주'), '목록에서 돌아가기 · 짧게 치기');
+    for (const w of ['영업 미출하', '영업 안 나감', '영업 안나간 거', '영업 미출고']) ok(X(w).startsWith('영업 미출하 3건'), `미출하 말 바꿔 묻기: ${w}`);
+    ok(!/안 나감/.test(X('영업') + X('현황') + X('가온기공') + X('미출하') + X('사용법')) && X('미출하').startsWith('어느 쪽'), '화면 말 = 미출하로 통일');
+    ok(texts(H('내 번호'))[1] === 'me' && texts(H('내번호', 'me', null))[1] === 'me', '내 번호 = 보낸 사람 것');
+    ok(X('재연마').startsWith('재연마 현황') && B('재연마').includes('견적'), '재연마 메뉴 · 견적');
+    v = X('현황'); ok(v.startsWith('전체 현황') && v.includes('■ 영업\n미출하 3건') && v.includes('■ 재연마\n미출하 2건'), '현황 = 둘 다');
+    v = X('가온기공'); ok(v.startsWith('가온기공(주)\n영업: 미출하 1건 · 최근 출하 1건\n재연마: 미출하 1건 · 최근 출고 1건') && v.includes('[[영업] 2612240077] 0/5개 · 오늘 수주') && v.includes('[[재연마] 2612240005]') && v.includes('[[영업] 2612240089] 2/2개 · 12-28 예정') && v.includes('[[재연마] 2612010001] 출고 12-24') && !v.includes('2612240088'), 'A안 = 한 번에 모두(재연마 매출은 뺌)');
+    ok(['2612240077', '2612240005', '2612240089', '2612010001'].map(w => v.indexOf(w)).every((n, i, a) => n > 0 && (!i || n > a[i - 1])), 'A안 순서 = 안 나간 것 → 나간 것');
+    ok(X('영업 가온기공 납기 체크').includes('영업: 미출하 1건') && !X('영업 가온기공').includes('재연마:') && !X('재연마 가온').includes('영업:'), '구분 붙인 이름');
+    for (const b of H('가온기공').template.quickReplies.filter(b => /출[하고] \d/.test(b.label))) ok(/최근 출[하고] 1건/.test(X(b.messageText)), `최근 출하 버튼: ${b.label}`);
+    { const big1 = { made: SA.made, orders: Array.from({ length: 30 }, (_, i) => V(String(2612000200 + i), '마바상사', '2026-12-20', '2026-12-21', i < 5 ? '등록' : '완결', 1, i < 5 ? 0 : 1, i < 5 ? null : '2026-12-22')) }, r = H('마바상사', 'me', big1);
+      ok(cards(r).flatMap(c => c.items).length === 20 && texts(r)[0].includes('전체 30건 중 앞 20건') && r.template.quickReplies[0].label === '영업 출하 25' && X(r.template.quickReplies[0].messageText, 'me', big1).includes('최근 출하 25건'), '20건 넘으면 버튼으로 더 보기'); }
+    ok(X('마바상사 언제 나가').includes('영업: 미출하 1건 · 최근 출하 3건'), '다 나간 진행 · 강제완결 = 미출하 아님');
+    v = X('2612240077'); ok(v.includes('아직 안 나갔습니다') && v.includes('나간 수량: 0 / 5개') && !v.includes('지남'), '영업 상세 — 미출하 · 오늘 수주');
+    ok(X('2612240089').includes('납품 예정일: 12-28') && !X('2612240089').includes('다 나갔'), '미래 납품일 = 예정'); ok(X('2612100001').includes('일부만') && X('2612100001').includes('수주 뒤 14일 지남') && !X('2612100001').includes('납기'), '일부 · 며칠째');
+    ok(X('사아 2호점').startsWith('사아 2호점') && X('사아 2호점').includes('3/9개 · 12-28 예정 · 납기 12-30'), '숫자 든 이름 · 일부 납품 예정 · 다른 납기만 표시');
+    ok(X('2612240088').includes('재연마 매출') && X('2612240005').includes('단계: 접수') && X('2699999999').includes('자료에 없'), '번호 = 양쪽에서 찾기');
+    ok(X('지연').startsWith('어느 쪽') && X('지연').includes('영업 일주일 넘음 1건') && X('영업 지연').startsWith('영업 일주일 넘음 1건') && X('재연마 지연').startsWith('재연마 지연'), '구분 없는 말 = 고르기');
+    ok(X('평 4날 10파이 초경 코팅 / 5').includes('36,000원') && X('견적').includes('형상') && X('이번 주 출하').startsWith('재연마 이번 주'), '견적 · 재연마만 있는 말');
+    // 출하 전표(decisions 2026-12-24 (8))
+    const SH = { ...SA, orders: [...SA.orders, { ...V('26122400109', '자차공구', '2026-12-24', null, '출하', 4, 4, '2026-12-24'), x: 1 }], ships: [['26122400101', '2612240077', '2026-12-24', '안성', '택배(현불)', 2, 0], ['26122400102', '2612100001', '2026-12-24', '구로', '납품(오전)', 3, 1], ['26122400109', '', '2026-12-24', '안성', '방문', 4, 0], ['26122300103', '2612230003', '2026-12-23', '구로', '택배(현불)', 3, 0], ['26122300104', '2612100001', '2026-12-23', '안성', '택배(착불)', 1, 0]] };
+    const Y = (u, id = 'me') => X(u, id, SH);
+    v = Y('영업 오늘 출하'); ok(v.startsWith('영업 오늘 출하 3건\n납품 1 · 택배 1 · 방문 1\n창고 안성 2 · 구로 1\n(그중 직송 1)') && v.includes('[가온기공(주)] 2개 · 안성창고 · 택배(현불)') && v.includes('[자차공구] 4개 · 안성창고 · 방문') && v.includes('직송 납품(오전)'), '오늘 출하 = 전표 · 창고 · 운송');
+    ok(Y('영업').includes('오늘 출하 3건') && Y('영업').includes('어제 출하 2건') && Y('영업').includes('오늘 수주 2건'), '현황 건수 = 전표');
+    ok(Y('영업 오늘 출하 택배').startsWith('영업 오늘 출하 · 택배 1건') && Y('영업 어제 출하 안성').startsWith('영업 어제 출하 · 안성 1건') && Y('영업 오늘 출하 화물').includes('0건'), '골라 보기');
+    v = Y('2612100001'); ok(v.includes('출하 내역(최근 7일)\n· 12-24 3개 · 구로창고 · 직송 · 납품(오전)\n· 12-23 1개 · 안성창고 · 택배(착불)'), '한 주문 여러 번 출하');
+    ok(Y('2612240077').includes('전표 합 2개와 나간 수량 0개가 다릅니다') && !Y('2612100001').includes('전표 합') && !Y('2612230003').includes('전표 합'), '전표 합 > 납품량이면 확인 표시');
+    ok(Y('26122400101').includes('2612240077') && Y('26122400109').includes('영업 출하 26122400109') && Y('26122400109').includes('나갔습니다') && Y('29999999999').includes('자료에 없'), '출하번호 찾기');
+    ok(Y('자차공구').includes('4개 · 12-24 출하 · 방문') && Y('마바상사').includes('3/3개 · 12-23 출하 · 택배'), '이름 답에 운송방법');
+    for (const w of ['영업 오늘 출하', '26122400101', '자차공구']) for (const id of ['cu', 'st']) ok(!/안성|방문|4개|2612240077|영업 출하|영업 오늘 출하 \d/.test(Y(w, id).replace(w, '')), `남에게 출하 안 보임: ${w} ${id}`);
+    { const sn = new Set(); let fr = ['영업', '영업 오늘 출하', '영업 어제 출하', '마바상사', '26122400109']; for (let s = 0; s < 3; s++) { const nx = []; for (const w of fr) { if (sn.has(w)) continue; sn.add(w); const r = H(w, 'me', SH), q = r.template.quickReplies; ok(q.length <= 10 && q.at(-1).label === '취소' && q.every(b => b.label.length <= 14) && cards(r).length <= 5 && texts(r)[0].length <= 500 && !/undefined|NaN|null/.test(JSON.stringify(r)), `출하 화면 한도: ${w}`); q.forEach(b => nx.push(b.messageText)); cards(r).flatMap(c => c.items).forEach(i => nx.push(i.messageText)); } fr = nx; } }
+    // 작성자 · 품목코드(decisions 2026-12-24 (10)) — 시험 이름은 가상
+    { const IT = '\n2612100001\t김가상\t8\tP1|1|1;P2|1|1;P3|1|0;P4|1|0;P5|1|0;P6|1|0\n2612230003\t\t0\t\n2612240077\t홍길동\t2\tAB-10X20|3|0;CD 050|2|0\n';
+      const I = (u, id = 'me', it = IT) => { const r = handle(req(u, id), E, R, NOW, SH, it); return texts(r).join('\n'); };
+      v = I('2612240077'); ok(v.includes('수주 12-24\n작성자: 홍길동\n') && v.includes('품목코드 2종\n· AB-10X20 — 0/3개\n· CD 050 — 0/2개'), '상세 = 작성자 · 품목코드');
+      ok(I('2612100001').includes('품목코드 8종') && I('2612100001').includes('· 그 밖 2종'), '품목 많으면 줄임'); ok(!/작성자|품목코드|undefined/.test(I('2612230003')) && !/작성자|품목코드/.test(I('2612240077', 'me', null)), '없으면 줄 없음');
+      ok(I('영업 미출하').includes('[가온기공(주) · 홍길동] 2612240077 · 0/5개') && I('영업 오늘 출하').includes('[마바상사 · 김가상]') && I('영업 어제 출하').includes('[마바상사]'), '목록 제목에 작성자');
+      for (const w of ['2612240077', '영업 미출하', '가온기공']) for (const id of ['cu', 'st']) ok(!/홍길동|AB-10X20/.test(I(w, id)), `남에게 작성자 · 품목 안 보임: ${w} ${id}`); }
+    const many = { made: SA.made, orders: Array.from({ length: 45 }, (_, i) => V(String(2612000100 + i), '마바상사', '2026-12-01', '2026-12-02', '등록', 1, 0, null)) };
+    const got = new Set(); let u2 = '영업 미출하', c2 = 0; while (u2 && c2++ < 9) { const r = H(u2, 'me', many); cards(r).flatMap(c => c.items).forEach(i => got.add(i.messageText)); const b = r.template.quickReplies.find(b => b.label.startsWith('다음')); u2 = b && b.messageText; } ok(got.size === 45 && c2 === 3, '영업 쪽 넘김 빠짐 없음');
+    // 보이는 버튼 · 항목을 세 단계까지 모두 눌러 봄 — 맨 끝 = 취소 · 한도 · 깨진 답 없음
+    const seen2 = new Set(); let front = ['취소', '영업', '재연마', '현황', '견적', '사용법', '가온기공', '마바상사', '지연', '없는상사 납기', '2612240077', '2699999999', '평 4날 10파이 초경 코팅 / 5', '4날 10파이', '볼 10파이'];
+    for (let s = 0; s < 3; s++) { const nx = []; for (const w of front) { if (seen2.has(w)) continue; seen2.add(w); const r = H(w), q = r.template.quickReplies, c = cards(r);
+      ok(q && q.length <= 10 && q[q.length - 1].label === '취소' && q.filter(b => b.label === '취소').length === 1 && q.every(b => b.label.length <= 14), `맨 끝 취소 · 한도: ${w}`);
+      ok(r.template.outputs.length <= 3 && c.length <= 5 && texts(r)[0].length <= 500 && !/undefined|NaN|null/.test(JSON.stringify(r)), `답 한도: ${w}`);
+      q.forEach(b => nx.push(b.messageText)); c.flatMap(k => k.items).forEach(i => nx.push(i.messageText)); } front = nx; }
+    console.log(`영업: 버튼 · 항목 ${seen2.size}가지 눌러 봄`);
+    for (const w of ['영업', '가온기공', '2612240077', '현황', '영업 미출하']) for (const id of ['cu', 'st']) ok(!/2612240077|마바상사|가온기공\(주\)|영업 현황/.test(X(w, id)), `남에게 영업 자료 안 보임: ${w} ${id}`);
+    ok(X('영업', 'me', SA, at('2026-12-25T09:00:00')).includes('오늘 수주 — 자료 없음'), '영업 어제 자료');
+    ok(!B('취소', 'me', null).includes('영업') && B('취소', 'me', null).at(-1) === '취소' && X('지연', 'me', null).startsWith('지연'), '영업 자료 없으면 메뉴 숨김 · 예전대로');
+    const big = { made: SA.made, orders: Array.from({ length: 2500 }, (_, i) => V(String(2612000000 + i), `거래처${String.fromCharCode(0xAC00 + i % 330)}상사(주)`, '2026-12-20', '2026-12-24', i % 20 ? '완결' : '등록', 5, i % 20 ? 5 : 0, '2026-12-24')) }, js = JSON.stringify(big);
+    let q0 = performance.now(); for (let i = 0; i < 50; i++) JSON.parse(js); const pj = (performance.now() - q0) / 50; q0 = performance.now(); for (let i = 0; i < 50; i++) H(i % 2 ? '영업' : '거래처나상사', 'me', big); console.log(`영업 2,500건 ${js.length.toLocaleString()}자 — 읽기 ${pj.toFixed(1)} ms · 답 ${((performance.now() - q0) / 50).toFixed(1)} ms`);
+  }
   // 실제 자료 — ship.json 답 = as_tracker.json 을 따로 센 값
   const AT = path.join(ROOT, 'erp', 'snapshot', 'as_tracker.json');
   if (fs.existsSync(SP) && fs.existsSync(AT)) {

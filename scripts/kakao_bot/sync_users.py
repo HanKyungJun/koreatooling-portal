@@ -18,6 +18,8 @@ BOT = os.path.join(ROOT, 'outputs', 'kakao_bot')      # wrangler.toml 있는 곳
 KEY = re.compile(r'^[0-9A-Za-z_-]{20,80}$')           # 카톡 봇 사용자 번호(botUserKey, 최대 70자)
 CODE = re.compile(r'^\d{6}$')                          # 거래처 코드 6자리
 
+NOKEY = []
+
 def mask(k):
     return k[:6] + '…' + k[-4:]
 
@@ -40,7 +42,8 @@ def read(path):
         if use in ('X', 'N'):
             continue
         if not key:
-            continue                                   # 번호 아직 없음 — 건너뜀
+            NOKEY.append(f'{n}행 {name or kind}')        # 번호 아직 없음 — 빼고 올라가므로 알림(2026-12-24)
+            continue
         if not KEY.match(key):
             err.append(f'{n}행 카톡 번호 모양이 이상함(띄어쓰기 · 줄바꿈 · 글자 수 확인) — {name}'); continue
         if key in seen:
@@ -75,6 +78,9 @@ def main():
         print(f'    - {nm or "(이름 없음)"} {mask(k)} → 코드 {"|".join(cs)}')
     if err:
         print('\n⚠️ 고칠 곳(이 줄들은 빼고 올라감):'); [print('  ' + e) for e in err]
+    if NOKEY:
+        print('\n⚠️ 카톡 번호가 빈 줄 — 올리면 이 사람은 봇을 못 씁니다: ' + ' · '.join(NOKEY))
+        print('   (본인이 봇에 「내 번호」라고 보내면 번호가 나옵니다)')
     if not staff:
         sys.exit('\n직원 · 봇테스트가 0명 — 올리면 아무도 못 씀. 엑셀을 확인하세요.')
     allowed = ','.join(k for k, _, _ in staff)

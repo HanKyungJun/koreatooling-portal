@@ -42,6 +42,18 @@ const USAGE = [
 ].join('\n');
 
 const HOME_QR = ['현황', '지연', '미출하', '출하 예정', '견적', '사용법'].map(t => ({label: t, action: 'message', messageText: t}));
+const CANCEL = {label: '취소', action: 'message', messageText: '취소'};
+const HOME_QR2 = ['영업', '재연마', '현황', '견적', '사용법'].map(t => ({label: t, action: 'message', messageText: t}));
+const USAGE_ST2 = [
+  '이렇게 물어보세요 (직원용)', '',
+  '■ 거래처 이름 — 영업 · 재연마 한꺼번에', '예) ○○기공 · 영업 ○○기공', '',
+  '■ 수주번호 10자리 · 출하번호 11자리', '',
+  '■ 영업 수주 — 미출하 · 일주일 넘음 · 오늘 수주',
+  '■ 영업 출하 — 오늘 출하 · 어제 출하 · 납품 예정', '',
+  '■ 재연마 — 미출하 · 지연 · 오늘 접수 · 오늘 출하 · 이번 주 출하 · 출하 예정', '',
+  '■ 견적(재연마) — 예) 평 4날 10파이 초경 코팅 / 5', '',
+  '■ 취소 — 처음 화면으로'].join('\n');
+const HOME2 = '무엇을 찾으세요?\n영업 · 재연마를 고르거나, 거래처 이름 · 수주번호를 바로 보내 주세요.';
 const USAGE_ST = [
   '이렇게 물어보세요 (직원용)', '',
   '■ 거래처 — 이름만 보내기', '예) ○○기공 · ○○기공 납기 체크', '',
@@ -54,7 +66,7 @@ const HOME_RE = /^(처음|처음으로|처음화면|취소|초기화|메뉴|홈|
 /* 2026-12-24 거래처 이름으로 찾기(직원만 · 자료에 nm 이 있을 때) — 숫자가 섞인 글은 규격 · 수주번호로 보고 여기서 안 찾음 */
 const normNm = s => String(s || '').replace(/\(주\)|㈜|주식회사|\(유\)|유한회사|\s+/g, '').toLowerCase();
 const coreNm = s => normNm(s).replace(/_.*$/, '').replace(/\(.*?\)/g, '');
-const ASKW = /^(납기|출하|출고|예상|예정|체크|확인|조회|언제|진행|상황|상태|현황|지연|미출하|미출고|재연마|수주|접수|거래처|오늘|금일|어제|이번|이번주|금주|주|건|몇|좀|어디까지|됐|됐어|돼|되|나가|나가요|나와|나왔어|해줘|알려줘|보여줘|부탁|해|줘|일|은|는|이|가|요)+$/;
+const ASKW = /^(납기|출하|출고|예상|예정|체크|확인|조회|언제|진행|상황|상태|현황|지연|미출하|미출고|재연마|수주|접수|거래처|영업|주문|납품|안나감|안나간|안나갔어|언제나가|오늘|금일|어제|이번|이번주|금주|주|건|몇|좀|어디까지|됐|됐어|돼|되|나가|나가요|나와|나왔어|해줘|알려줘|보여줘|부탁|해|줘|일|은|는|이|가|요)+$/;
 const TOOLW = /^(평|볼|코너|드릴|리머|라핑|챔퍼|테이퍼|초경|하이스|hss|skd|일반|고경도|비코팅|코팅|일반코팅|고경도코팅|엔드밀|밑날|옆날|견적|단가|가격|아무거나)+$/i;
 function nameWords(text) { return String(text).split(/[\s,·?!.~]+/).map(normNm).filter(w => w.length >= 2 && !ASKW.test(w) && !TOOLW.test(w)); }
 function findNames(text, ship) {
@@ -67,7 +79,11 @@ function findNames(text, ship) {
 function reply(texts, quick = true) {
   const outputs = texts.filter(Boolean).slice(0, 3).map(t => ({simpleText: {text: t.length > MAX ? t.slice(0, MAX - 1) + '…' : t}}));
   const template = {outputs};
-  if (quick) template.quickReplies = Array.isArray(quick) ? quick : (STAFF ? HOME_QR : QR);
+  /* 직원 화면은 모든 버튼 줄의 맨 끝이 「취소」(→ 처음 화면). 카카오 한도 10개 [VEN-KAKAO-SKILL-GUIDE] (2026-12-24) */
+  if (quick) {
+    const q = Array.isArray(quick) ? quick : (STAFF ? (SALES ? HOME_QR2 : HOME_QR) : QR);
+    template.quickReplies = STAFF ? [...q.slice(0, 9), CANCEL] : q;
+  }
   return {version: '2.0', template};
 }
 
@@ -262,13 +278,14 @@ function staffDetail(ship, o) {
   }
   return reply([`${L.join('\n')}\n\n${String(ship.made || '').replace(/^\d{4}-/, '')} 기준` + (o.stage === '출고' || o.chk || !o.eta ? '' : ' · 예상일은 참고값')]);
 }
+const rRow = o => o.stage === '출고' ? `출고 ${md(o.out)}` : `${o.stage} · ` + (o.dl > 0 ? `지연 ${o.dl}일` : o.chk || !o.eta ? '생산팀 확인' : `예상 ${kd(o.eta)}`);
 /* 거래처 이름 답 — 출고 전 모두(지연 먼저) + 최근 출고 5건 */
 function nameReply(ship, names) {
   const mine = ship.orders.filter(o => names.includes(o.nm)), one = names.length === 1;
   const open = mine.filter(o => o.stage !== '출고').sort((a, b) => (b.dl || 0) - (a.dl || 0) || String(a.date).localeCompare(String(b.date)));
   const done = mine.filter(o => o.stage === '출고').sort(byText('out', -1)).slice(0, 5);
   const all = [...open, ...done], show = all.slice(0, PAGE), late = open.filter(o => o.dl > 0).length;
-  const row = o => o.stage === '출고' ? `출고 ${md(o.out)}` : `${o.stage} · ` + (o.dl > 0 ? `지연 ${o.dl}일` : o.chk || !o.eta ? '생산팀 확인' : `예상 ${kd(o.eta)}`);
+  const row = rRow;
   const title = one ? names[0] : `거래처 ${names.length}곳`;
   const r = reply([`${title}\n출고 전 ${open.length}건` + (late ? ` (지연 ${late}건)` : '') + ` · 최근 출고 ${done.length}건` + (all.length > show.length ? `\n앞 ${show.length}건만 보입니다. 이름을 더 길게 보내 주세요.` : '')
     + `\n${String(ship.made || '').replace(/^\d{4}-/, '')} 기준`]);
@@ -286,7 +303,7 @@ const PAGE = 20;   // 2026-12-24 목록 카드(decisions 2026-12-24 (3)) — 카
 /* 목록 카드 — 거래처(이름 또는 코드)를 제목 칸에. 글자 크기 · 굵기 지정은 카카오 스킬 응답에 없음 [VEN-KAKAO-SKILL-GUIDE].
  * 한도(같은 문서): 카드 한 장 항목 5개 · 옆으로 넘기는 묶음(carousel) 안에서는 4개 · 묶음은 카드 5장 */
 function listCards(k, rows) {
-  const item = o => ({title: k.title ? k.title(o) : o.nm || `거래처 ${o.code}`, description: k.title ? k.row(o) : `${o.so} · ${k.row(o)}`, action: 'message', messageText: o.so});
+  const item = o => ({title: k.title ? k.title(o) : o.nm || `거래처 ${o.code}`, description: k.title ? k.row(o) : `${o.so} · ${k.row(o)}`, action: 'message', messageText: k.so ? k.so(o) : o.so});
   if (rows.length <= 5) return {listCard: {header: {title: k.key}, items: rows.map(item)}};
   const n = Math.ceil(rows.length / 4);
   return {carousel: {type: 'listCard', items: Array.from({length: n}, (_, i) => ({header: {title: `${k.key} (${i + 1}/${n})`}, items: rows.slice(i * 4, i * 4 + 4).map(item)}))}};
@@ -313,31 +330,216 @@ function askOf(text) {
   const kind = KINDS.find(k => k.re.test(body));
   return kind ? {kind, page: m ? Math.max(1, Number(m[2])) : 1} : null;
 }
-function boardReply(ship, ask, now) {
+function boardReply(ship, ask, now, extra = []) {
+  const P = SALES ? '재연마 ' : '';   // 영업과 섞일 때만 버튼 · 제목에 구분을 붙임
   const today = kstDay(now), wd = new Date(today + 'T00:00:00Z').getUTCDay();
   const d = {today, yday: kstDay(now, -1), mon: kstDay(now, -((wd + 6) % 7))};
   const made = String(ship.made || ''), mday = made.slice(0, 10);
   const age = mday === today ? 0 : mday === d.yday ? 1 : 2;      // 0 오늘 자료 · 1 어제 자료 · 2 더 오래됨
   const listOf = k => (age > k.need ? null : ship.orders.filter(o => k.pick(o, d)).sort(k.sort));
   const stamp = `${made.replace(/^\d{4}-/, '')} 기준` + (age ? '\n⚠ 오늘 자료가 아직 올라오지 않았습니다.' : '');
-  const btns = skip => BOARD.filter(k => k !== skip).map(k => { const L = listOf(k); return btn(L ? `${k.key} ${L.length}` : k.key, k.key); });
+  const btns = skip => BOARD.filter(k => k !== skip).map(k => { const L = listOf(k); return btn(L ? `${k.key} ${L.length}` : k.key, P + k.key); });
   if (!ask.kind) {
     const rows = BOARD.map(k => { const L = listOf(k); return `${k.key} ${L ? L.length + '건' : '— 자료 없음'}`; });
-    return reply([`재연마 현황\n${rows.join('\n')}\n\n${stamp}`], btns(null));
+    return reply([`재연마 현황\n${rows.join('\n')}\n\n${stamp}`], [...btns(null), ...extra]);
   }
   const k = ask.kind, L = listOf(k);
-  if (!L) return reply([`${k.key} — 자료 없음\n\n${stamp}`], [btn('현황', '현황'), ...btns(k)]);
+  if (!L) return reply([`${P}${k.key} — 자료 없음\n\n${stamp}`], [btn('현황', P + '현황'), ...btns(k)]);
   const pages = Math.max(1, Math.ceil(L.length / PAGE)), pg = Math.min(ask.page, pages);
   const rows = L.slice((pg - 1) * PAGE, pg * PAGE);
-  const head = `${k.key} ${L.length}건` + (k.note && L.length ? ` (${k.note})` : '') + (pages > 1 ? ` — ${pg}/${pages}쪽` : '');
+  const head = `${P}${k.key} ${L.length}건` + (k.note && L.length ? ` (${k.note})` : '') + (pages > 1 ? ` — ${pg}/${pages}쪽` : '');
   const left = L.length - pg * PAGE;
-  const more = left > 0 ? [btn(`다음 ${Math.min(PAGE, left)}건`, `${k.key} ${pg + 1}`)] : [];
-  const r = reply([`${head}\n${stamp}` + (rows.length ? '\n항목을 누르면 자세히 나옵니다.' : '')], [...more, btn('현황', '현황'), ...btns(k)]);
+  const more = left > 0 ? [btn(`다음 ${Math.min(PAGE, left)}건`, `${P}${k.key} ${pg + 1}`)] : [];
+  const r = reply([`${head}\n${stamp}` + (rows.length ? '\n항목을 누르면 자세히 나옵니다.' : '')], [...more, btn('현황', P + '현황'), ...btns(k)]);
   if (rows.length) r.template.outputs.push(listCards(k, rows));
   return r;
 }
 
-function handle(body, env = {}, ship = null, now = new Date()) {
+/* ── 2026-12-24 영업 수주 — A안(한 번에 모두, decisions 2026-12-24 (6)) + 입구에서 영업 · 재연마 고르기(decisions 2026-12-24 (5)) ─────────────────
+ * 자료 = KV 키 sales(erp/sales_orders.py). 없으면 영업 메뉴를 숨기고 재연마만 예전처럼 동작.
+ * 봇은 앞에서 고른 것을 기억하지 않으므로 버튼이 「영업 미출하」 「재연마 지연」처럼 구분까지 함께 보낸다.
+ * 이름 · 수주번호를 바로 보내면 양쪽을 한꺼번에 찾는다. 구분 없이 「지연」만 보내면 양쪽 건수를 보여 주고 고르게 한다.
+ * 미출하 = 완결 · 강제완결이 아니고 납품량 < 수주량(상태만 믿지 않음). rg(재연마 매출)는 영업 건수에서 뺀다. */
+let SALES = null;
+const sOpen = o => o.st !== '완결' && o.st !== '강제완결' && o.o < o.q;
+/* 납기 칸은 수주일과 같게 자동으로 들어가 있어(안 나간 255건 모두, 12-24 실측) 쓰지 않는다 → 수주 뒤 며칠째인지로 보여 준다. 납기가 다르면 그때만 표시 */
+const OLD_DAYS = 7;
+const ageDays = (o, d) => Math.round((Date.parse(d.today) - Date.parse(o.date)) / 86400000);
+const dueTxt = o => (o.due && o.due !== o.date ? ` · 납기 ${md(o.due)}` : '');
+/* 출하 전표(2026-12-24, 출하 등록 lem120_g00) — [출하번호, 수주번호, 출하일자, 창고, 운송방법, 수량, 직송]. 할인 · 반품 · 재연마 매출은 자료에서 빠져 있음 */
+const shipsOf = () => (Array.isArray(SALES.ships) ? SALES.ships : null);
+const shBy = so => (shipsOf() || []).filter(x => (x[1] || x[0]) === so).sort((a, b) => b[2].localeCompare(a[2]));
+const trShort = t => String(t || '').replace(/\(.*\)/, '');
+const howOf = so => { const t = [...new Set(shBy(so).map(x => (x[6] ? '직송 ' : '') + trShort(x[4])).filter(x => x.trim()))]; return t.length ? ` · ${t[0]}${t.length > 1 ? ' 등' : ''}` : ''; };
+const SFILT = ['납품', '택배', '방문', '화물', '직송', '안성', '구로'];
+const inFilt = (x, f) => (f === '직송' ? !!x[6] : x[3] === f || trShort(x[4]) === f);
+/* 작성자 · 품목코드(2026-12-24, decisions (10)) — sales_items.txt 에서 그 수주 한 줄만 찾음(전체를 풀지 않아 CPU 를 거의 안 씀) */
+let ITEMS = null;
+function itemOf(so) {
+  if (!ITEMS) return null;
+  /* 수주번호 순으로 정렬된 글이라 반씩 좁혀 찾음 */
+  let lo = 0, hi = ITEMS.length - 1, i = -1; const key = String(so);
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1, st = ITEMS.lastIndexOf('\n', mid), tb = ITEMS.indexOf('\t', st + 1);
+    if (tb < 0) { hi = st; continue; }
+    const cur = ITEMS.slice(st + 1, tb);
+    if (cur === key) { i = st; break; }
+    if (cur < key) { const nx = ITEMS.indexOf('\n', mid + 1); if (nx < 0) break; lo = nx; } else hi = st;
+  }
+  if (i < 0) return null;
+  const e = ITEMS.indexOf('\n', i + 1), [, who, n, list] = ITEMS.slice(i + 1, e < 0 ? undefined : e).split('\t');
+  return {who, n: Number(n) || 0, list: (list || '').split(';').filter(Boolean).map(v => v.split('|'))};
+}
+const withWho = (nm, so) => { const w = (itemOf(so) || {}).who; return w ? `${nm} · ${w}` : nm; };
+const sList = () => SALES.orders.filter(o => !o.rg);
+/* 카드 설명은 PC 카톡에서 30자쯤 넘으면 「…」로 잘림(12-24 화면 실측) — 수주번호까지 붙으니 짧게 */
+function sRow(o, d) {
+  const n = `${o.o}/${o.q}개`;
+  if (sOpen(o)) return `${n} · ` + (o.o > 0 && o.out > d.today ? `${md(o.out)} 예정` : ageDays(o, d) > 0 ? `${ageDays(o, d)}일 지남` : '오늘 수주') + dueTxt(o);
+  return `${o.x ? `${o.o}개` : n} · ` + (!o.out ? o.st : (o.out > d.today ? `${md(o.out)} 예정` : `${md(o.out)} 출하`) + howOf(o.so));
+}
+const SKINDS = [
+  {key: '미출하', re: /^(안나감|안나간|안나갔|미출하|미출고|미납|출고전|출하전)/, need: 9, note: '최근 수주부터', pick: o => sOpen(o), sort: byText('date', -1)},
+  {key: '일주일 넘음', re: /^(일주일|오래|납기지남|납기지난|납기지연|지연)/, need: 9, note: '미출하 · 오래된 순', pick: (o, d) => sOpen(o) && ageDays(o, d) > OLD_DAYS, sort: byText('date')},
+  {key: '오늘 수주', re: /^(오늘|금일)(수주|접수|주문)/, need: 0, pick: (o, d) => o.date === d.today && !o.x, sort: byText('so')},
+  {key: '오늘 출하', day: 'today', re: /^(오늘|금일)(출하|출고|납품)(?!예)/, need: 0, pick: (o, d) => o.o > 0 && o.out === d.today, sort: byText('so')},
+  {key: '어제 출하', day: 'yday', re: /^(어제|전일)(출하|출고|납품)/, need: 1, pick: (o, d) => o.o > 0 && o.out === d.yday, sort: byText('so')},
+  {key: '납품 예정', re: /^(오늘|금일|이번주|금주)?(납품|출하|출고|납기)?(예정|예상)/, need: 9, note: '날짜 빠른 순', pick: (o, d) => o.o > 0 && !!o.out && o.out > d.today, sort: byText('out')},
+];
+/* 재연마 목록 이름 → 같은 뜻의 영업 목록 이름 */
+const PAIR = {'미출하': '미출하', '지연': '일주일 넘음', '오늘 접수': '오늘 수주', '오늘 출하': '오늘 출하', '어제 출하': '어제 출하', '출하 예정': '납품 예정'};
+const daysOf = now => ({today: kstDay(now), yday: kstDay(now, -1)});
+const ageOf = (made, d) => { const m = String(made || '').slice(0, 10); return m === d.today ? 0 : m === d.yday ? 1 : 2; };
+const stampOf = (data, d) => `${String(data.made || '').replace(/^\d{4}-/, '')} 기준` + (ageOf(data.made, d) ? '\n⚠ 오늘 자료가 아직 올라오지 않았습니다.' : '');
+/* 오늘 · 어제 출하는 출하 전표가 있으면 전표로 센다(한 주문이 여러 번 나갈 수 있음) */
+const sPick = (k, d) => { const L = sRaw(k, d); return L && !(k.day && shipsOf()) ? L.slice().sort(k.sort) : L; };   // 건수만 셀 때는 sRaw(정렬 없음 — CPU 아낌)
+const sRaw = (k, d) => (ageOf(SALES.made, d) > k.need ? null : k.day && shipsOf() ? shipsOf().filter(x => x[2] === d[k.day]) : sList().filter(o => k.pick(o, d)));
+/* 영업 메뉴 = 수주 · 출하 먼저 → 그 안의 목록(2026-12-24, decisions (9)) */
+const SGROUP = {'수주': ['미출하', '일주일 넘음', '오늘 수주'], '출하': ['오늘 출하', '어제 출하', '납품 예정']};
+const grpOf = k => Object.keys(SGROUP).find(g => SGROUP[g].includes(k.key));
+const G_BTN = [btn('수주', '영업 수주'), btn('출하', '영업 출하')];
+const sBtns = (d, g, skip) => SKINDS.filter(k => k !== skip && SGROUP[g].includes(k.key)).map(k => { const L = sRaw(k, d); return btn(L ? `${k.key} ${L.length}` : k.key, `영업 ${k.key}`); });
+const rPick = (ship, k, d) => (ageOf(ship.made, d) > k.need ? null : ship.orders.filter(o => k.pick(o, d)));
+const cntOf = L => (L ? `${L.length}건` : '자료 없음');
+function salesBoard(now) {
+  const d = daysOf(now);
+  return reply([`영업 현황\n${Object.keys(SGROUP).map(g => `\n■ ${g}\n${grpLines(g, d)}`).join('\n')}\n\n${stampOf(SALES, d)}`], G_BTN);
+}
+const grpLines = (g, d) => SKINDS.filter(k => SGROUP[g].includes(k.key)).map(k => { const L = sRaw(k, d); return `${k.key} ${L ? L.length + '건' : '— 자료 없음'}`; }).join('\n');
+function groupBoard(g, now) {
+  const d = daysOf(now), other = g === '수주' ? '출하' : '수주';
+  return reply([`영업 ${g}\n${grpLines(g, d)}\n\n${stampOf(SALES, d)}`], [...sBtns(d, g, null), btn(other, `영업 ${other}`), btn('영업', '영업')]);
+}
+function allBoard(ship, now) {
+  const d = daysOf(now), s = i => cntOf(sPick(SKINDS[i], d)), r = key => cntOf(rPick(ship, KINDS.find(k => k.key === key), d));
+  return reply([`전체 현황\n\n■ 영업\n미출하 ${s(0)} · 일주일 넘음 ${s(1)}\n오늘 수주 ${s(2)} · 오늘 출하 ${s(3)}\n${stampOf(SALES, d)}\n\n■ 재연마\n미출하 ${r('미출하')} · 지연 ${r('지연')}\n오늘 접수 ${r('오늘 접수')} · 오늘 출하 ${r('오늘 출하')}\n${stampOf(ship, d)}`],
+    [btn('영업', '영업'), btn('재연마', '재연마')]);
+}
+/* 출하 전표 목록 — 창고 · 운송방법별 건수와 골라 보기 버튼. f = 고른 것(없으면 전체) */
+function shipListReply(k, f, page, now) {
+  const d = daysOf(now), all = sPick(k, d);
+  if (!all) return reply([`영업 ${k.key} — 자료 없음\n\n${stampOf(SALES, d)}`], G_BTN);
+  const L = (f ? all.filter(x => inFilt(x, f)) : all).slice().sort((a, b) => b[0].localeCompare(a[0]));
+  const nm = {}; SALES.orders.forEach(o => { nm[o.so] = o.nm; });
+  const c = SFILT.map(w => [w, all.filter(x => inFilt(x, w)).length]).filter(x => x[1]), pages = Math.max(1, Math.ceil(L.length / PAGE)), pg = Math.min(page, pages), left = L.length - pg * PAGE;
+  const rows = L.slice((pg - 1) * PAGE, pg * PAGE), line = ws => c.filter(x => ws.includes(x[0])).map(x => `${x[0]} ${x[1]}`).join(' · ');
+  const base = `영업 ${k.key}`, text = [`${base}${f ? ` · ${f}` : ''} ${L.length}건` + (pages > 1 ? ` — ${pg}/${pages}쪽` : '')];
+  if (!f && all.length) text.push(...[line(['납품', '택배', '방문', '화물']), line(['안성', '구로']) && `창고 ${line(['안성', '구로'])}`, line(['직송']) && `(그중 직송 ${c.find(x => x[0] === '직송')[1]})`].filter(Boolean));
+  const r = reply([`${text.join('\n')}\n${stampOf(SALES, d)}` + (rows.length ? '\n항목을 누르면 자세히 나옵니다.' : '')],
+    [...(left > 0 ? [btn(`다음 ${Math.min(PAGE, left)}건`, `${base}${f ? ' ' + f : ''} ${pg + 1}`)] : []), ...(f ? [btn(`전체 ${all.length}`, base)] : []), ...c.filter(x => x[0] !== f).map(x => btn(`${x[0]} ${x[1]}`, `${base} ${x[0]}`)), btn('출하', '영업 출하')].slice(0, 9));
+  if (rows.length) r.template.outputs.push(listCards({key: f ? `${k.key} · ${f}` : k.key, title: x => withWho(nm[x[1] || x[0]] || x[0], x[1]), row: x => [`${x[5]}개`, x[3] && `${x[3]}창고`, (x[6] ? '직송 ' : '') + x[4]].filter(v => v && v.trim()).join(' · '), so: x => x[1] || x[0]}, rows));
+  return r;
+}
+function salesListReply(k, page, now) {
+  const d = daysOf(now), L = sPick(k, d), g = grpOf(k), nav = [btn(g, `영업 ${g}`), ...sBtns(d, g, k), btn('영업', '영업')];
+  if (!L) return reply([`영업 ${k.key} — 자료 없음\n\n${stampOf(SALES, d)}`], nav);
+  const pages = Math.max(1, Math.ceil(L.length / PAGE)), pg = Math.min(page, pages), left = L.length - pg * PAGE;
+  const rows = L.slice((pg - 1) * PAGE, pg * PAGE);
+  const r = reply([`영업 ${k.key} ${L.length}건` + (k.note && L.length ? ` (${k.note})` : '') + (pages > 1 ? ` — ${pg}/${pages}쪽` : '') + `\n${stampOf(SALES, d)}` + (rows.length ? '\n항목을 누르면 자세히 나옵니다.' : '')],
+    [...(left > 0 ? [btn(`다음 ${Math.min(PAGE, left)}건`, `영업 ${k.key} ${pg + 1}`)] : []), ...nav]);
+  if (rows.length) r.template.outputs.push(listCards({key: k.key, title: o => withWho(o.nm || `거래처 ${o.code}`, o.so), row: o => `${o.so} · ${sRow(o, d)}`}, rows));
+  return r;
+}
+function salesDetail(o, now) {
+  const d = daysOf(now), open = sOpen(o), future = o.out && o.out > d.today;
+  const sum = shBy(o.so).reduce((s, x) => s + x[5], 0), odd = !o.x && sum > o.o;   // 전표 합 > 납품량 — 12-24 실측 25 / 1,246건, 이유는 확인 필요(반품 추정)
+  const L = [o.nm || `거래처 ${o.code}`, `${o.rg ? '재연마 매출' : '영업'} ${o.so} · 수주 ${md(o.date)}`, ''];
+  L.push(o.x ? (future ? '납품 예정입니다' : '나갔습니다') : open ? (o.o > 0 ? '일부만 나갔습니다' : '아직 안 나갔습니다') : o.st === '강제완결' ? '강제완결된 주문입니다' : o.o < o.q ? (odd ? '완결된 주문입니다(수량 확인 필요)' : '완결 처리됐지만 수량은 덜 나갔습니다') : future ? '납품 예정입니다' : '다 나갔습니다');
+  if (o.x) { L[1] = `영업 출하 ${o.so}`; L.push(`나간 수량: ${o.o}개(최근 7일)`); } else L.push(`상태: ${o.st}`, `나간 수량: ${o.o} / ${o.q}개`);
+  if (open && ageDays(o, d) > 0) L.push(`수주 뒤 ${ageDays(o, d)}일 지남`);
+  if (o.due && o.due !== o.date) L.push(`납기: ${md(o.due)}`);
+  if (o.out) L.push(`${future ? '납품 예정일' : '납품일'}: ${md(o.out)}`);
+  const it = itemOf(o.so);
+  if (it && it.who) L.splice(2, 0, `작성자: ${it.who}`);
+  if (it && it.list.length) L.push('', `품목코드 ${it.n}종`, ...it.list.map(([c, q, u]) => `· ${c} — ${u}/${q}개`), ...(it.n > it.list.length ? [`· 그 밖 ${it.n - it.list.length}종`] : []));
+  const H = shBy(o.so);
+  if (H.length) L.push('', '출하 내역(최근 7일)', ...H.slice(0, 5).map(x => `· ${md(x[2])} ${x[5]}개` + (x[3] ? ` · ${x[3]}창고` : '') + (x[6] ? ' · 직송' : '') + (x[4] ? ` · ${x[4]}` : '')), ...(H.length > 5 ? [`· 그 밖 ${H.length - 5}번`] : []));
+  if (odd) L.push(`※ 전표 합 ${sum}개와 나간 수량 ${o.o}개가 다릅니다. 반품 등 확인이 필요합니다.`);
+  return reply([`${L.join('\n')}\n\n${stampOf(SALES, d)}`]);
+}
+/* 거래처 이름 — A안: 안 나간 것(영업 → 재연마) 다음에 나간 것(최근 순)까지 한 목록. 20건이 넘으면 나간 것은 버튼으로 더 봄. only = 「영업」 · 「재연마」 · null(둘 다) */
+function bothNames(ship, names, only, now) {
+  const d = daysOf(now), one = names.length === 1;
+  const S = only === '재연마' ? [] : sList().filter(o => names.includes(o.nm)), R = only === '영업' ? [] : ship.orders.filter(o => names.includes(o.nm));
+  const so = S.filter(sOpen).sort(byText('date', -1)), sd = S.length - so.length;
+  const ro = R.filter(o => o.stage !== '출고').sort((a, b) => (b.dl || 0) - (a.dl || 0) || String(a.date).localeCompare(String(b.date))), rd = R.length - ro.length;
+  const all = [...so.map(o => ({o, t: '영업', r: sRow(o, d)})), ...ro.map(o => ({o, t: '재연마', r: rRow(o)})),
+    ...[...S.filter(o => !sOpen(o)).map(o => ({o, t: '영업', r: sRow(o, d)})), ...R.filter(o => o.stage === '출고').map(o => ({o, t: '재연마', r: rRow(o)}))].sort((a, b) => String(b.o.out || '').localeCompare(String(a.o.out || '')))], show = all.slice(0, PAGE);
+  const L = [one ? names[0] : `거래처 ${names.length}곳`];
+  if (only !== '재연마') L.push(`영업: 미출하 ${so.length}건 · 최근 출하 ${sd}건`);
+  if (only !== '영업') L.push(`재연마: 미출하 ${ro.length}건 · 최근 출고 ${rd}건`);
+  if (all.length > show.length) L.push(`전체 ${all.length}건 중 앞 ${show.length}건만 보입니다.` + (one ? '' : ' 이름을 더 길게 보내 주세요.'));
+  const st = [only !== '재연마' && `영업 ${stampOf(SALES, d)}`, only !== '영업' && `재연마 ${stampOf(ship, d)}`].filter(Boolean).join('\n');
+  const Q = one ? all.length <= show.length ? [] : [sd && btn(`영업 출하 ${sd}`, `영업 최근 출하 ${names[0]}`), rd && btn(`재연마 출고 ${rd}`, `재연마 최근 출고 ${names[0]}`)].filter(Boolean)
+    : names.slice(0, 6).map(n => btn(n.length > 14 ? n.slice(0, 13) + '…' : n, n));
+  const r = reply([`${L.join('\n')}\n\n${st}`], [...Q, btn('현황', '현황')]);
+  if (show.length) r.template.outputs.push(listCards({key: '주문 목록', title: x => (one ? `[${x.t}] ${x.o.so}` : x.o.nm), row: x => (one ? x.r : `[${x.t}] ${x.o.so} · ${x.r}`), so: x => x.o.so}, show));
+  return r;
+}
+function recentReply(ship, dom, nm, now) {
+  const d = daysOf(now), S = dom === '영업', w = S ? '출하' : '출고';
+  const L = (S ? sList().filter(o => o.nm === nm && !sOpen(o)) : ship.orders.filter(o => o.nm === nm && o.stage === '출고')).sort(byText('out', -1)), show = L.slice(0, PAGE);
+  const r = reply([`${nm}\n${dom} 최근 ${w} ${L.length}건` + (L.length > show.length ? ` (앞 ${show.length}건)` : '') + `\n${stampOf(S ? SALES : ship, d)}`], [btn('전체 주문', nm), btn('현황', '현황')]);
+  if (show.length) r.template.outputs.push(listCards({key: `${dom} 최근 ${w}`, title: o => o.so, row: o => (S ? sRow(o, d) : rRow(o))}, show));
+  return r;
+}
+/* 영업 자료가 있을 때 직원 질문. 답할 것이 아니면 null → 예전 흐름(견적 등) */
+function salesHandle(ship, text, now) {
+  const m = text.match(/^(영업|재연마)(?:\s+|$)([\s\S]*)$/), dom = m ? m[1] : null, rest = m ? m[2].trim() : text;
+  const jae = () => boardReply(ship, {kind: null, page: 1}, now, [btn('견적', '견적')]);
+  if (dom && !rest) return dom === '영업' ? salesBoard(now) : jae();
+  const rec = dom && rest.match(/^최근 (?:출하|출고) (.+)$/);
+  if (rec) return recentReply(ship, dom, rec[1].trim(), now);
+  if (/^\d{10,11}$/.test(rest)) {                     // 11자리 = 출하번호
+    const sh = rest.length === 11 && (shipsOf() || []).find(x => x[0] === rest), key = sh ? sh[1] || sh[0] : rest;
+    const s = SALES.orders.find(o => o.so === key), g = ship.orders.find(o => o.so === rest);
+    return g ? staffDetail(ship, g) : s ? salesDetail(s, now) : reply(['그 번호는 자료에 없습니다.\n미출하 주문과 최근 출하만 있습니다(영업 7일 · 재연마 30일).']);
+  }
+  if (!/[\d\n]/.test(rest) && rest.length <= 40) {
+    const nms = findNames(rest, {orders: [...(dom === '재연마' ? [] : sList()), ...(dom === '영업' ? [] : ship.orders)]});
+    if (nms.length) return bothNames(ship, nms, dom, now);
+  }
+  /* 숫자가 든 이름(「○○ 2호점」)은 전체 이름이 똑같을 때만 */
+  const same = [...sList(), ...ship.orders].find(o => o.nm && normNm(o.nm) === normNm(rest));
+  if (same) return bothNames(ship, [same.nm], dom, now);
+  const pm = rest.match(/^(.*?)\s+(\d{1,2})$/), page = pm ? Math.max(1, Number(pm[2])) : 1, body = (pm ? pm[1] : rest).replace(/[\s?!.~]/g, '');
+  if (/\n/.test(rest) || rest.length > 30 || /\d/.test(body)) return null;
+  if (/^(진행)?현황/.test(body)) return !dom ? allBoard(ship, now) : dom === '영업' ? salesBoard(now) : jae();
+  if (/^(수주|주문|출하|출고)(현황|목록|조회)?$/.test(body) && dom !== '재연마') return groupBoard(/^(수주|주문)/.test(body) ? '수주' : '출하', now);
+  const ask = askOf(rest), sk = SKINDS.find(k => k.re.test(body)) || null;
+  const kf = sk && sk.day && shipsOf() ? SFILT.find(w => body.replace(sk.re, '').includes(w)) || null : null;
+  if (dom === '영업' && sk && sk.day && shipsOf()) return shipListReply(sk, kf, page, now);
+  if (dom === '영업') return sk ? salesListReply(sk, page, now) : reply([`영업에서 「${rest.slice(0, 30)}」 못 찾았습니다.\n거래처 이름 · 수주번호를 보내거나 버튼을 눌러 주세요.`], G_BTN);
+  if (dom === '재연마') return ask ? boardReply(ship, ask, now) : null;
+  if (ask && !(ask.kind && PAIR[ask.kind.key])) return boardReply(ship, ask, now);
+  const k2 = ask ? SKINDS.find(k => k.key === PAIR[ask.kind.key]) : sk;
+  if (!k2) return null;
+  const d = daysOf(now), k1 = ask ? ask.kind : KINDS.find(k => PAIR[k.key] === k2.key);
+  return reply([`어느 쪽을 볼까요?\n영업 ${k2.key} ${cntOf(sPick(k2, d))}` + (k1 ? `\n재연마 ${k1.key} ${cntOf(rPick(ship, k1, d))}` : '')],
+    [btn(`영업 ${k2.key}`, `영업 ${k2.key}`), ...(k1 ? [btn(`재연마 ${k1.key}`, `재연마 ${k1.key}`)] : [])]);
+}
+
+function handle(body, env = {}, ship = null, now = new Date(), sales = null, items = null) {
   const ur = (body && body.userRequest) || {};
   const text = String(ur.utterance || '').trim();
   const uid = String((ur.user && ur.user.id) || '');
@@ -345,14 +547,18 @@ function handle(body, env = {}, ship = null, now = new Date()) {
   const staff = !!uid && allowed.indexOf(uid) >= 0;
   const codes = staff ? null : (customers(env)[uid] || null);
   STAFF = staff;
+  SALES = staff && ship && Array.isArray(ship.orders) && sales && Array.isArray(sales.orders) ? sales : null;
+  ITEMS = SALES && typeof items === 'string' ? items : null;
   DR = staff ? rateOf(env) : null;   // 2026-12-18 할인가 — 직원만
   if (!staff && !codes) {
     return reply(['등록되지 않은 사용자입니다(사내 시험판).\n아래 번호를 관리자에게 보내 주세요.', uid || '(번호 없음)'], false);
   }
-  if (!text || /^(사용법|도움말|help|\?)$/i.test(text)) return reply([staff ? USAGE_ST : USAGE]);
+  if (!text || /^(사용법|도움말|help|\?)$/i.test(text)) return reply([staff ? (SALES ? USAGE_ST2 : USAGE_ST) : USAGE]);
   if (/^견적$/.test(text)) return startMenu('');   // 2026-12-11 B안 — 예시 대신 형상 버튼
   const hasShip = ship && Array.isArray(ship.orders);
-  if (staff && HOME_RE.test(text.replace(/[\s!.~]/g, ''))) return reply([HOME]);
+  if (staff && HOME_RE.test(text.replace(/[\s!.~]/g, ''))) return reply([SALES ? HOME2 : HOME]);
+  if (staff && /^내\s*(카톡\s*)?번호[?.]?$/.test(text)) return reply(['내 카톡 번호입니다(명단 엑셀 「카톡 번호」 칸에 그대로 넣기).', uid]);   // 2026-12-24
+  if (SALES) { const r = salesHandle(ship, text, now); if (r) return r; }
   if (staff && hasShip && !/[\d\n]/.test(text) && text.length <= 40) {
     const nms = findNames(text, ship);
     if (nms.length) return nameReply(ship, nms);

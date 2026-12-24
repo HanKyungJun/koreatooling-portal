@@ -10,7 +10,11 @@ export default {
     let out;
     let ship = null;                              // 출하 자료(KV 「SHIP」 키 orders) — 묶여 있지 않으면 null
     try { if (env.SHIP) ship = await env.SHIP.get('orders', 'json'); } catch (e) { ship = null; }
-    try { out = handle(body, env, ship); }
+    let sales = null;                             // 영업 수주(같은 KV, 키 sales) — 2026-12-24. 없으면 영업 메뉴를 숨김
+    try { if (env.SHIP) sales = await env.SHIP.get('sales', 'json'); } catch (e) { sales = null; }
+    let items = null;                             // 작성자 · 품목코드(키 items, 글자 그대로 — 필요한 줄만 찾아 읽음)
+    try { if (sales) items = await env.SHIP.get('items', 'text'); } catch (e) { items = null; }
+    try { out = handle(body, env, ship, new Date(), sales, items); }
     catch (e) { out = {version: '2.0', template: {outputs: [{simpleText: {text: '처리 중 오류가 났습니다. 잠시 뒤 다시 보내 주세요.'}}]}}; }
     return new Response(JSON.stringify(out), {headers: {'content-type': 'application/json; charset=utf-8'}});
   }

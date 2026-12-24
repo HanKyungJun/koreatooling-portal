@@ -44,6 +44,16 @@ node scripts/kakao_bot/test_kakao_skill.mjs
 - 자료가 오늘 것이 아니면 「오늘」 건수는 「자료 없음」. `ship.json` 에 `dl`(지연 영업일) 칸 추가
 - 시험 기간에는 기존 개인 계정 KV 를 씀(아래 「회사 계정으로 옮긴 뒤」는 업무 사용 전 조건으로 유지). `build_kakao_worker.py` 는 `wrangler.toml` 의 `[[kv_namespaces]]` 를 남긴다
 
+## 영업 수주 (2026-12-24 — decisions 2026-12-24 (5))
+
+- 자료: `python erp\\sales_orders.py` → `erp/snapshot/sales_orders.json`(KV 키 `sales`). 올리기: `npx.cmd wrangler kv key put --binding SHIP sales --path ..\..\erp\snapshot\sales_orders.json --remote`(outputs\kakao_bot 에서). 이 키가 없으면 봇은 영업 메뉴를 숨기고 재연마만 답함
+- 처음 화면 = 영업 · 재연마 · 현황 · 견적 · 사용법 · 취소. 이름 · 수주번호는 양쪽을 함께 찾음. 버튼 줄 맨 끝은 늘 「취소」
+- 출하 전표(2026-12-24 (8)): `ships` = 최근 7일 [출하번호 · 수주번호 · 출하일자 · 창고 · 운송방법 · 수량 · 직송]. 「영업 오늘 출하 택배」처럼 골라 보기 · 출하번호 11자리 찾기. 화면 합계 대조는 `--check`
+- 자동 올리기(2026-12-24 (11)): 예약 `CNC_Kakao_Upload` 평일 08:12 ~ 18:12 30분마다 → `erp\kakao_upload.py`(바뀐 것만 · 기록 `erp\snapshot\kakao_upload.log`). 등록 `erp\register_kakao_upload_task.ps1 -Apply`(꺼진 상태) · 켜기 `Enable-ScheduledTask -TaskName CNC_Kakao_Upload`
+- 작성자 · 품목코드(2026-12-24 (10)): `erp/snapshot/sales_items.txt` → KV 키 `items`(`--path ..\..\erp\snapshot\sales_items.txt`). 없으면 그 줄만 안 나옴
+- 영업 메뉴(2026-12-24 (9)): 「영업」 → 수주 · 출하 먼저 → 수주(미출하 · 일주일 넘음 · 오늘 수주) / 출하(오늘 · 어제 출하 · 납품 예정)
+- 영업 목록: 미출하(2026-12-24 「안 나감」에서 바꿈 — 일부만 나간 주문도 포함) · 일주일 넘음(납기 칸은 수주일과 같게 자동 입력돼 안 씀) · 오늘 수주 · 오늘 출하 · 어제 출하 · 납품 예정(납품일자가 오늘 뒤 — 뜻은 확인 필요)
+
 ## 사람별 권한 · 출하(2026-12-11 — decisions 2026-12-11 (5), 2027-01 사용 시작 때)
 
 - 직원: `ALLOWED_USERS`(쉼표) — 견적 + 출하 전체(수주번호 10자리 · 「출하 거래처코드」)
