@@ -318,7 +318,7 @@ def draw(spec, sym=None, style="base", ax=None):
     xd = 104.0
     ln((100.0, rd), (xd + 1.5, rd)); ln((100.0, -rd), (xd + 1.5, -rd))
     arr((xd, -rd), (xd, rd)); tx(xd + 1.6, 0, "ød", rot=90, ha="left")
-    tx(100.0, rd + 2.8, "h6", ha="right")       # 생크 공차 = 생성기 기준(ISO 286 h6)
+    tx(100.0, rd + 2.8, g["d_tol"], ha="right")   # 생크 공차 등급(사양 d6h5 → h5, 없으면 h6)
     L1s = r"L$_{1}$" if sym == "jj" else "Lc"
     yb = -H
     y1 = yb - 4.5
@@ -369,7 +369,7 @@ def draw(spec, sym=None, style="base", ax=None):
             items += [("L2", "유효장"), ("DN", "넥경")]
         if lay["x2"] > lay["Lcd"] + 1e-6:
             items.append(("°", "테이퍼 편측각"))
-        items.append(("h6", "생크 공차 등급"))
+        items.append((g["d_tol"], "생크 공차 등급"))
         txt = "   ".join(f"{a} {b}" for a, b in items)
         ax.text(ex - R_, -H - 15 - extra + 1.2, "기호  " + txt, fontsize=FS * 0.78, ha="left", va="bottom", color=INK, zorder=8,
                 fontfamily=KFONT)
@@ -503,7 +503,7 @@ def _export_body(doc, path, g, lay, sym, T, th, asz, sL):
     H = lay["Ymax"]; yb = -H
     dim((0, -r0), (0, r0), (-4.5, 0), 90, "øD")
     dim((100, -rd), (100, rd), (104, 0), 90, "ød")
-    text(100, rd + 1.8, "h6", ha="right")
+    text(100, rd + 1.8, g["d_tol"], ha="right")
     dim((0, -r0), (lay["Lcd"], -r0), (0, yb - 4.5), 0, "L1" if sym == "jj" else "Lc")
     yL = yb - 12.0
     if g["neck"]:

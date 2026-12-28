@@ -13,6 +13,7 @@
   R<값> · 볼  코너 R / 볼(R = D/2). 없으면 평(스퀘어)
   넥A×B       넥 지름 A × 유효장 B(날 끝 → 넥 끝)
   헬릭스β     나선각(°), 뒤에 「좌」 = 왼나선 (기본 오른나선)
+  공차: d6h5(생크 h5 · h6, 없으면 h6) · D공차-0.01~-0.03(위 ~ 아래, mm) 또는 D6e8 · R공차0.005(±, 코너 R · 볼)
   선택: 코어NN(심압 %D) · 테이퍼NN(편측 °, 기본 15) · C<값>(생크 끝 모따기) · 번호XXX
 
 모양 확인용 — 날 끝 형상(갭 · 끝날 여유각 · 경사각) · 홈 끝맺음 없음. 공구 형상 기준은 ANCA ToolRoom.
@@ -22,7 +23,7 @@
 """
 import argparse, json, math, os, re, sys, datetime
 
-VERSION = "1.11 (2026-12-28)"   # 1.11: 상세도 이름 「B」(데이텀 A 와 구분) · PDF · PNG 의 Ø 글자 메워짐 수정 · 1.10: 지름 치수 글자가 선과 안 겹치게 · 왼나선은 「왼나선 · 우절삭」 필수 표기 · 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
+VERSION = "1.12 (2026-12-28)"   # 1.12: 공차 입력 — 생크 d6h5 · D공차-0.01~-0.03 · R공차0.005 · 1.11: 상세도 이름 「B」(데이텀 A 와 구분) · PDF · PNG 의 Ø 글자 메워짐 수정 · 1.10: 지름 치수 글자가 선과 안 겹치게 · 왼나선은 「왼나선 · 우절삭」 필수 표기 · 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
 
 # ───────────────────────── 1. 사양 해석 ─────────────────────────
 class Impossible(Exception):
@@ -36,7 +37,7 @@ def parse_spec(text):
     toks = t.split()
     sp = {"raw": text.strip(), "kind": None, "z": None, "D": None, "d": None, "L": None, "Lc": None,
           "R": None, "ball": False, "neck": None, "helix": None, "hand": "R",
-          "core_pct": None, "taper_deg": 13.0, "C": None, "number": None, "neck_step": True, "D_tol": None, "section": "rake", "rake": 6.0, "flute_pct": 55.0}
+          "core_pct": None, "taper_deg": 13.0, "C": None, "number": None, "neck_step": True, "D_tol": None, "D_num": None, "d_tol": "h6", "R_tol": None, "section": "rake", "rake": 6.0, "flute_pct": 55.0}
     unknown = []
     for tok in toks:
         u = tok.upper()
@@ -52,8 +53,13 @@ def parse_spec(text):
         elif (m := re.fullmatch(r"D([\d.]+)([a-z]\d+)?", tok)):
             sp["D"] = _num(m.group(1))
             sp["D_tol"] = m.group(2)
-        elif (m := re.fullmatch(r"d([\d.]+)", tok)):
+        elif (m := re.fullmatch(r"d([\d.]+)(h\d+)?", tok)):
             sp["d"] = _num(m.group(1))
+            sp["d_tol"] = m.group(2) or "h6"
+        elif (m := re.fullmatch(r"D공차([+\-−]?[\d.]+)[~/]([+\-−]?[\d.]+)", tok)):
+            sp["D_num"] = tuple(_num(v.replace("−", "-")) for v in m.groups())
+        elif (m := re.fullmatch(r"R공차[±]?([\d.]+)", tok)):
+            sp["R_tol"] = _num(m.group(1))
         elif (m := re.fullmatch(r"L([\d.]+)", u)):
             sp["L"] = _num(m.group(1))
         elif (m := re.fullmatch(r"R([\d.]+)", u)):
@@ -95,7 +101,9 @@ FLUTE_RULE = {2: (60.0, 0.35), 3: (62.0, 0.27), 4: (65.0, 1.3 / 6.0)}
 H6_UM = [(3, 6), (6, 8), (10, 9), (18, 11), (30, 13), (50, 16)]   # ISO 286-2 h6 (IT6) — 「이하」 기준
 # 축 공차 등급 한계 편차(μm, 위 · 아래) — 「이하」 기준. JIS B 0401(= ISO 286-2) 발췌표 [VEN-MIKI-JISB0401] 로 대조한 구간만.
 #   3 mm 이하 e8 은 발췌표에 없어 넣지 않음(확인 필요).
-SHAFT_TOL = {"h6": [(6, 0, -8), (10, 0, -9), (18, 0, -11), (30, 0, -13), (50, 0, -16)],
+#   h5 = ISO 286-2 표(3 mm 초과 ~ 50 이하, 2026-12-28 추가). Ø6 h5 = 0 / −0.005.
+SHAFT_TOL = {"h5": [(6, 0, -5), (10, 0, -6), (18, 0, -8), (30, 0, -9), (50, 0, -11)],
+             "h6": [(6, 0, -8), (10, 0, -9), (18, 0, -11), (30, 0, -13), (50, 0, -16)],
              "e8": [(6, -20, -38), (10, -25, -47), (18, -32, -59), (30, -40, -73), (50, -50, -89)]}
 
 def shaft_tol(cls, size):
@@ -139,6 +147,21 @@ def derive(sp):
         raise Impossible(f"볼 날장 Lc {Lc} < R {R}")
     if Lc >= L:
         raise Impossible(f"날장 Lc {Lc} ≥ 전장 L {L}")
+    if sp["D_tol"] and sp["D_num"]:
+        raise Impossible("외경 공차를 등급과 숫자로 함께 줄 수 없음 — 하나만")
+    if sp["D_num"]:
+        hi_, lo_ = sp["D_num"]
+        if hi_ <= lo_:
+            raise Impossible(f"D 공차 {hi_:g} ~ {lo_:g} — 위 편차가 아래 편차보다 커야 함")
+        if max(abs(hi_), abs(lo_)) > 0.2:
+            raise Impossible(f"D 공차 {hi_:g} ~ {lo_:g} mm — 0.2 mm 를 넘음(단위는 mm)")
+    if sp["d_tol"] not in ("h5", "h6"):
+        raise Impossible(f"생크 공차 {sp['d_tol']} — 지원: h5, h6")
+    if sp["R_tol"] is not None:
+        if shape == "square":
+            raise Impossible("R 공차는 코너 R · 볼에만 쓸 수 있음")
+        if not (0 < sp["R_tol"] < R):
+            raise Impossible(f"R 공차 ±{sp['R_tol']} — 0 보다 크고 R {R} 보다 작아야 함")
     core_pct, rf_ratio = FLUTE_RULE[z]
     if sp["core_pct"]:
         core_pct = sp["core_pct"]
@@ -177,8 +200,9 @@ def derive(sp):
     twist = 360.0 * (Lc + 2.0) / lead * (1 if sp["hand"] == "R" else -1)
     g = dict(shape=shape, R=R, z=z, D=D, d=d, L=L, Lc=Lc, core_pct=core_pct, core_d=core_pct / 100.0 * D,
              rf=rf, a=a, C=C, lead=lead, twist=twist, shank=prof, zt=zt, neck=neck,
-             helix=sp["helix"], hand=sp["hand"], taper_deg=sp["taper_deg"], h6=h6(d), neck_step=sp["neck_step"],
-             D_tol=sp["D_tol"], D_dev=shaft_tol(sp["D_tol"], D) if sp["D_tol"] else None,
+             helix=sp["helix"], hand=sp["hand"], taper_deg=sp["taper_deg"], d_tol=sp["d_tol"],
+             d_low=h6(d) if sp["d_tol"] == "h6" else -shaft_tol(sp["d_tol"], d)[1], R_tol=sp["R_tol"], neck_step=sp["neck_step"],
+             D_tol=sp["D_tol"], D_dev=shaft_tol(sp["D_tol"], D) if sp["D_tol"] else sp["D_num"],
              section=sp["section"], rake=sp["rake"])
     if g["section"] == "rake":
         if not (-10 <= g["rake"] <= 25):
@@ -684,9 +708,14 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         dim_h(f(0, -D / 2), f(g["neck"][1], -g["neck"][0] / 2), Y0 - rmax - ROW * row, s, "<> (유효장)")
         row += 1
     dim_h(f(0, -D / 2), f(L, -(d / 2 - g["C"])), Y0 - rmax - ROW * row, s, "<> (전장 L)")
+    dv = lambda v: "0" if abs(v) < 1e-9 else f"{v:+.3f}".replace("-", "−")
     # 지름 치수(v1.10): D = 날끝 왼쪽 밖 · 넥 · d = 안쪽 중심선 위 가로. 안 들어가면 넥 = 윗줄 지시선 · d = 생크 끝 오른쪽 밖
     rD = R if g["shape"] != "square" else 0.0
-    dim_v(f(rD, -D / 2), f(rD, D / 2), X0 - 7.0, s, "D Ø<>" + (f" {g['D_tol']}" if g["D_tol"] else ""))   # 편차 숫자는 값 띠 · 주기 2
+    dim_v(f(rD, -D / 2), f(rD, D / 2), X0 - 7.0, s, "D Ø<>" + (f" {g['D_tol']}" if g["D_tol"] else ""))
+    if g["D_dev"] and not g["D_tol"] and D * s >= 8.0:      # 숫자 공차 = 치수 글자 왼쪽 둘째 줄(치수선 · 보조선과 안 겹침). 가는 날(용지 8 mm 미만)은 자리가 없어 생략. 등급(e8)의 편차는 값 띠 · 주기 2
+        from ezdxf.enums import TextEntityAlignment
+        m.add_text(f"{dv(g['D_dev'][0])} / {dv(g['D_dev'][1])}", height=1.7, rotation=90.0,
+                   dxfattribs={"layer": "DIM", "style": "KOR"}).set_placement((X0 - 12.0, Y0), align=TextEntityAlignment.MIDDLE_CENTER)
     neck_out = False
     if g["neck"]:
         DN, L2 = g["neck"]
@@ -699,11 +728,11 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
             neck_out = True
     if d / 2 * s >= 3.7 and (L - g["C"] - g["zt"]) * s >= 30.0:
         xd = f(L - g["C"], 0)[0] - 6.0
-        dim_v((xd, f(0, -d / 2)[1]), (xd, f(0, d / 2)[1]), xd, s, "d Ø<> h6",
-              *(((0.0, -g["h6"]), (xd - 10.5, Y0 + 2.7)) if d / 2 * s >= 4.8 else (None, (xd - 7.0, Y0 + 2.2))))   # 가는 생크는 편차 숫자를 주기 2 로만
+        dim_v((xd, f(0, -d / 2)[1]), (xd, f(0, d / 2)[1]), xd, s, f"d Ø<> {g['d_tol']}",
+              *(((0.0, -g["d_low"]), (xd - 10.5, Y0 + 2.7)) if d / 2 * s >= 4.8 else (None, (xd - 7.0, Y0 + 2.2))))   # 가는 생크는 편차 숫자를 주기 2 로만
     else:
         xd = f(L, 0)[0] + 6.0
-        dim_v(f(L - g["C"], -d / 2), f(L - g["C"], d / 2), xd, s, "d Ø<> h6", None, (xd + 7.5, Y0))
+        dim_v(f(L - g["C"], -d / 2), f(L - g["C"], d / 2), xd, s, f"d Ø<> {g['d_tol']}", None, (xd + 7.5, Y0))
     pc = f(L - g["C"] / 2, d / 2 - g["C"] / 2)
     m.add_lwpolyline([pc, (pc[0] + 4, pc[1] + 5), (pc[0] + 10, pc[1] + 5)], dxfattribs={"layer": "DIM"})
     txt(f"C{fmt(g['C'])}", pc[0] + 4.5, pc[1] + 5.6, 2.5, "DIM")
@@ -768,9 +797,9 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         m.add_lwpolyline([(xe, yb), (xe + 0.8, yb + (ye - yb) * 0.35), (xe - 0.8, yb + (ye - yb) * 0.65), (xe, ye + 0.5)], dxfattribs={"layer": "THIN"})
         line(q(0, pts2[0][1]) if g["shape"] == "corner" else q(-0.15 * R, 0), (xe, yb), "THIN" if g["shape"] == "corner" else "CENTER")
         cen = q(R, D / 2 - R)
-        m.add_radius_dim(center=cen, radius=R * sd, angle=135, dimstyle="TG", text="<>",
+        m.add_radius_dim(center=cen, radius=R * sd, angle=135, dimstyle="TG", text="<>" + (f" ±{g['R_tol']:.3f}" if g["R_tol"] else ""),
                          dxfattribs={"layer": "DIM"}, override={"dimlfac": 1.0 / sd, "dimtad": 0}).render()
-        txt(f"상세 B ({scale_txt(sd)}) — {'코너 R' if g['shape'] == 'corner' else '볼 R'}", dc[0] - 8, q(0, D / 2)[1] + 8, 3.0)
+        txt(f"상세 B ({scale_txt(sd)}) — {'코너 R' if g['shape'] == 'corner' else '볼 R'}", dc[0] - 8 if not g["R_tol"] else dc[0] + 0.3 * R * sd + 2.0, q(0, D / 2)[1] + 8, 3.0)   # R 공차 글자가 길면 제목을 오른쪽으로
         k45 = math.sqrt(0.5)
         pa = f(R - R * k45, D / 2 - R + R * k45)
         ra = max(2.0, R * s * 0.9)
@@ -782,17 +811,18 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         t = [e for e in m.query("TEXT") if e.dxf.text == label][0]
         m.add_text(val, height=min(2.3, 46.0 / text_w(val, 1.0)), dxfattribs={"layer": "TB_VALUE", "style": "KOR", "insert": (239.0, t.dxf.insert.y)})
     hand_k = "오른나선" if g["hand"] == "R" else "왼나선 · 우절삭"   # 왼나선은 절삭 방향 필수 표기(2026-12-28). 오른나선 = 우절삭 기본이라 생략
+    Rt = f" ±{g['R_tol']:.3f}" if g["R_tol"] else ""
     neck_v = f"Ø{fmt(g['neck'][0])} × {fmt(g['neck'][1])}  (DN × LU)" if g["neck"] else "—"
-    rv = {"square": "—", "corner": f"코너 R{fmt(R)}  (RE)", "ball": f"볼 R{fmt(R)}  (RE)"}[g["shape"]]
-    dtxt = f"Ø{fmt(D)}" + (f" {g['D_tol']} ({g['D_dev'][0]:+.3f}/{g['D_dev'][1]:+.3f})" if g["D_tol"] else "")
+    rv = {"square": "—", "corner": f"코너 R{fmt(R)}{Rt}  (RE)", "ball": f"볼 R{fmt(R)}{Rt}  (RE)"}[g["shape"]]
+    dtxt = f"Ø{fmt(D)}" + (f" {g['D_tol']}" if g["D_tol"] else "") + (f" ({dv(g['D_dev'][0])}/{dv(g['D_dev'][1])})" if g["D_dev"] else "")
     spec_v1 = {"공구 종류": f"{shape_k} 엔드밀" + (" (넥)" if g["neck"] else ""), "날 수": f"{g['z']}  (NOF)",
-                 "D (날경)": dtxt + "  (DC)", "d (생크경)": f"Ø{fmt(d)} h6  (DMM)", "L (전장)": f"{fmt(L)}  (OAL)", "날장": f"{fmt(Lc)}  (APMX)",
+                 "D (날경)": dtxt + "  (DC)", "d (생크경)": f"Ø{fmt(d)} {g['d_tol']}  (DMM)", "L (전장)": f"{fmt(L)}  (OAL)", "날장": f"{fmt(Lc)}  (APMX)",
                  "목경 × 목길이": neck_v, "볼 R / 코너 R": rv, "나선각": f"{fmt(g['helix'])}° {hand_k}  (FHA)",
                  "소재 (등급)": "", "코팅": "", "비고": "생성기 초안"}
     if LAYOUT_KIND == "v2":      # 아래 값 띠 — 칸 이름 아래에 값, 소재 · 코팅은 빈칸(작성할 때 채움, 한경준님 11-13)
         labs = sorted([e for e in m.query("TEXT") if e.dxf.layer == "TB_LABEL" and 48.0 < e.dxf.insert.y < 58.0], key=lambda e: e.dxf.insert.x)
-        rv2 = {"square": "—", "corner": f"코너 R{fmt(R)}", "ball": f"볼 R{fmt(R)}"}[g["shape"]]
-        strip = {"D · 날경 (DC)": dtxt, "d · 생크경 (DMM)": f"Ø{fmt(d)} h6", "L · 전장 (OAL)": fmt(L), "Lc · 날장 (APMX)": fmt(Lc),
+        rv2 = {"square": "—", "corner": f"코너 R{fmt(R)}{Rt}", "ball": f"볼 R{fmt(R)}{Rt}"}[g["shape"]]
+        strip = {"D · 날경 (DC)": dtxt, "d · 생크경 (DMM)": f"Ø{fmt(d)} {g['d_tol']}", "L · 전장 (OAL)": fmt(L), "Lc · 날장 (APMX)": fmt(Lc),
                  "dn × L2 · 넥 (DN×LU)": (f"Ø{fmt(g['neck'][0])} × {fmt(g['neck'][1])}" if g["neck"] else "—"),
                  "R · 코너/볼 R (RE)": rv2, "Z · 날 수 (NOF)": str(g["z"]), "β · 나선각 (FHA)": f"{fmt(g['helix'])}° {hand_k}"}
         for i, t in enumerate(labs):
@@ -809,7 +839,8 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
                 spec_row(k, v)
     notes = [f"[주기] 단위 mm · 모양 확인용 초안 ({date})",
              "1. 날 끝 형상(갭 · 끝날 여유각 · 경사각) · 홈 끝맺음 생략",
-             f"2. d h6 = 0 / −{g['h6']:.3f}" + (f" · D {g['D_tol']} = {g['D_dev'][0]:+.3f} / {g['D_dev'][1]:+.3f}".replace("-", "−") if g["D_tol"] else "") + " (ISO 286-2)",
+             f"2. d {g['d_tol']} = 0 / −{g['d_low']:.3f}" + (f" · D {g['D_tol']} = {dv(g['D_dev'][0])} / {dv(g['D_dev'][1])}" if g["D_tol"] else "") + " (ISO 286-2)"
+             + (f" · D = {dv(g['D_dev'][0])} / {dv(g['D_dev'][1])}" if g["D_dev"] and not g["D_tol"] else "") + (f" · R{Rt}" if Rt else ""),
              f"3. 나선각 {fmt(g['helix'])}° {hand_k} · 리드 {g['lead']:.2f} (= π×{fmt(D)}÷tan{fmt(g['helix'])}°)",
              (f"4. 홈 단면 경사면 직선(경사각 {fmt(g['rake'])}°) + 곡선 · 심압 Ø{g['core_d']:.2f} ({fmt(g['core_pct'])} %D) · 홈각 {fmt(g['flute_pct'])} % (추정값)"
               if g.get("section") == "rake" else f"4. 홈 단면 원호 R{g['rf']:.2f} · 심압 Ø{g['core_d']:.2f} ({fmt(g['core_pct'])} %D, 추정값)"
@@ -1222,7 +1253,7 @@ def main(argv=None):
         json.dump(rc, fp, ensure_ascii=False, indent=1)
     info = {"tool_gen": VERSION, "spec_raw": sp["raw"], "stem": stem_v, "number": number, "title": title,
             "derived": {k: g[k] for k in ("shape", "z", "D", "d", "L", "Lc", "R", "core_pct", "core_d", "rf", "a", "C",
-                                         "lead", "twist", "zt", "neck", "helix", "hand", "taper_deg", "h6", "D_tol", "D_dev", "shank")},
+                                         "lead", "twist", "zt", "neck", "helix", "hand", "taper_deg", "d_tol", "d_low", "D_tol", "D_dev", "R_tol", "shank")},
             "section": {"type": g["section"], "rake_deg": g["rake"] if g["section"] == "rake" else None,
                         "flute_pct": g.get("flute_pct") if g["section"] == "rake" else None,
                         "poly_segments": g.get("rk_poly_n"), "poly_max_dev_mm": round(g["rk_poly_dev"], 4) if g.get("rk_poly_dev") is not None else None,
