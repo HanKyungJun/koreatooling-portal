@@ -22,7 +22,7 @@
 """
 import argparse, json, math, os, re, sys, datetime
 
-VERSION = "1.10 (2026-12-28)"   # 1.10: 지름 치수 글자가 선과 안 겹치게 · 왼나선은 「왼나선 · 우절삭」 필수 표기 · 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
+VERSION = "1.11 (2026-12-28)"   # 1.11: 상세도 이름 「B」(데이텀 A 와 구분) · PDF · PNG 의 Ø 글자 메워짐 수정 · 1.10: 지름 치수 글자가 선과 안 겹치게 · 왼나선은 「왼나선 · 우절삭」 필수 표기 · 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
 
 # ───────────────────────── 1. 사양 해석 ─────────────────────────
 class Impossible(Exception):
@@ -770,12 +770,12 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         cen = q(R, D / 2 - R)
         m.add_radius_dim(center=cen, radius=R * sd, angle=135, dimstyle="TG", text="<>",
                          dxfattribs={"layer": "DIM"}, override={"dimlfac": 1.0 / sd, "dimtad": 0}).render()
-        txt(f"상세 A ({scale_txt(sd)}) — {'코너 R' if g['shape'] == 'corner' else '볼 R'}", dc[0] - 8, q(0, D / 2)[1] + 8, 3.0)
+        txt(f"상세 B ({scale_txt(sd)}) — {'코너 R' if g['shape'] == 'corner' else '볼 R'}", dc[0] - 8, q(0, D / 2)[1] + 8, 3.0)
         k45 = math.sqrt(0.5)
         pa = f(R - R * k45, D / 2 - R + R * k45)
         ra = max(2.0, R * s * 0.9)
         m.add_circle(pa, ra, dxfattribs={"layer": "THIN"})
-        txt("A", pa[0] - ra - 1.8, pa[1] + ra + 0.4, 2.5)
+        txt("B", pa[0] - ra - 1.8, pa[1] + ra + 0.4, 2.5)
 
     # ── 사양표 · 주기 ──
     def spec_row(label, val):
@@ -896,7 +896,30 @@ def render(doc, png, pdf):
     ctx = RenderContext(doc)
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK,
                         lineweight_policy=LineweightPolicy.ABSOLUTE, lineweight_scaling=1.0)
-    Frontend(ctx, MatplotlibBackend(ax), config=cfg).draw_layout(doc.modelspace(), finalize=True)
+    from matplotlib.path import Path as MPath
+    from matplotlib.patches import PathPatch
+    class CleanGlyph(MatplotlibBackend):
+        """겹친 구멍(Ø 등)이 메워지지 않게 — 안쪽 깊이에 따라 윤곽 방향을 맞춰 채운다."""
+        def draw_filled_paths(self, paths, properties):
+            rings = []
+            for p in paths:
+                for q in (p.sub_paths() if hasattr(p, "sub_paths") else [p]):
+                    v = [(a.x, a.y) for a in q.flattening(0.01)]
+                    if len(v) > 2:
+                        rings.append(v)
+            if not rings:
+                return
+            mp = [MPath(v) for v in rings]
+            vs, cs = [], []
+            for i, v in enumerate(rings):
+                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(v, v[1:] + v[:1]))
+                x, y = v[0]
+                depth = sum(1 for j, o in enumerate(mp) if j != i and o.contains_point((x, y)))
+                if (area > 0) != (depth % 2 == 0):
+                    v = v[::-1]
+                vs += v + [v[0]]; cs += [MPath.MOVETO] + [MPath.LINETO] * (len(v) - 1) + [MPath.CLOSEPOLY]
+            self.ax.add_patch(PathPatch(MPath(vs, cs), facecolor=properties.color, linewidth=0, zorder=self._get_z()))
+    Frontend(ctx, CleanGlyph(ax), config=cfg).draw_layout(doc.modelspace(), finalize=True)
     fig.set_size_inches(297 / 25.4, 210 / 25.4)            # finalize 가 그림 크기를 바꾸므로 A4 로 되돌림(v1.9)
     ax.set_xlim(0, 297); ax.set_ylim(0, 210); ax.set_aspect("equal"); ax.axis("off")
     fig.savefig(png, dpi=200, facecolor="white")
