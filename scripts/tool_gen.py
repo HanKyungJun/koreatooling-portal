@@ -22,7 +22,7 @@
 """
 import argparse, json, math, os, re, sys, datetime
 
-VERSION = "1.8 (2026-11-30)"   # 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
+VERSION = "1.9 (2026-12-28)"   # 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
 
 # ───────────────────────── 1. 사양 해석 ─────────────────────────
 class Impossible(Exception):
@@ -692,15 +692,16 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
     gdt_notes = gdt(m, g, X0, Y0, s, top, busy)
 
     # ── 끝면도 (날 끝 형상 생략 → 날부 단면과 같은 모양) ──
+    # 단면 좌표(3D 와 같음)는 +z = 생크 쪽에서 본 것. 끝면도는 3각법 왼쪽 = 날끝에서 본 그림이라 좌우를 뒤집는다(v1.9, 2026-12-28).
     se, c = lay["se"], lay["ev_c"]
     Rp, a, rf, z = D / 2 * se, g["a"] * se, g["rf"] * se, g["z"]
     if g.get("section") == "rake":
         rk = g["rk"]; Th = rk["Th"]
         dense = rk_dense(rk)
-        S_ = lambda p_: (c[0] + se * p_[0], c[1] + se * p_[1])
+        S_ = lambda p_: (c[0] - se * p_[0], c[1] + se * p_[1])
         for k in range(z):
             bk = k * Th
-            m.add_arc(c, Rp, math.degrees(bk), math.degrees(bk + Th - rk["phf"]), dxfattribs={"layer": "OUTLINE"})
+            m.add_arc(c, Rp, 180.0 - math.degrees(bk + Th - rk["phf"]), 180.0 - math.degrees(bk), dxfattribs={"layer": "OUTLINE"})
             m.add_lwpolyline([S_(rk_rot(p_, bk)) for p_ in dense], dxfattribs={"layer": "OUTLINE"})
             m.add_line(S_(rk_rot(rk["A"], bk)), S_(rk_rot(rk["P"], bk)), dxfattribs={"layer": "OUTLINE"})
         a = rf = None
@@ -709,9 +710,9 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         px, py = Rp * math.cos(math.radians(phi)), Rp * math.sin(math.radians(phi))
         psi = math.degrees(math.atan2(py, px - a))
         th = 360.0 * k / z
-        m.add_arc(c, Rp, th + phi, th + 360.0 / z - phi, dxfattribs={"layer": "OUTLINE"})
-        cc = (c[0] + a * math.cos(math.radians(th)), c[1] + a * math.sin(math.radians(th)))
-        m.add_arc(cc, rf, th + psi, th + 360.0 - psi, dxfattribs={"layer": "OUTLINE"})
+        m.add_arc(c, Rp, 180.0 - (th + 360.0 / z - phi), 180.0 - (th + phi), dxfattribs={"layer": "OUTLINE"})
+        cc = (c[0] - a * math.cos(math.radians(th)), c[1] + a * math.sin(math.radians(th)))
+        m.add_arc(cc, rf, 180.0 - (th + 360.0 - psi), 180.0 - (th + psi), dxfattribs={"layer": "OUTLINE"})
     m.add_circle(c, g["core_d"] / 2 * se, dxfattribs={"layer": "HIDDEN"})
     line((c[0] - Rp - 3, c[1]), (c[0] + Rp + 3, c[1]), "CENTER")
     line((c[0], c[1] - Rp - 3), (c[0], c[1] + Rp + 3), "CENTER")
@@ -863,6 +864,7 @@ def render(doc, png, pdf):
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK,
                         lineweight_policy=LineweightPolicy.ABSOLUTE, lineweight_scaling=1.0)
     Frontend(ctx, MatplotlibBackend(ax), config=cfg).draw_layout(doc.modelspace(), finalize=True)
+    fig.set_size_inches(297 / 25.4, 210 / 25.4)            # finalize 가 그림 크기를 바꾸므로 A4 로 되돌림(v1.9)
     ax.set_xlim(0, 297); ax.set_ylim(0, 210); ax.set_aspect("equal"); ax.axis("off")
     fig.savefig(png, dpi=200, facecolor="white")
     fig.savefig(pdf, facecolor="white")

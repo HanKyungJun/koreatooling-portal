@@ -61,9 +61,7 @@ def layout(g):
     prof = [(0.0, Dd / 2), (Lcd, Dd / 2)]
     if g["neck"]:
         DN, L2 = g["neck"]
-        DNd = min(DN * ky, Dd - 0.9, dd - 0.9)
-        if DNd < DN * ky - 1e-6:
-            lay["exag"].append("넥 단차")
+        DNd = DN * ky                                     # 실제 비례(2026-12-28). 이전: min(DN * ky, Dd - 0.9, dd - 0.9) = 단차 과장
         L2d = Lcd + min(max((L2 - Lc) * kx, 10.0), 30.0)
         st = (Dd - DNd) / 2 if g["neck_step"] else 0.0
         prof += [(Lcd + max(st, 0.05), DNd / 2), (L2d, DNd / 2)]
