@@ -22,7 +22,7 @@
 """
 import argparse, json, math, os, re, sys, datetime
 
-VERSION = "1.9 (2026-12-28)"   # 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
+VERSION = "1.10 (2026-12-28)"   # 1.10: 지름 치수 글자가 선과 안 겹치게 · 왼나선은 「왼나선 · 우절삭」 필수 표기 · 1.9: 끝면도 = 날끝에서 본 모양(좌우 반전) · PDF A4 실제 크기 · 카탈로그 넥 실제 비례 · 1.8: 카탈로그 그림(코고툴 색 · 선 도면 + CADCraft DXF) 함께 · 1.7: 기본 틀 v2(하단 띠형) · 치수 Ø 글자
 
 # ───────────────────────── 1. 사양 해석 ─────────────────────────
 class Impossible(Exception):
@@ -535,6 +535,12 @@ def gdt(m, g, X0, Y0, s, top, busy):
     x_sh0, x_sh1 = X0 + g["zt"] * s + 2, X0 + (L - C) * s - 2
     ysh = Y0 + d / 2 * s
 
+    def datum_below(bx):      # 윗줄에 자리가 없을 때 — 생크 아래(데이텀 표시는 빠지면 안 됨, v1.10)
+        yb = Y0 - d / 2 * s
+        m.add_lwpolyline([(bx, yb - 7.2), (bx + 5, yb - 7.2), (bx + 5, yb - 2.2), (bx, yb - 2.2)], close=True, dxfattribs={"layer": "DIM"})
+        m.add_text("A", height=2.5, dxfattribs={"layer": "DIM", "style": "KOR", "insert": (bx + 1.4, yb - 5.9)})
+        m.add_solid([(bx + 1.0, yb), (bx + 4.0, yb), (bx + 2.5, yb - 2.2)], dxfattribs={"layer": "DIM"})
+
     def datum(bx):
         m.add_lwpolyline([(bx, yc - 2.5), (bx + 5, yc - 2.5), (bx + 5, yc + 2.5), (bx, yc + 2.5)], close=True, dxfattribs={"layer": "DIM"})
         m.add_text("A", height=2.5, dxfattribs={"layer": "DIM", "style": "KOR", "insert": (bx + 1.4, yc - 1.2)})
@@ -553,6 +559,9 @@ def gdt(m, g, X0, Y0, s, top, busy):
         if xd is not None:
             datum(xd)
             busy.append((xd - 1, xd + 6))
+            out.append(f" · 생크 원통도 {GDT_TOL:.3f}")
+        elif g["neck"]:       # 넥이 있으면 유효장 줄이 넥에서 끝나 생크 아래가 비어 있음
+            datum_below((x_sh0 + x_sh1) / 2)
             out.append(f" · 생크 원통도 {GDT_TOL:.3f}")
         else:
             out.append(f" · 생크(데이텀 A) 원통도 {GDT_TOL:.3f}")
@@ -588,11 +597,14 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         m.add_linear_dim(base=(p1[0], y), p1=p1, p2=p2, angle=0, text=text, dimstyle="TG",
                          dxfattribs={"layer": "DIM"}, override={"dimlfac": 1.0 / s}).render()
 
-    def dim_v(p1, p2, x, s, text, tol=None):
+    def dim_v(p1, p2, x, s, text, tol=None, loc=None):
         dm = m.add_linear_dim(base=(x, p1[1]), p1=p1, p2=p2, angle=90, text=text, dimstyle="TG",
                               dxfattribs={"layer": "DIM"}, override={"dimlfac": 1.0 / s})
         if tol:      # (위 편차, 아래 편차) mm — 쌓은 공차 글자
             dm.set_tolerance(upper=tol[0], lower=-tol[1], hfactor=0.7, align=0, dec=3)
+        if loc:      # 글자 가로 · 가운데 위치 지정(중심선 위, v1.10)
+            dm.set_location(loc, leader=False, relative=False)
+            dm.dimension.dxf.text_rotation = 0.0
         dm.render()
 
     # 양식 칸
@@ -672,13 +684,26 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         dim_h(f(0, -D / 2), f(g["neck"][1], -g["neck"][0] / 2), Y0 - rmax - ROW * row, s, "<> (유효장)")
         row += 1
     dim_h(f(0, -D / 2), f(L, -(d / 2 - g["C"])), Y0 - rmax - ROW * row, s, "<> (전장 L)")
-    xD = Lc * 0.62 if g["shape"] != "ball" else max(R * 1.3, Lc * 0.7)
-    dim_v(f(xD, -D / 2), f(xD, D / 2), f(xD, 0)[0], s, "D Ø<>" + (f" {g['D_tol']}" if g["D_tol"] else ""), g["D_dev"])
+    # 지름 치수(v1.10): D = 날끝 왼쪽 밖 · 넥 · d = 안쪽 중심선 위 가로. 안 들어가면 넥 = 윗줄 지시선 · d = 생크 끝 오른쪽 밖
+    rD = R if g["shape"] != "square" else 0.0
+    dim_v(f(rD, -D / 2), f(rD, D / 2), X0 - 7.0, s, "D Ø<>" + (f" {g['D_tol']}" if g["D_tol"] else ""))   # 편차 숫자는 값 띠 · 주기 2
+    neck_out = False
     if g["neck"]:
-        xn = (Lc + g["neck"][1]) / 2
-        dim_v(f(xn, -g["neck"][0] / 2), f(xn, g["neck"][0] / 2), f(xn, 0)[0], s, "Ø<> (넥)")
-    xd = L - g["C"] - min(0.12 * (L - g["zt"]), 6.0)
-    dim_v(f(xd, -d / 2), f(xd, d / 2), f(xd, 0)[0], s, "d Ø<> h6", (0.0, -g["h6"]))
+        DN, L2 = g["neck"]
+        nt = f"Ø{fmt(DN)} (넥)"
+        wn = 0.8 * text_w(nt, 2.5)          # text_w 는 넉넉한 추정 — 실제 폭은 약 0.76배(2026-12-28 렌더 실측)
+        xn = f(Lc, 0)[0] + min(4.0, 0.22 * (L2 - Lc) * s)
+        if xn + 1.0 + wn <= f(L2, 0)[0] + 0.3 and DN / 2 * s >= 4.2:
+            dim_v((xn, f(0, -DN / 2)[1]), (xn, f(0, DN / 2)[1]), xn, s, "Ø<> (넥)", loc=(xn + 1.0 + wn / 2, Y0 + 2.5))
+        else:
+            neck_out = True
+    if d / 2 * s >= 3.7 and (L - g["C"] - g["zt"]) * s >= 30.0:
+        xd = f(L - g["C"], 0)[0] - 6.0
+        dim_v((xd, f(0, -d / 2)[1]), (xd, f(0, d / 2)[1]), xd, s, "d Ø<> h6",
+              *(((0.0, -g["h6"]), (xd - 10.5, Y0 + 2.7)) if d / 2 * s >= 4.8 else (None, (xd - 7.0, Y0 + 2.2))))   # 가는 생크는 편차 숫자를 주기 2 로만
+    else:
+        xd = f(L, 0)[0] + 6.0
+        dim_v(f(L - g["C"], -d / 2), f(L - g["C"], d / 2), xd, s, "d Ø<> h6", None, (xd + 7.5, Y0))
     pc = f(L - g["C"] / 2, d / 2 - g["C"] / 2)
     m.add_lwpolyline([pc, (pc[0] + 4, pc[1] + 5), (pc[0] + 10, pc[1] + 5)], dxfattribs={"layer": "DIM"})
     txt(f"C{fmt(g['C'])}", pc[0] + 4.5, pc[1] + 5.6, 2.5, "DIM")
@@ -689,6 +714,14 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         txt(f"{fmt(g['taper_deg'])}°", pm[0] + 3.5, pm[1] + 6.6, 2.3, "DIM")
         busy.append((pm[0] - 1, pm[0] + 11))
     busy.append((pc[0] - 1, pc[0] + 11))
+    if neck_out:
+        pn = f((Lc + g["neck"][1]) / 2, g["neck"][0] / 2)
+        xt = _free_x(busy, wn + 1, X0 + Lc * s + 3, f(L, 0)[0], pn[0] + 3)
+        if xt is None:
+            raise RuntimeError("넥 치수 글자 자리 없음")
+        m.add_lwpolyline([pn, (xt, top + ROW - 1.0), (xt + wn, top + ROW - 1.0)], dxfattribs={"layer": "DIM"})
+        txt(nt, xt + 0.3, top + ROW - 0.3, 2.5, "DIM")
+        busy.append((xt - 1, xt + wn + 1))
     gdt_notes = gdt(m, g, X0, Y0, s, top, busy)
 
     # ── 끝면도 (날 끝 형상 생략 → 날부 단면과 같은 모양) ──
@@ -742,13 +775,13 @@ def build_dxf(sp, g, tpl, date, stem, number, title, shape_k):
         pa = f(R - R * k45, D / 2 - R + R * k45)
         ra = max(2.0, R * s * 0.9)
         m.add_circle(pa, ra, dxfattribs={"layer": "THIN"})
-        txt("A", pa[0] - ra - 2.5, pa[1] + ra * 0.5, 2.5)
+        txt("A", pa[0] - ra - 1.8, pa[1] + ra + 0.4, 2.5)
 
     # ── 사양표 · 주기 ──
     def spec_row(label, val):
         t = [e for e in m.query("TEXT") if e.dxf.text == label][0]
         m.add_text(val, height=min(2.3, 46.0 / text_w(val, 1.0)), dxfattribs={"layer": "TB_VALUE", "style": "KOR", "insert": (239.0, t.dxf.insert.y)})
-    hand_k = "오른나선" if g["hand"] == "R" else "왼나선"
+    hand_k = "오른나선" if g["hand"] == "R" else "왼나선 · 우절삭"   # 왼나선은 절삭 방향 필수 표기(2026-12-28). 오른나선 = 우절삭 기본이라 생략
     neck_v = f"Ø{fmt(g['neck'][0])} × {fmt(g['neck'][1])}  (DN × LU)" if g["neck"] else "—"
     rv = {"square": "—", "corner": f"코너 R{fmt(R)}  (RE)", "ball": f"볼 R{fmt(R)}  (RE)"}[g["shape"]]
     dtxt = f"Ø{fmt(D)}" + (f" {g['D_tol']} ({g['D_dev'][0]:+.3f}/{g['D_dev'][1]:+.3f})" if g["D_tol"] else "")

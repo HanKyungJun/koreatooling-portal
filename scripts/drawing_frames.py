@@ -62,8 +62,8 @@ def centering_marks(p):
     p.line((0, cy), (FR[0], cy), "TB_FRAME"); p.line((W, cy), (FR[2], cy), "TB_FRAME")
 
 def proj_symbol(p, x, y, s=1.0):
-    """3각법 기호 (ISO 128 / ISO 5456-2) — 원뿔대 정면 + 동심원, 원뿔대가 왼쪽."""
-    p.m.add_lwpolyline([(x, y - 1.2 * s), (x + 5 * s, y - 2.2 * s), (x + 5 * s, y + 2.2 * s), (x, y + 1.2 * s)], close=True, dxfattribs={"layer": "TB_LINE"})
+    """3각법 기호 (ISO 128 / ISO 5456-2) — 원뿔대 정면 + 동심원, 원뿔대가 왼쪽, 좁은 끝이 동심원 쪽(2026-12-28 정정, 이전은 1각법 모양)."""
+    p.m.add_lwpolyline([(x, y - 2.2 * s), (x + 5 * s, y - 1.2 * s), (x + 5 * s, y + 1.2 * s), (x, y + 2.2 * s)], close=True, dxfattribs={"layer": "TB_LINE"})
     p.m.add_circle((x + 9.5 * s, y), 2.2 * s, dxfattribs={"layer": "TB_LINE"})
     p.m.add_circle((x + 9.5 * s, y), 1.2 * s, dxfattribs={"layer": "TB_LINE"})
     p.line((x - 1 * s, y), (x + 12.5 * s, y), "CENTER")
