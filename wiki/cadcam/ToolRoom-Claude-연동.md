@@ -5,7 +5,7 @@ sources:
   - "[VEN-ANTHROPIC-CONNECTOR-UNLISTED]"
   - "[VEN-MCP-LOCAL-SERVERS]"
   - "[VEN-ANCA-CIM3D-UM2014]"
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # ANCA ToolRoom – Claude 연동 (로컬 MCP)
@@ -19,7 +19,7 @@ updated: 2026-12-22
 | 항목 | 값 | 신뢰도 |
 |------|-----|--------|
 | 설치 PC | 컴퓨터2 (ToolRoom 설치 PC, cnc-wiki 없음) | 실측 검증 |
-| 연동 서버 | `Claude outputs\ToolRoom연동\server\node.exe` + `index.js`, 서버 이름 `anca-toolroom`, v0.3.0(11-23) → v0.5.2(12-15) → v0.5.4(2026-12-16) → v0.5.5(2026-12-22) → **v0.5.6(2026-12-28)** | 실측 검증 (컴퓨터2 Cowork · 챗 — v0.5.4 실제 실행 12-16 11:00 · v0.5.5 실제 실행 12-22 15:30 ~ 15:31) |
+| 연동 서버 | `Claude outputs\ToolRoom연동\server\node.exe` + `index.js`, 서버 이름 `anca-toolroom`, v0.3.0(11-23) → v0.5.2(12-15) → v0.5.4(2026-12-16) → v0.5.5(2026-12-22) → v0.5.6(2026-12-28) → **v0.5.8(2026-12-29)** | 실측 검증 (컴퓨터2 Cowork · 챗 — v0.5.4 실제 실행 12-16 11:00 · v0.5.5 실제 실행 12-22 15:30 ~ 15:31) |
 | 설치 위치 | `E:\Program Files (x86)\ANCA\RN32.1-1\Claude outputs\ToolRoom연동\` (안내: `설치_및_사용_안내.md` §10 ~ 12-2) · 시험 공구 `…\RN32.1-1\toolroom\user\tools\_Claude\` (P: 연결 드라이브 기준 `P:\toolroom\…`) | 실측 검증 (2026-12-14 인계) |
 | CIM3D 설치 위치 | `C:\Program Files (x86)\ANCA\CIMulator3D\`(ToolRoom 폴더와 별도) · 설명서 `Documentation\UserManual\cim3d_en.pdf` = *CIMulator3D 2014 User Manual*(120쪽, 2018-11-15) [VEN-ANCA-CIM3D-UM2014] | 실측 검증 (2026-12-16 컴퓨터2) |
 | 등록 방식 | `claude_desktop_config.json`(Windows 기본 위치 `%APPDATA%\Claude\`)의 `mcpServers` 에 등록 | 제조사 기준 [VEN-MCP-LOCAL-SERVERS] |
@@ -33,7 +33,7 @@ updated: 2026-12-22
 - Claude 공식 문서: 조직이 확장을 끄면 설정에 Extensions 가 나타나지 않는다(*When extensions are turned off, Extensions doesn't appear in settings*) [VEN-ANTHROPIC-CONNECTOR-UNLISTED] — 제조사 기준.
 - 그래서 확장(.mcpb) 대신 로컬 MCP 서버를 설정 파일에 직접 등록했다 [VEN-MCP-LOCAL-SERVERS].
 
-## 3. 기능 (v0.3.0 → v0.5.6)
+## 3. 기능 (v0.3.0 → v0.5.8)
 
 | 기능 | 내용 | 비고 |
 |------|------|------|
@@ -47,6 +47,7 @@ updated: 2026-12-22
 | Window 화면 전환 · Cycle Time (v0.5.4, 12-16) | Window 메뉴 화면 전환 6개(3D · Measurement · Cross-Section · 3D Projections · 2D · Status) · Cycle Time 창 「Calculate air time」 버튼 | Network Information · License · Reset Window Layout, Cycle Time 창 다른 버튼 · 숫자 입력 막음 — decisions 2026-12-16 (3) |
 | 충돌 검사 · 최소 돌출 · 1차 여유각 (v0.5.5, 12-22) | 「Collisions」 창 「Check collisions」 버튼 · 「Minimum Protrusion」 창 「Calculate」 버튼 누르기 · 새 파일의 외경 1차 여유각(`od_pri_fn`) 변경 | 두 창의 숫자 입력(Safety gap 등) · 다른 버튼 막음. 여유각은 단일값을 쓰는 파일만 · 0 초과 30° 이하 — decisions 2026-12-22 (12) |
 | 확인 창 처리 `toolroom_igrind_prompt` (v0.5.6, 12-28) | 휠팩 장착(Pack 1) · 저장 안 함(No) · 메모 · 경고 확인(OK) · 시뮬레이션 생성 취소(Cancel)만 누름 | **저장(예)은 누를 수 없음** — decisions 2026-12-28 (6) |
+| 제목 없는 「Warning」 창 처리 (v0.5.8, 12-29) | iGrind 의 제목 없는 「Warning」 창을 읽고 OK 로 닫음 | 저장(예) · 휠 측정 경고창 · Error 창은 누르지 않음. 컴퓨터2 에서 08:45 · 08:55 확인 — decisions 2026-12-29 (2) |
 
 > 🔴 **보안 정정 (2026-12-15)** — CIM3D 메뉴 줄은 창 안쪽에 그려지는 메뉴라 v0.4.0 의 「메뉴 줄 막음」은 실제로 막지 못했다(사용한 적은 없음). v0.5.1 부터 화면 조작 도구가 메뉴 줄(작업 영역 맨 위 24 px)을 클릭하지 못하게 막았다 — decisions 2026-12-15 (1).
 
@@ -139,6 +140,8 @@ updated: 2026-12-22
 | v0.5.4 | Window 화면 전환 6개 · Cycle Time 「Calculate air time」 허용 · 안내 문서 14절 · 이전본 index_v0.5.3_백업.js · `anca-toolroom-0.5.3/0.5.4.mcpb` · 소스 zip | 2026-12-16 |
 | v0.5.5 | 「Check collisions」 · 「Calculate」 버튼 · `od_pri_fn` 변경 · 안내 문서 15절 · 이전본 index_v0.5.4_백업.js · `anca-toolroom-0.5.5.mcpb` · 소스 zip | 2026-12-22 |
 | v0.5.6 | 확인 창 처리 도구 `toolroom_igrind_prompt` · 안내 문서 갱신 · 이전본 index_v0.5.5_백업.js · 휠팩 장착 누르기 정상 확인 | 2026-12-28 |
+| v0.5.7 | `확인 필요` — 인계서에 내용 없음 | 확인 필요 |
+| v0.5.8 | 제목 없는 「Warning」 창 읽기 · OK 로 닫기 | 2026-12-29 |
 
 - 옛 버전 정리(2026-12-16 결정): ToolRoom연동 폴더의 v0.3.0 ~ v0.5.1 묶음 · 소스 · 서버 백업 16개를 `_이전버전` 폴더로 **옮긴다(삭제 없음)** — `이전버전_정리.bat` 경준님 실행 차례.
 
@@ -146,6 +149,7 @@ updated: 2026-12-22
 
 - .tom 경로 길이 한계의 정확한 값(100 ~ 105 byte 사이).
 - ToolRoom 버전 표기: 컴퓨터2 「9.22 patch 60.15 / Build 682」 ↔ 위키의 장비 iGrind 「RN32.1-1」([[cadcam/원통연삭-넥-시험-AFCY-D3-2026-10-20]]) · 「사내 ToolRoom은 RN35」([[projects/ANCA-장비-투자-생산력강화-검토]]) — 같은 버전을 다르게 적은 것인지, PC마다 다른 것인지 미확인.
+- 연동 v0.5.7 에서 바뀐 내용(2026-12-29 인계서에는 v0.5.8 만 있음).
 - 생성 공구 `4FCO_R05_T1.tom` 실가공 결과.
 - ~~CIM3D 메뉴 펼친 항목 읽기 — UI Automation 으로 펼침 확인 안 됨(2026-12-15).~~ → 해소(2026-12-16): v0.5.3 메뉴 번호 방식으로 대체.
 - CIMulator3D 2014 User Manual 절 번호(7.2 · 7.3 · 7.6 · 11.1.6 · 11.3.3 · 11.4.3 · 11.4.4) — 컴퓨터2 열람 전달, 컴퓨터1 원문 미대조(사본 없음).
@@ -154,6 +158,7 @@ updated: 2026-12-22
 
 | 날짜 | 변경 | 사유 | 양산 적용 |
 |------|------|------|------|
+| 2026-12-29 | v0.5.8 — 제목 없는 「Warning」 창 처리 | 컴퓨터2 인계(12-29a 드릴근거_면취_스텝드릴) — decisions 2026-12-29 (2) | 해당 없음 |
 | 2026-12-28 | v0.5.6 — 확인 창 처리 도구 · 휠팩 경고창 Skip 뜻 · 시뮬레이션 전용 휠팩 주의 | 컴퓨터2 인계 12-28d 2차형상3종 — decisions 2026-12-28 (6) | 해당 없음 |
 | 2026-12-28 | §6 Invalid Tool(Error 30) 뜻과 대응 · CIM3D 멈춤 주의 추가 | 컴퓨터2 인계 12-28c 1차형상4종 — decisions 2026-12-28 (5) | 해당 없음 |
 | 2026-11-23 | 신규 작성 | decisions 2026-11-23 (3) ~ (6) 을 위키 페이지로 | 해당 없음(생성 파일은 시험용) |
